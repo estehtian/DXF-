@@ -1,0 +1,2407 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDS 2D · Studio Pola</title>
+<meta name="description" content="Studio pelatihan patronase 2D interaktif dengan dukungan Bahasa Indonesia & English, mode Terang & Gelap, unit CM & Inci, serta impor DXF.">
+<style>
+*{box-sizing:border-box}
+:root{
+ --blue:#2259cd;--blue-strong:#184cbc;--blue-hover:#1848ac;
+ --ink:#17283e;--muted:#586b81;--line:#d9e0ea;--line-strong:#cbd4e1;
+ --light:#edf3ff;--green:#10755b;
+ --bg:#ffffff;--bg-desk:#f5f8fc;--bg-surface:#fafbfd;--bg-soft:#f3f6fa;--bg-hover:#eff3f9;
+ --bg-header:#142640;--bg-header-nav:#0c1c33;--bg-header-hover:#253e5e;--bg-header-on:#344e73;
+ --bg-footer:#f5f7fb;--bg-input:#ffffff;--bg-pop:#ffffff;--bg-modal:#ffffff;
+ --coach-grad:linear-gradient(#f5f8ff,#fff 85%);
+ --step-focus-bg:#e8f0ff;--step-focus-ink:#174cb4;--step-done-ink:#19725a;--step-review-bg:#f2f6ff;--step-review-hover:#e5efff;
+ --hint-bg:#f0f5ff;--hint-border:#5083df;--hint-ink:#2e4c7f;
+ --success-bg:#e7f8f0;--success-ink:#11634c;--success-border:#1da479;
+ --error-bg:#fff3ed;--error-ink:#953525;--error-border:#cc5737;
+ --chip-bg:#eaf1ff;--chip-ink:#2657ac;
+ --kbd-bg:#f8fafc;--rail-on-bg:#e6efff;--rail-on-ink:#154fca;--rail-ico:#425875;
+ --progress-bg:#dae3ef;--toast-bg:#182e4b;--toast-ink:#ffffff;
+ --shadow-pop:0 6px 22px #12375c24;--shadow-modal:0 20px 80px #0b26483b;--shadow-zoom:0 2px 4px #2347720e;
+ --panel:326px;--rail:172px;--mono:'SFMono-Regular',Consolas,monospace
+}
+:root.dark{
+ --blue:#60a5fa;--blue-strong:#3b82f6;--blue-hover:#2563eb;
+ --ink:#e2e8f0;--muted:#94a3b8;--line:#1e293b;--line-strong:#334155;
+ --light:#1e3a8a4d;--green:#34d399;
+ --bg:#0f172a;--bg-desk:#0b1120;--bg-surface:#131c2e;--bg-soft:#1e293b;--bg-hover:#1e293b;
+ --bg-header:#070c17;--bg-header-nav:#03060d;--bg-header-hover:#17253d;--bg-header-on:#1e3a5f;
+ --bg-footer:#0b1120;--bg-input:#0f172a;--bg-pop:#162033;--bg-modal:#131c2e;
+ --coach-grad:linear-gradient(#131f38,#0f172a 85%);
+ --step-focus-bg:#1e3a8a55;--step-focus-ink:#93c5fd;--step-done-ink:#34d399;--step-review-bg:#1e293b;--step-review-hover:#27354a;
+ --hint-bg:#172554;--hint-border:#3b82f6;--hint-ink:#bfdbfe;
+ --success-bg:#064e3b88;--success-ink:#6ee7b7;--success-border:#10b981;
+ --error-bg:#451a0388;--error-ink:#fdba74;--error-border:#ea580c;
+ --chip-bg:#1e3a8a66;--chip-ink:#93c5fd;
+ --kbd-bg:#1e293b;--rail-on-bg:#1e3a8a55;--rail-on-ink:#93c5fd;--rail-ico:#94a3b8;
+ --progress-bg:#1e293b;--toast-bg:#1e293b;--toast-ink:#f8fafc;
+ --shadow-pop:0 8px 28px #00000066;--shadow-modal:0 24px 80px #00000088;--shadow-zoom:0 2px 6px #00000055
+}
+body{margin:0;color:var(--ink);background:var(--bg);font:13px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:100vh;height:100dvh;overflow:hidden}
+button,select,input{font:inherit;color:inherit;border-radius:6px;border:1px solid transparent;background:transparent;outline-offset:2px;min-width:0}
+button,select,summary{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 9px;white-space:nowrap;font-weight:500;transition:background-color .15s,border-color .15s,color .15s}
+button:hover,summary:hover{background:var(--bg-hover)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #5195fc}
+svg{display:block}
+button svg,.ico,summary svg{flex:none;width:17px;height:17px;vertical-align:middle;display:inline-block}
+input,select{background:var(--bg-input);border-color:var(--line-strong);padding:7px 9px;width:100%;color:var(--ink)}
+input[type=checkbox]{width:auto;padding:0;accent-color:var(--blue)}
+input[type=number]{font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+input[type=range]{padding:0;accent-color:var(--blue)}
+label{display:block;color:var(--muted);font-size:12px}
+label input,label select{display:block;margin-top:4px;color:var(--ink);font-size:13px}
+label.inline-check{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13px;cursor:pointer;margin-top:8px}
+label.inline-check input{display:inline-block;margin:0}
+button.primary{background:var(--blue-strong);color:white;font-weight:600;border:1px solid var(--blue-strong)}
+button.primary:hover{background:var(--blue-hover)}
+button.soft{border-color:var(--line-strong);background:var(--bg-input)}
+button.soft:hover{background:var(--bg-hover)}
+header,.bar,.flex,footer,.top,.row,summary{display:flex;align-items:center;gap:8px}
+header{background:var(--bg-header);color:white;min-height:54px;padding:0 16px;justify-content:space-between;gap:10px}
+header .brand{gap:9px;font-size:16.5px;font-weight:650;letter-spacing:-.4px;flex-shrink:0}
+.brand .mark{width:28px;height:28px;color:#a7c9ff}
+@keyframes rainbowShift{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.brand .rainbow-brand{font-weight:800;letter-spacing:.6px;background:linear-gradient(90deg,#ff6b6b,#fbbf24,#34d399,#38bdf8,#a78bfa,#f472b6,#ff6b6b);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbowShift 4s linear infinite}
+.brand span{font-size:12.5px;font-weight:400;color:#c9d5e6;border-left:1px solid #546276;margin-left:4px;padding-left:11px;letter-spacing:0}
+header nav{display:flex;gap:3px;padding:3px;background:var(--bg-header-nav);border-radius:8px;flex-shrink:0}
+header button{color:#cfdaed;padding:6px 11px;border-radius:5px}
+header button:hover{background:var(--bg-header-hover)}
+header .on{background:var(--bg-header-on);color:white;box-shadow:0 1px 4px #08152644}
+header .on svg{color:#a8caff}
+.hdr-controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.seg{display:inline-flex;background:var(--bg-header-nav);padding:2px;border-radius:7px;gap:2px;border:1px solid #ffffff14}
+.seg button{padding:4px 8px;font-size:11.5px;font-weight:600;border-radius:5px;color:#b4c4dc;min-height:26px}
+.seg button:hover{background:var(--bg-header-hover);color:#fff}
+.seg button.on{background:var(--bg-header-on);color:#fff}
+.icon-btn{padding:6px 8px;min-height:30px;color:#dbe7f8}
+#saveStatus{font-size:12px;color:#c5d4e8;gap:6px}
+#saveStatus svg{color:#76dabd}
+.grow{flex:1;min-width:0}
+.bar{gap:2px;border-bottom:1px solid var(--line-strong);padding:5px 11px;background:var(--bg);z-index:4}
+.bar button,.bar summary{font-size:12px;min-height:32px;padding:6px 9px;border-radius:5px}
+.bar .on,.on{color:var(--blue);background:var(--light)}
+.bar i{height:20px;border-left:1px solid var(--line);margin:0 6px}
+summary{list-style:none;user-select:none;font-weight:500}
+summary::-webkit-details-marker{display:none}
+details{position:relative}
+.pop{position:absolute;top:calc(100% + 6px);left:0;min-width:205px;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-pop);background:var(--bg-pop);padding:4px;z-index:10}
+.pop button{display:flex;width:100%;justify-content:flex-start}
+.end{left:auto;right:0}
+main{display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--panel);min-height:0}
+aside{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;min-width:0;background:var(--bg)}
+#rail{border-right:1px solid var(--line);padding:5px 8px 14px;display:flex;flex-direction:column;gap:2px}
+#rail button{width:100%;padding:5px 8px;justify-content:flex-start;font-size:12.5px;min-height:32px;gap:9px}
+#rail svg{width:18px;height:18px;color:var(--rail-ico)}
+#rail .on{font-weight:600;color:var(--rail-on-ink);background:var(--rail-on-bg)}
+#rail .on svg{color:var(--rail-on-ink)}
+kbd{font:11px var(--mono);color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;background:var(--kbd-bg);border-radius:4px;padding:2px 5px}
+#rail kbd{border:none;background:transparent;margin-left:auto;font-size:11px;padding:0}
+.overline,#rail h3{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;font-weight:650;color:var(--muted)}
+#rail h3{margin:12px 8px 5px}
+#desk{display:grid;grid-template-rows:auto 1fr auto;position:relative;min-width:0;min-height:0;background:var(--bg-desk)}
+.top{background:var(--bg-surface);border-bottom:1px solid var(--line);padding:6px 12px;gap:10px;min-width:0}
+.top select{padding:4px 6px;font-size:12px;min-width:80px;width:auto;max-width:48%;font-weight:550}
+.top small{font-size:12px;color:var(--muted)}
+.legend{font:11px var(--mono);display:flex;align-items:center;gap:9px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend span:before{content:"";width:13px;border-top:2px solid currentColor}
+#paper{position:relative;min-height:0;min-width:0;overflow:hidden}
+#board{touch-action:none;position:absolute;width:100%;height:100%;user-select:none;cursor:crosshair}
+#zoom{position:absolute;right:14px;bottom:14px;border:1px solid var(--line-strong);border-radius:7px;background:var(--bg-input);box-shadow:var(--shadow-zoom);display:flex;align-items:center;padding:1px;gap:0}
+#zoom button{padding:6px}
+#zoom span{font:11px var(--mono);width:41px;text-align:center}
+#zoom button:last-child{border-left:1px solid var(--line);border-radius:0 6px 6px 0}
+#hintbar{border-top:1px solid var(--line);background:var(--bg);min-height:42px;padding:7px 13px;font-size:12px;gap:10px;color:var(--muted)}
+#hintbar b{white-space:nowrap;color:var(--blue)}
+#hintbar span{border-left:1px solid var(--line);padding-left:10px}
+#dock{border-left:1px solid var(--line)}
+.section{padding:16px;border-bottom:1px solid var(--line)}
+#coach{background:var(--coach-grad)}
+h1,h2,h3,p{margin:0}
+h1{font-size:19px;line-height:1.2;letter-spacing:-.4px}
+h2{font-size:15px;font-weight:640;letter-spacing:-.2px}
+p,.note{color:var(--muted);line-height:1.5}
+.note,small{font-size:12px}
+.blue{color:var(--blue)}
+.green{color:var(--green)}
+.mt{margin-top:10px}
+.gap{display:grid;gap:10px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row>*{flex:1}
+.row button{padding:7px;font-size:12.5px}
+.wide{width:100%}
+#coach select{border:0;background:transparent;padding:2px 0;letter-spacing:-.38px;font-size:17px;font-weight:650;color:var(--ink)}
+#coach select option{background:var(--bg-modal);color:var(--ink)}
+.progress{display:flex;gap:4px;margin:10px 0 12px}
+.progress span{height:4px;border-radius:5px;background:var(--progress-bg);flex:1}
+.progress .current{background:#4080fc}
+.progress .passed{background:#17a17b}
+.steps{display:grid;gap:2px;margin:8px -5px}
+.step{font-size:12.5px;text-align:left;justify-content:flex-start;padding:5px 6px;white-space:normal;line-height:1.45;gap:8px;font-weight:400}
+.step .tick{flex:none;width:15px;height:15px;border:1.4px solid #97a7bf;border-radius:50%;display:grid;place-items:center}
+.step .tick svg{width:11px;height:11px}
+.step.done{color:var(--step-done-ink)}
+.step.done .tick{background:#12805e;color:white;border-color:#12805e}
+.step.focus{background:var(--step-focus-bg);color:var(--step-focus-ink)}
+.step.focus .tick{border:4px solid #316be1}
+.step .pts{margin-left:auto;color:var(--muted);font:11px var(--mono)}
+.hint{background:var(--hint-bg);border:1px solid var(--line);border-left:3px solid var(--hint-border);border-radius:6px;padding:8px 10px;margin:7px 0;color:var(--hint-ink);font-size:12px;line-height:1.48}
+.success{background:var(--success-bg);color:var(--success-ink);border-color:var(--success-border)}
+.error{color:var(--error-ink);background:var(--error-bg);border-color:var(--error-border)}
+.tabs{display:flex;gap:15px;border-bottom:1px solid var(--line);margin:0 0 11px}
+.tabs button{padding:8px 1px;border-radius:0;font-size:12.5px}
+.tabs .on{border-bottom:2px solid var(--blue);font-weight:600;background:transparent}
+#inspector{border:0}
+.chip{display:inline-flex;align-items:center;background:var(--chip-bg);color:var(--chip-ink);font:11px var(--mono);border-radius:4px;padding:4px 6px}
+.info{padding:9px 10px;background:var(--bg-soft);font-size:12px;border-radius:6px;line-height:1.55;color:var(--ink)}
+.numeric{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font:12px/1.6 var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:4px 3px;border-bottom:1px solid var(--line)}
+th{font:12px system-ui;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+footer{background:var(--bg-footer);border-top:1px solid var(--line);color:var(--muted);min-height:28px;font-size:11.5px;padding:4px 13px;gap:16px}
+#coords{font:11px var(--mono);font-variant-numeric:tabular-nums}
+#clock{font:600 22px var(--mono);letter-spacing:-1px}
+.urgent{color:#e0523c}
+dialog{border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow-modal);background:var(--bg-modal);color:var(--ink);width:min(450px,94vw);max-height:90dvh;padding:22px}
+dialog::backdrop{background:#09132688}
+dialog .row{margin-top:18px}
+dialog h1{margin-bottom:13px}
+dialog p{margin:8px 0}
+dialog .flex{margin:5px 0}
+.dxf-preview{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg-soft);font-size:12px;margin-top:8px}
+.dxf-preview ul{margin:4px 0 0;padding-left:16px}
+.dxf-preview li{margin:2px 0;font-family:var(--mono);font-size:11.5px}
+#toast{position:fixed;bottom:69px;left:50%;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-ink);border:1px solid var(--line);border-radius:7px;padding:10px 15px;font-size:13px;z-index:6;box-shadow:0 3px 14px #0e2a4928;pointer-events:none;max-width:90%;width:max-content}
+[hidden]{display:none!important}
+.step.review{color:var(--step-focus-ink);background:var(--step-review-bg)}
+.step.review:hover{background:var(--step-review-hover)}
+.step.review .tick{border-color:#c46645;color:#e05c2b;font-weight:600}
+.step.review .pts{white-space:nowrap}
+.step.review svg{width:14px}
+@media(min-height:781px) and (max-height:915px){#rail button{padding-block:3px;min-height:clamp(26px,calc(5.55dvh - 18px),32px)}#rail h3{margin-top:8px;margin-bottom:3px}#rail{gap:1px;padding-bottom:6px}}
+@media(max-height:780px){#rail button{min-height:28px;padding-block:3px}#rail h3{margin-top:7px}header{min-height:48px}.section{padding:12px 14px}.gap{gap:8px}.mt{margin-top:7px}.step{padding:4px 6px}}
+@media(max-width:1240px){:root{--rail:152px;--panel:302px}#rail button{font-size:12px;gap:6px}#saveStatus span,.bar .optional,.brand span,.top small{display:none}.bar button{padding:5px 7px}.section{padding:13px}}
+@media(max-width:960px){:root{--rail:52px;--panel:284px}#rail{padding:6px;gap:3px}#rail h3{height:1px;margin:3px 2px;background:var(--line)}#rail h3,#rail button{font-size:0}#rail button{justify-content:center;gap:0;padding:5px}#rail kbd,.bar .compact,.flex .compact,.legend .compact,footer .compact{display:none}header{padding:0 10px;gap:6px}header nav button{padding:5px 8px}header .brand{font-size:14px;gap:5px}.legend{gap:5px}footer{gap:6px}#hintbar{display:block}#hintbar span{margin-left:7px}.top{padding:6px;gap:5px}.top select{max-width:63%}}
+@media(max-width:720px){body{display:block;overflow:auto;height:auto}header{padding:6px 7px;min-height:46px;flex-wrap:wrap}header .brand{font-size:12.5px;letter-spacing:-.3px}.brand .mark{width:22px;height:22px}header nav{gap:1px}header nav button{font-size:11.5px;padding:4px 6px;gap:4px}header nav svg,header #saveStatus,header .mobileHide,.bar .narrow,.bar i,.bar summary svg:last-child,footer #coords{display:none}.bar{padding:4px 5px;gap:0;flex-wrap:wrap;position:relative}.bar button,.bar summary{padding:5px;min-height:30px}.bar summary{font-size:0;gap:0}.bar details{position:static}.bar .pop{left:6px;right:auto;top:96%}.bar .end{left:auto;right:6px}.bar .pop button{padding:7px 9px}.bar #snapSelect{max-width:86px}main{grid-template-columns:46px 1fr;grid-template-rows:clamp(355px,57dvh,560px) auto}#rail{padding:5px 4px}#desk{grid-template-rows:auto 1fr auto}#dock{grid-column:1/-1;border:0;overflow:visible}#hintbar{font-size:11.5px;padding:5px 9px;min-height:40px}.legend span:before{width:8px}.section{padding:14px 16px}footer{font-size:11px}#zoom{right:7px;bottom:6px}#zoom button{padding:4px}#toast{bottom:18px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand flex"><svg class="mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8L14 3Q16 11 27 11L28 26 4 29Z" fill="#3567c4" stroke="white"/><path d="M8 11L12 9Q15 15 23 15L24 22 8 24Z" stroke-dasharray="3 2"/><path d="M2 6h4v4H2zM25 9h4v4h-4zM2 27h4v4H2z" fill="white" stroke="none"/></svg>PDS 2D <b class="rainbow-brand">ESTEHTIAN</b><span id="brandSub">Studio Pola</span></div>
+<nav id="modes" aria-label="Mode"></nav>
+<div class="hdr-controls">
+  <div class="seg" id="unitSwitch" role="group" aria-label="Unit"></div>
+  <div class="seg" id="langSwitch" role="group" aria-label="Bahasa / Language"></div>
+  <button type="button" id="themeBtn" class="icon-btn" title="Tema" aria-label="Tema"></button>
+  <div id="saveStatus" class="flex"></div>
+  <button type="button" id="help" title="Bantuan" aria-label="Bantuan"></button>
+</div>
+</header>
+<div id="bar" class="bar"></div>
+<main>
+<aside id="rail" aria-label="Alat"></aside>
+<div id="desk">
+ <div class="top"><select id="pieceList" aria-label="Pola terpilih"></select><small id="count"></small><div class="grow"></div><div class="legend" id="legend"></div></div>
+ <div id="paper">
+ <svg id="board" tabindex="0" role="application" aria-label="Meja pola 2D"></svg>
+ <div id="zoom"></div>
+ </div>
+ <div class="flex" id="hintbar" aria-live="polite"></div>
+</div>
+<aside id="dock"><section class="section" id="coach"></section><section class="section" id="inspector"></section></aside>
+</main>
+<footer><span id="status"></span><div class="grow"></div><span class="compact" id="footerBrand"></span><span id="coords">X 0 · Y 0 cm</span></footer>
+<div id="toast" role="status" hidden></div>
+<dialog id="modal"></dialog>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<input id="dxfFile" type="file" accept=".dxf,text/plain,.txt" hidden>
+<script>
+'use strict';
+// Independent 2D pattern lab. Internally +y points down and coordinates are stored in cm.
+// User-entered distances, ruler labels, and grading increments use positive Y upwards and active display unit (cm or in).
+const $=id=>document.getElementById(id), board=$('board'), dock=$('dock');
+const CM_PER_IN=2.54;
+const cp=x=>JSON.parse(JSON.stringify(x)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),
+ clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), pt=(x,y,curve=false)=>({x,y,curve,gx:0,gy:0}),
+ near=(a,b,t=.015)=>Math.abs(a-b)<t, round=x=>Math.round(x*1000)/1000, fmt=x=>{const v=Math.abs(x)<1e-6?0:x;return v.toFixed(2).replace(/\.0+$/,'').replace(/(\.\d*[1-9])0+$/,'$1')},
+ pad=n=>String(n).padStart(2,'0'), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),
+ xy=(x,y)=>({x,y}), indices=a=>a.map((_,i)=>i), mid=(a,b)=>mix(a,b,.5);
+
+let lang='id', theme='light', unit='cm';
+const toUser=cm=>unit==='in'?cm/CM_PER_IN:cm;
+const fromUser=u=>unit==='in'?u*CM_PER_IN:u;
+const uLabel=()=>unit==='in'?'in':'cm';
+function fmtU(cm){
+ const v=toUser(cm);
+ if(Math.abs(v)<1e-6)return '0';
+ const s=unit==='in'?v.toFixed(3):v.toFixed(2);
+ return s.replace(/\.0+$/,'').replace(/(\.\d*[1-9])0+$/,'$1');
+}
+
+const T={
+ id:{
+  docTitle:'PDS 2D · Studio Pola',
+  brandSub:'Studio Pola',
+  footerBrand:'Simulator edukasi pola 2D · CM & Inci · DXF',
+  modes:{guide:'Latihan',free:'Bebas',exam:'Ujian'},
+  help:'Bantuan',
+  themeLight:'Mode Terang',themeDark:'Mode Gelap',
+  unitTitle:'Satuan ukur (cm / inci)',langTitle:'Bahasa (Indonesia / English)',
+  groups:{drafting:'Gambar',editing:'Edit',garment:'Jahit',inspect:'Kontrol'},
+  tools:{
+   select:['Select','Z','Pilih titik atau sisi. Seret bagian dalam untuk memindahkan pola.'],
+   draft:['Draft','D','Tandai titik pertama. Tahan Shift untuk membuat titik lengkung.'],
+   rect:['Rectangle','','Seret diagonal atau masukkan ukuran persis di panel.'],
+   pan:['Pan','','Seret meja kerja. Gunakan roda mouse untuk memperbesar/memperkecil.'],
+   move:['Move Point','M','Pilih titik sudut lalu seret atau masukkan pergeseran.'],
+   add:['Add Point','O','Klik tepi pola atau pilih segmen di panel untuk menyisipkan titik.'],
+   remove:['Delete Point','','Klik titik atau tanda internal untuk menghapusnya.'],
+   curve:['Curve','','Klik titik sudut untuk beralih antara lengkung halus dan sudut tajam.'],
+   cut:['Cut Piece','','Pilih dua titik yang tidak bersebelahan pada pola yang sama.'],
+   seam:['Seam','S','Pilih sisi dan terapkan kampuh ke segmen atau seluruh pola.'],
+   notch:['Notch','N','Klik sisi untuk memberi cekris atau masukkan jarak di panel.'],
+   dart:['Dart','','Tandai dua titik pangkal kupnat pada sisi yang sama lalu ujung dalam.'],
+   grain:['Grainline','','Tandai dua ujung arah serat di dalam pola. Shift mengunci arah lurus.'],
+   internal:['Internal Line','','Tandai dua titik di dalam pola. Shift mengunci arah lurus.'],
+   hole:['Drill Hole','','Klik di dalam pola untuk menempatkan titik bor.'],
+   button:['Button','','Klik di dalam pola atau pilih segmen untuk deret kancing.'],
+   pleat:['Pleat','','Pilih dua titik pada sisi atau segmen untuk membuat lipit (pleat).'],
+   grade:['Grading','2','Pilih titik. Masukkan kenaikan per ukuran. +X ke kanan, +Y ke atas.'],
+   measure:['Measure','','Tandai dua titik. Kursor otomatis menempel ke titik terdekat.'],
+   compare:['Compare Length','5','Pilih dua segmen kontur berbeda untuk membandingkan panjangnya.']
+  },
+  pieces:{front:'Body Depan',back:'Body Belakang',sleeve:'Tangan',skirt:'Rok',panel:'Panel',piece:'Pola',copy:'salinan',onFold:'LIPATAN'},
+  edges:{
+   pick:'Pilih segmen',hem:'Kelim',cap:'Kerung tangan',underarm:'Bawah tangan',
+   neck:'Garis leher',shoulder:'Bahu',armhole:'Kerung lengan',side:'Sisi',fold:'Tengah lipatan',
+   capBack:'Kerung belakang',capFront:'Kerung depan'
+  },
+  file:'Berkas',blocks:'Dasar',newBoard:'Meja bebas baru',openJson:'Design Baru',importDxf:'Impor DXF',exportDxf:'Ekspor DXF (AAMA)',
+  saveJson:'Simpan proyek',exportSvg:'Ekspor SVG',saveShort:'Simpan',
+  undo:'Urungkan',redo:'Ulangi',dup:'Duplikat',mirror:'Cerminkan',rotate:'Putar',trash:'Hapus pola',
+  tee:'Kaos dasar',skirt:'Rok dasar',emptyBoard:'Meja kosong',
+  grid:'Grid',sizes:'Ukuran',gridTip:'Tampilkan/sembunyikan grid',sizesTip:'Tampilkan/sembunyikan grading ukuran',
+  snapTitle:'Penjepitan kursor (snap)',noSnap:'Tanpa snap',
+  emptyList:'Meja kosong',pieceCount:(n)=>n+' pola',pointsCount:(n)=>n+' titik',
+  baseLegend:'M · Dasar',
+  statusMode:{guide:(n)=>'Latihan '+n+' / 10',free:'Meja bebas',exam:'Ujian'},
+  savedLocal:'Tersimpan lokal',saveJsonHint:'Simpan ke JSON',
+  savedLocalTip:'Tersimpan di peramban ini. Gunakan Simpan untuk mengunduh salinan.',
+  saveJsonTip:'Penyimpanan otomatis tidak tersedia.',
+  zoomOut:'Perkecil',zoomIn:'Perbesar',zoomFit:'Paskan ke meja',
+  hints:{
+   dart1:'Tandai titik pangkal lainnya pada sisi yang sama.',
+   dart2:'Tandai titik ujung kupnat di dalam pola.',
+   cut2:'Pilih titik sudut kedua yang tidak bersebelahan.',
+   secondPt:'Tandai titik ujung kedua.',
+   draft:(n)=>n+' titik. Tambah titik lagi atau tekan Enter untuk menutup. Esc membatalkan.',
+   compare1:'Pilih sisi lain untuk jahitan B.',
+   compare2:'Bandingkan selisih tiap ukuran di panel. Klik lagi untuk perbandingan baru.'
+  },
+  freeTitle:'Proyek',freeHeading:'Meja Bebas',
+  freeDesc:'Gambar pola baru, impor file DXF, muat proyek JSON, atau mulai dari pola dasar. Latihan Anda tetap tersimpan terpisah.',
+  examTitle:'Simulasi · ',examScoreSuffix:' / 100',
+  examDone:(m,s,all)=>'Hasil pengumpulan dalam '+m+' mnt '+s+' dtk. '+(all?'Semua 10 kriteria selesai!':'Klik baris biru untuk meninjau langkah tersebut. Kembali ke Ujian untuk melihat nilai.'),
+  examGuide:'Terapkan kampuh 1 cm, kelim 3 cm, dan 0 di lipatan. Grading Body Depan P7 (+1, 0), P8 (+1, −1), P9 (0, −1). Bandingkan sisi di akhir.',
+  examRetry:'Ulangi Ujian',examSubmit:'Kumpulkan Ujian',
+  practiceTitle:'Latihan Terpandu',
+  practicePassed:(n)=>'Latihan selesai! '+n+' dari 10 telah lulus.',
+  restartTip:'Ulangi latihan',hintBtn:'Petunjuk',checkBtn:'Periksa',nextBtn:'Berikutnya',examNavBtn:'Ujian',
+  reviewTip:(d,l)=>d+' · Tinjau di '+l,
+  alreadyDone:'Langkah ini sudah selesai. Anda dapat mengulang latihan untuk mencobanya lagi.',
+  compareHeading:'Bandingkan Jahitan',spanLabel:'Jalur pada kaos',spanWhole:'Jahitan penuh',spanSeg:'Segmen antar dua titik',
+  compareEmpty:'Tandai jahitan pertama lalu jahitan kedua. Pada kaos, bandingkan kerung lengan Body Depan dengan sisi kiri puncak Tangan, dan Body Belakang dengan sisi kanan.',
+  sizeCol:'Ukuran',diffCol:'B − A',walkLabel:'Telusuri keduanya',reverseB:'Balik arah B',newCompare:'Perbandingan baru',
+  propsHeading:'Properti',rectHeading:'Persegi Panjang Presisi',widthLbl:'Lebar',heightLbl:'Tinggi',createRect:'Buat persegi panjang',
+  rectNote:'Anda juga dapat menyeret langsung antara dua sudut di meja kerja.',
+  draftHeading:'Gambar Kontur',draftStart:'Tandai titik pertama atau mulai dari titik asal (0, 0).',
+  draftAt:(n)=>'Dari titik '+n+' · +X kanan, +Y atas.',
+  addVertex:'Tambah titik',startOrigin:'Mulai di titik asal',closePiece:'Tutup pola',
+  measureHeading:'Ukur Garis Lurus',measureEmpty:'Tandai dua titik. Untuk panjang lengkungan gunakan Compare Length.',
+  emptyPieceInfo:'Buat pola dengan Draft atau Rectangle, impor file DXF, atau pilih pola dasar di bilah atas.',
+  tabs:{piece:'Pola',seam:'Kampuh',grade:'Grading'},
+  vertexLbl:'Titik sudut',pickVertex:'Pilih titik',curvePt:'Lengkung',cornerPt:'Sudut',
+  segmentLbl:'Segmen',pickSegment:'Pilih segmen',
+  seamLbl:'Lebar kampuh',applyAll:'Seluruh pola',applySeg:'Terapkan ke segmen',switchSeam:'Tukar Garis Jahit/Potong',
+  curSeam:'Kampuh saat ini',pickEdgeHint:'Pilih sisi untuk mengubah segmen tersebut saja.',
+  seamLegend:'Garis penuh · jahitan<br>Garis putus-putus · potong',
+  gradeApply:'Terapkan kenaikan',copyRule:'Salin aturan',pasteRule:'Tempel aturan',
+  stackPt:'Tumpuk di titik ini',unstackPt:'Lepas tumpukan',clearGrade:'Reset grading',grade5Lbl:'Tampilkan 5 ukuran (XS–XL)',
+  gradeNote:'Dasar M · +X ke kanan, +Y ke atas. XS/S berlawanan arah dengan L/XL.',
+  notchTypeLbl:'Tipe cekris',notchTypes:{v:'Cekris V',slit:'Garis (Slit)',t:'Cekris T',box:'Kotak (Castle)'},
+  pleatTypeLbl:'Tipe lipit',pleatTypes:{knife:'Lipit searah (Knife)',box:'Lipit hadap (Box)'},
+  pleatWidthLbl:'Lebar lipit',pleatDepthLbl:'Kedalaman',addPleat:'Tambah lipit',
+  btnCountLbl:'Jumlah kancing',btnOffsetLbl:'Jarak dari tepi',addButtons:'Pasang deret kancing',
+  alongLbl:(p)=>'Dari '+p,insertPt:'Sisipkan titik',addNotch:'Tambah cekris',
+  alongNote:'Untuk jarak presisi gunakan pemilih segmen. Klik langsung di gambar untuk menempatkan langsung.',
+  cancelSel:'Batalkan pilihan',
+  marksSummary:(p)=>'Cekris '+p.notches.length+' · Kupnat '+p.darts.length+' · Lipit '+(p.pleats?.length||0)+' · Kancing '+(p.buttons?.length||0)+' · Lubang '+p.holes.length,
+  positionLbl:'Posisi',relPos:'Pergeseran relatif',absPos:'Koordinat absolut',applyPos:'Terapkan posisi',
+  posNote:'Gunakan nilai Y negatif untuk menggeser ke bawah.',
+  nameLbl:'Nama',codeLbl:'Kode Pola',matLbl:'Bahan',mats:{Self:'Kain Utama',Lining:'Furing',Interlining:'Interlining'},
+  qtyLbl:'Jumlah (Qty)',pairLbl:'Pasangan Cermin (Pair)',
+  shrinkXLbl:'Susut X (%)',shrinkYLbl:'Susut Y (%)',applyShrink:'Terapkan susut',
+  openHalf:'Buka Lipatan (Open Half)',areaLbl:'Luas',perimLbl:'Keliling',
+  sizeSummary:(w,h,pts,n,d)=>'Lebar '+w+' × Tinggi '+h+'<br>'+pts+' titik · '+n+' cekris · '+d+' kupnat',
+  segMargin:'Kampuh segmen',movePtBtn:'Geser titik',rectBtn:'Persegi panjang',
+  dialogs:{
+   cancel:'Batal',ok:'Oke',understood:'Mengerti',replace:'Ganti',reset:'Ulangi',start:'Mulai',rotate:'Putar',viewResult:'Lihat hasil',
+   resetTitle:'Ulangi latihan',resetBody:'Hanya meja latihan ini yang akan diatur ulang. Latihan lain dan progres tetap tersimpan.',
+   examTitle:'Simulasi Berwaktu',
+   examBody:'<p>Siapkan pola kaos tiga bagian. Selesaikan 10 kriteria bernilai 10 poin tanpa petunjuk. Laporan nilai muncul setelah selesai.</p><p>Waktu terus berjalan meski berpindah mode atau menutup halaman. Latihan Anda tetap tersimpan terpisah.</p>',
+   examTime:'Durasi tersedia',examMins:(n)=>n+' menit',examWarn:'Percobaan ini akan menggantikan hasil sebelumnya.',
+   submitTitle:'Kumpulkan ujian',submitBody:'Nilai Anda akan disimpan sesuai kondisi pola saat ini.',
+   replaceFreeTitle:'Ganti meja bebas',replaceFreeBody:'Meja bebas Anda saat ini akan diganti. Gunakan Simpan terlebih dahulu jika ingin menyimpan salinan.',
+   rotateTitle:'Putar pola',rotateLbl:'Sudut searah jarum jam (derajat)',
+   helpTitle:'Panduan Penggunaan',
+   helpBody:'<p>Pada mode <b>Latihan</b>, pilih pelajaran lalu klik langkah untuk melihat petunjuk dan mengaktifkan alatnya. Pada mode <b>Bebas</b>, buat pola, muat proyek JSON, atau <b>impor file DXF</b>. Mode <b>Ujian</b> dinilai saat dikumpulkan atau saat waktu habis.</p><p><b>Pintasan Keyboard</b></p><div class="gap"><div><kbd>Z</kbd> Select · <kbd>D</kbd> Draft · <kbd>M</kbd> Move Point</div><div><kbd>O</kbd> Add Point · <kbd>N</kbd> Notch · <kbd>S</kbd> Seam</div><div><kbd>2</kbd> Grading · <kbd>5</kbd> Compare · <kbd>F4</kbd> Ukuran</div><div><kbd>Spasi</kbd> + seret untuk menggeser meja. Roda mouse untuk zoom.</div><div><kbd>Esc</kbd> Batal · <kbd>Enter</kbd> Tutup pola</div><div><kbd>Ctrl / ⌘ Z</kbd> Urungkan · <kbd>Ctrl / ⌘ Y</kbd> Ulangi</div></div><p>Koordinat positif mengarah ke kanan (+X) dan ke atas (+Y). Anda dapat beralih satuan <b>CM / Inci</b> serta tampilan <b>Terang / Gelap</b> di bilah atas.</p>'
+  },
+  dxf:{
+   title:'Impor File DXF',
+   unitLbl:'Satuan asli file DXF',
+   autoDetected:(u)=>'Terdeteksi dari header DXF: '+u,
+   autoGuessed:(u)=>'Tidak ada header $INSUNITS, perkiraan otomatis: '+u,
+   uMM:'Milimeter (mm)',uCM:'Sentimeter (cm)',uIN:'Inci (in)',uM:'Meter (m)',
+   flipY:'Balik sumbu Y (standar CAD +Y ke atas → layar)',
+   targetLbl:'Penempatan',targetAdd:'Tambahkan ke meja saat ini',targetReplace:'Ganti meja bebas',
+   summary:(p,l,h,n)=>'Ditemukan <b>'+p+'</b> pola kontur'+(l?', '+l+' garis internal':'')+(h?', '+h+' lubang':'')+(n?', '+n+' cekris':'')+'.',
+   noPieces:'Tidak ada kontur pola tertutup yang valid di file DXF ini.',
+   btnImport:'Impor ke Meja',
+   imported:(n)=>n+' pola DXF berhasil diimpor.',
+   parseErr:'Gagal membaca file DXF. Pastikan file berformat ASCII DXF yang valid.'
+  },
+  toasts:{
+   emptyBoard:'Meja masih kosong.',createFirst:'Buat pola terlebih dahulu.',
+   invalidFile:'File tidak valid. Gunakan proyek JSON v2 atau v3 maksimal 2 MB.',
+   checkNums:'Periksa kembali angka yang dimasukkan.',
+   selfIntersect:'Kontur saling berpotongan atau tidak memiliki luas.',
+   betweenEnds:'Pilih posisi di antara kedua ujung segmen.',
+   dupNotch:'Sudah ada cekris di titik tersebut.',
+   validSize:(min,max)=>'Gunakan ukuran antara '+min+' dan '+max+'.',
+   nonZero:'Masukkan pergeseran selain nol.',
+   min3Pts:'Tandai minimal tiga titik.',
+   noCross:'Hindari garis yang berpotongan dan titik ganda.',
+   nonAdj:'Pilih dua titik yang tidak bersebelahan.',
+   cutInside:'Garis potong harus berada di dalam pola.',
+   otherCut:'Pilih potongan lain di dalam kontur.',
+   cutCrossMark:'Garis potong memotong tanda internal atau arah serat.',
+   gradeCross:'Kenaikan grading tersebut memotong kontur ukuran lain.',
+   ruleCopied:'Aturan grading disalin.',
+   need3Pts:'Kontur membutuhkan minimal tiga titik.',
+   pickPoint:'Pilih titik pada kontur pola.',
+   diffEdge:'Pilih segmen lain untuk jahitan B.',
+   startEdge:'Mulai pada tepi pola.',
+   startInside:'Mulai di dalam pola.',
+   sameEdge:'Gunakan segmen yang sama untuk bukaan kupnat.',
+   insideSame:'Pilih titik di dalam pola yang sama.',
+   otherPt:'Pilih titik lain.',
+   dartDepth:'Buat kupnat dengan kedalaman yang cukup.',
+   samePiece:'Pilih dua titik pada pola yang sama.',
+   invalidMove:'Gerakan tidak valid. Kontur dikembalikan.',
+   expired:'Waktu habis. Hasil Anda tersedia di tab Ujian.',
+   needStraightEdge:'Pilih segmen lurus terlebih dahulu untuk Open Half.',
+   halfOpened:'Pola berhasil dibuka simetris (Open Half).',
+   shrinkApplied:'Kompensasi susut kain diterapkan.',
+   seamSwitched:'Garis jahit dan garis potong ditukar.',
+   dxfExported:'File DXF (AAMA) berhasil diekspor.'
+  },
+  lessons:[
+   ['Kampuh Jahitan','Siapkan pola Body Depan. Gunakan Body Belakang sebagai acuan untuk mengenali tengah lipatan dan kelim bawah.','seam'],
+   ['Ukur & Bandingkan Sisi','Periksa lebar kelim bawah lalu pastikan panjang kedua sisi badan cocok untuk dijahit bersama.','measure'],
+   ['Cekris Perakitan','Samakan posisi cekris pada kedua sisi badan. Ukur dari kerung lengan ke arah kelim bawah.','notch'],
+   ['Konstruksi Presisi','Buat pola panel persegi panjang berukuran tepat dan beri nama Panel.','rect'],
+   ['Titik & Lengkungan','Bentuk garis leher pada panel dimulai dari tepi atas yang lurus.','add'],
+   ['Kupnat & Tanda Internal','Bekerja pada panel rok. Garis pinggang adalah tepi paling atas.','dart'],
+   ['Simetri & Rotasi','Siapkan salinan pola Body Depan sambil mempertahankan pola aslinya.','select'],
+   ['Grading per Titik','Perlebar sisi pola Body Depan dari M ke L dan perpanjang bagian bawahnya.','grade'],
+   ['Potong Pola','Belah persegi panjang melalui titik tengah tanpa menghilangkan tanda lubang bor.','cut'],
+   ['Finishing Kaos','Selesaikan ketiga bagian kaos dengan kampuh, arah serat, dan cekris perakitan.','seam']
+  ],
+  reqs:{
+   main:'Seluruh kontur 1 cm',mainH:'Isi 1 cm (atau 0.394 in) lalu klik «Seluruh pola». Setelah itu atur kelim dan lipatan terpisah.',
+   hem:'Kelim bawah 3 cm',hemH:'Pilih segmen bawah P8 – P9 lalu terapkan 3 cm (1.181 in) pada segmen itu saja.',
+   fold:'Tengah lipatan tanpa kampuh',foldH:'Pilih garis vertikal tengah P9 – P1 lalu terapkan 0 pada segmen tersebut.',
+   compare:'Bandingkan kedua sisi badan',compareH:'Dengan Compare Length, pilih sisi kanan setiap badan (P7 – P8). Selisihnya harus kurang dari 1 mm.',
+   n1:'Body Depan 8 cm dari kerung',n1H:'Pilih Sisi P7 – P8. Isi 8 cm (3.15 in) pada «Dari P7» lalu klik «Tambah cekris».',
+   n2:'Body Belakang 8 cm dari kerung',n2H:'Ulangi jarak yang sama dari P7 pada Body Belakang.',
+   g1:'P7 · ΔX +1, ΔY 0 cm',g1H:'Pilih P7 di ketiak lalu masukkan +1 cm dan 0, kemudian terapkan.',
+   g2:'P8 · ΔX +1, ΔY −1 cm',g2H:'Sudut bawah sisi bergeser ke kanan dan ke bawah (+1 cm, −1 cm).',
+   g3:'P9 · ΔX 0, ΔY −1 cm',g3H:'Panjangkan bagian tengah depan ke bawah tanpa melebarkan (0, −1 cm).',
+   hemCheck:(n)=>'Kampuh · '+n,hemCheckH:(isBody)=>'Gunakan kampuh 1 cm dan kelim 3 cm.'+(isBody?' Sisakan 0 di tengah lipatan.':''),
+   threads:'Serat vertikal pada 3 pola',threadsH:'Tarik garis serat lebih dari 5 cm di dalam tiap pola. Shift mengunci vertikal.',
+   cap:'Satu cekris di tiap sisi puncak Tangan',capH:'Tempatkan satu cekris di sisi kiri dan satu di sisi kanan puncak kerung tangan.',
+   examGrade:'Grading Body Depan · P7 & P8',
+   measHem:'Ukur kelim Body Depan · 26 cm',measHemH:'Klik sudut P8 dan P9 pada Body Depan. Pengukuran menempel otomatis ke titik sudut.',
+   rectPanel:'Persegi panjang 25 × 45 cm',rectPanelH:'Isi lebar 25 cm (9.843 in) dan tinggi 45 cm (17.717 in) lalu buat persegi panjang.',
+   namePanel:'Beri nama Panel',namePanelH:'Pilih persegi panjang, ketik Panel pada kolom Nama lalu tekan Enter.',
+   addMid:'Sisipkan titik tengah di 12,5 cm',addMidH:'Pada segmen pertama, isi 12,5 cm (4.921 in) lalu klik «Sisipkan titik».',
+   dropPt:'Turunkan titik 4 cm',dropPtH:'Pilih titik baru tersebut. Gunakan mode relatif dengan ΔX 0 dan ΔY −4 cm (−1.575 in).',
+   smoothPt:'Haluskan titik baru',smoothPtH:'Klik titik yang baru diturunkan dengan alat Curve agar membentuk lengkungan halus.',
+   dartTask:'Kupnat pinggang · 1 hingga 5 cm',dartTaskH:'Tandai dua titik berjarak 1–5 cm di garis pinggang, lalu titik ujung lebih dari 4 cm ke bawah.',
+   intLine:'Garis internal minimal 5 cm',intLineH:'Tarik garis bantu di dalam panel rok minimal sepanjang 5 cm.',
+   holeTask:'Lubang bor di dalam pola',holeTaskH:'Klik di dalam panel rok dengan Drill Hole.',
+   dupFront:'Duplikat Body Depan',dupFrontH:'Pilih Body Depan lalu klik Duplikat di bilah atas.',
+   mirrorCopy:'Cerminkan salinan',mirrorCopyH:'Pilih pola salinan lalu klik Cerminkan.',
+   rotCopy:'Putar salinan 90°',rotCopyH:'Klik Putar dan masukkan 90 derajat. Perhatikan arah seratnya.',
+   cutMid:'Potong dari P3 ke P6',cutMidH:'Dengan Cut Piece, klik dua titik tengah kanan-kiri sehingga terbentuk dua panel sama besar.',
+   keepHole:'Sisakan satu lubang per panel',keepHoleH:'Jika perlu, urungkan pemotongan dan pastikan garis potong melewati antara kedua lubang.'
+  }
+ },
+ en:{
+  docTitle:'PDS 2D · Pattern Studio',
+  brandSub:'Pattern Studio',
+  footerBrand:'2D pattern training lab · CM & Inch · DXF',
+  modes:{guide:'Practice',free:'Free',exam:'Exam'},
+  help:'Help',
+  themeLight:'Light Mode',themeDark:'Dark Mode',
+  unitTitle:'Measurement unit (cm / inch)',langTitle:'Language (Indonesian / English)',
+  groups:{drafting:'Drafting',editing:'Editing',garment:'Garment',inspect:'Inspect'},
+  tools:{
+   select:['Select','Z','Select a vertex or edge. Drag inside a piece to move it.'],
+   draft:['Draft','D','Click the first point. Hold Shift to place curved vertices.'],
+   rect:['Rectangle','','Drag a diagonal or enter exact dimensions in the panel.'],
+   pan:['Pan','','Drag to pan the board. Use the scroll wheel to zoom at cursor.'],
+   move:['Move Point','M','Pick a vertex and drag it or enter an offset in the panel.'],
+   add:['Add Point','O','Click an edge or choose a segment in the panel to insert at exact distance.'],
+   remove:['Delete Point','','Click a vertex or internal mark to delete it.'],
+   curve:['Curve','','Click a vertex to toggle between smooth curve and sharp corner.'],
+   cut:['Cut Piece','','Pick two non-adjacent vertices on the same piece.'],
+   seam:['Seam','S','Pick an edge and apply seam allowance to the segment or whole piece.'],
+   notch:['Notch','N','Click an edge to add a notch or enter distance in the panel.'],
+   dart:['Dart','','Mark two dart legs on the same edge, then click the inner apex.'],
+   grain:['Grainline','','Mark two points inside the piece. Hold Shift to lock axis.'],
+   internal:['Internal Line','','Mark two points inside the piece. Hold Shift to lock axis.'],
+   hole:['Drill Hole','','Click inside a piece to place a drill hole.'],
+   button:['Button','','Click inside a piece or choose a segment to place a button row.'],
+   pleat:['Pleat','','Pick two points on an edge or select a segment to create a pleat.'],
+   grade:['Grading','2','Select a vertex and enter the increment per size. +X right, +Y up.'],
+   measure:['Measure','','Click two points. Snaps automatically to nearby vertices.'],
+   compare:['Compare Length','5','Pick two different contour edges to compare their lengths.']
+  },
+  pieces:{front:'Front',back:'Back',sleeve:'Sleeve',skirt:'Skirt',panel:'Panel',piece:'Piece',copy:'copy',onFold:'ON FOLD'},
+  edges:{
+   pick:'Select a segment',hem:'Hem',cap:'Sleeve Cap',underarm:'Underarm',
+   neck:'Neckline',shoulder:'Shoulder',armhole:'Armhole',side:'Side',fold:'Center Fold',
+   capBack:'Back Cap',capFront:'Front Cap'
+  },
+  file:'File',blocks:'Blocks',newBoard:'New free board',openJson:'Design Baru',importDxf:'Import DXF',exportDxf:'Export DXF (AAMA)',
+  saveJson:'Save project',exportSvg:'Export SVG',saveShort:'Save',
+  undo:'Undo',redo:'Redo',dup:'Duplicate',mirror:'Mirror',rotate:'Rotate',trash:'Delete piece',
+  tee:'Basic T-shirt',skirt:'Skirt block',emptyBoard:'Empty board',
+  grid:'Grid',sizes:'Sizes',gridTip:'Show or hide grid',sizesTip:'Show or hide graded sizes',
+  snapTitle:'Cursor snap',noSnap:'No snap',
+  emptyList:'Empty board',pieceCount:(n)=>n+' piece'+(n===1?'':'s'),pointsCount:(n)=>n+' pts',
+  baseLegend:'M · Base',
+  statusMode:{guide:(n)=>'Practice '+n+' / 10',free:'Free board',exam:'Exam'},
+  savedLocal:'Saved locally',saveJsonHint:'Save to JSON',
+  savedLocalTip:'Saved in this browser. Use Save to download a backup copy.',
+  saveJsonTip:'Automatic local storage unavailable.',
+  zoomOut:'Zoom out',zoomIn:'Zoom in',zoomFit:'Fit to view',
+  hints:{
+   dart1:'Mark the second dart leg on the same edge.',
+   dart2:'Mark the dart apex inside the piece.',
+   cut2:'Pick a second non-adjacent vertex.',
+   secondPt:'Mark the second endpoint.',
+   draft:(n)=>n+' points. Add another or press Enter to close. Esc cancels.',
+   compare1:'Select another edge for seam B.',
+   compare2:'Compare size differences in the panel. Click again to start a new comparison.'
+  },
+  freeTitle:'Project',freeHeading:'Free Board',
+  freeDesc:'Draft a piece, import a DXF file, open a JSON project, or start from a base block. Your practice lessons remain saved separately.',
+  examTitle:'Timed Exam · ',examScoreSuffix:' / 100',
+  examDone:(m,s,all)=>'Submitted in '+m+' min '+s+' s. '+(all?'All 10 criteria completed!':'Click any blue row to review that step. Switch back to Exam to view your score.'),
+  examGuide:'Apply 1 cm seams, 3 cm hems, and 0 on fold. Grade Front P7 (+1, 0), P8 (+1, −1), P9 (0, −1). Compare side seams last.',
+  examRetry:'New Attempt',examSubmit:'Submit Exam',
+  practiceTitle:'Guided Practice',
+  practicePassed:(n)=>'Lesson completed! '+n+' of 10 passed.',
+  restartTip:'Reset lesson',hintBtn:'Hint',checkBtn:'Check',nextBtn:'Next',examNavBtn:'Exam',
+  reviewTip:(d,l)=>d+' · Review in '+l,
+  alreadyDone:'You already completed this step. Reset the lesson to practice it again.',
+  compareHeading:'Compare Seams',spanLabel:'T-shirt seam span',spanWhole:'Full seam',spanSeg:'Single segment',
+  compareEmpty:'Pick seam A then seam B. On the T-shirt, compare the front armhole with the left cap and back armhole with the right cap.',
+  sizeCol:'Size',diffCol:'B − A',walkLabel:'Walk both seams',reverseB:'Reverse B direction',newCompare:'New comparison',
+  propsHeading:'Properties',rectHeading:'Exact Rectangle',widthLbl:'Width',heightLbl:'Height',createRect:'Create rectangle',
+  rectNote:'You can also drag diagonally between two corners on the board.',
+  draftHeading:'Draft Contour',draftStart:'Click the first point or start at the origin (0, 0).',
+  draftAt:(n)=>'From point '+n+' · +X right, +Y up.',
+  addVertex:'Add point',startOrigin:'Start at origin',closePiece:'Close piece',
+  measureHeading:'Straight Measure',measureEmpty:'Mark two points. Use Compare Length to measure curved contours.',
+  emptyPieceInfo:'Create a piece with Draft or Rectangle, import a DXF file, or load a base block from the top bar.',
+  tabs:{piece:'Piece',seam:'Seam',grade:'Grading'},
+  vertexLbl:'Vertex',pickVertex:'Select a point',curvePt:'Curve',cornerPt:'Corner',
+  segmentLbl:'Segment',pickSegment:'Select a segment',
+  seamLbl:'Seam allowance',applyAll:'Whole piece',applySeg:'Apply to segment',switchSeam:'Switch Seam / Cut',
+  curSeam:'Current allowance',pickEdgeHint:'Select an edge to edit only that segment.',
+  seamLegend:'Solid line · stitch<br>Dashed line · cut',
+  gradeApply:'Apply increment',copyRule:'Copy rule',pasteRule:'Paste rule',
+  stackPt:'Stack at vertex',unstackPt:'Unstack sizes',clearGrade:'Reset grading',grade5Lbl:'Show 5 sizes (XS–XL)',
+  gradeNote:'Base M · +X right, +Y up. XS/S mirror the increments of L/XL.',
+  notchTypeLbl:'Notch type',notchTypes:{v:'V-Notch',slit:'Slit',t:'T-Notch',box:'Castle / Box'},
+  pleatTypeLbl:'Pleat type',pleatTypes:{knife:'Knife Pleat',box:'Box Pleat'},
+  pleatWidthLbl:'Pleat width',pleatDepthLbl:'Depth',addPleat:'Add pleat',
+  btnCountLbl:'Button count',btnOffsetLbl:'Offset from edge',addButtons:'Add button row',
+  alongLbl:(p)=>'From '+p,insertPt:'Insert point',addNotch:'Add notch',
+  alongNote:'Use the segment dropdown for exact distance, or click directly on the drawing.',
+  cancelSel:'Cancel selection',
+  marksSummary:(p)=>'Notches '+p.notches.length+' · Darts '+p.darts.length+' · Pleats '+(p.pleats?.length||0)+' · Buttons '+(p.buttons?.length||0)+' · Holes '+p.holes.length,
+  positionLbl:'Position',relPos:'Relative offset',absPos:'Absolute coordinates',applyPos:'Apply position',
+  posNote:'Use negative Y to move downward.',
+  nameLbl:'Name',codeLbl:'Piece Code',matLbl:'Material',mats:{Self:'Self',Lining:'Lining',Interlining:'Interlining'},
+  qtyLbl:'Quantity',pairLbl:'Mirror Pair',
+  shrinkXLbl:'Shrinkage X (%)',shrinkYLbl:'Shrinkage Y (%)',applyShrink:'Apply shrinkage',
+  openHalf:'Open Half (Unfold)',areaLbl:'Area',perimLbl:'Perimeter',
+  sizeSummary:(w,h,pts,n,d)=>'Width '+w+' × Height '+h+'<br>'+pts+' pts · '+n+' notches · '+d+' darts',
+  segMargin:'Segment seam',movePtBtn:'Move point',rectBtn:'Rectangle',
+  dialogs:{
+   cancel:'Cancel',ok:'OK',understood:'Got it',replace:'Replace',reset:'Reset',start:'Start',rotate:'Rotate',viewResult:'View score',
+   resetTitle:'Reset lesson',resetBody:'Only the current lesson board will be reset. Other lessons and progress stay intact.',
+   examTitle:'Timed Exam',
+   examBody:'<p>Prepare a three-piece T-shirt pattern. Solve ten 10-point criteria without hints. A score report appears when finished.</p><p>The timer keeps running even if you switch modes or close the page. Your lessons stay saved separately.</p>',
+   examTime:'Time limit',examMins:(n)=>n+' minutes',examWarn:'This attempt will replace the previous result.',
+   submitTitle:'Submit exam',submitBody:'Your score will be graded based on the current state of the pieces.',
+   replaceFreeTitle:'Replace free board',replaceFreeBody:'Your current free board will be replaced. Save a JSON copy first if you want to keep it.',
+   rotateTitle:'Rotate piece',rotateLbl:'Clockwise degrees',
+   helpTitle:'How to Use',
+   helpBody:'<p>In <b>Practice</b>, choose a lesson and click any task to see a hint and activate its tool. In <b>Free</b>, create pieces, open JSON projects, or <b>import DXF files</b>. <b>Exam</b> is graded on submission or when time expires.</p><p><b>Keyboard Shortcuts</b></p><div class="gap"><div><kbd>Z</kbd> Select · <kbd>D</kbd> Draft · <kbd>M</kbd> Move Point</div><div><kbd>O</kbd> Add Point · <kbd>N</kbd> Notch · <kbd>S</kbd> Seam</div><div><kbd>2</kbd> Grading · <kbd>5</kbd> Compare · <kbd>F4</kbd> Sizes</div><div><kbd>Space</kbd> + drag to pan. Mouse wheel to zoom.</div><div><kbd>Esc</kbd> Cancel · <kbd>Enter</kbd> Close piece</div><div><kbd>Ctrl / ⌘ Z</kbd> Undo · <kbd>Ctrl / ⌘ Y</kbd> Redo</div></div><p>Positive coordinates point right (+X) and up (+Y). Switch <b>CM / Inch</b> and <b>Light / Dark</b> anytime from the top bar.</p>'
+  },
+  dxf:{
+   title:'Import DXF File',
+   unitLbl:'Source DXF unit',
+   autoDetected:(u)=>'Detected from DXF header: '+u,
+   autoGuessed:(u)=>'No $INSUNITS header found, auto-estimated: '+u,
+   uMM:'Millimeters (mm)',uCM:'Centimeters (cm)',uIN:'Inches (in)',uM:'Meters (m)',
+   flipY:'Flip Y axis (standard CAD +Y up → screen)',
+   targetLbl:'Destination',targetAdd:'Add to current board',targetReplace:'Replace free board',
+   summary:(p,l,h,n)=>'Found <b>'+p+'</b> contour piece(s)'+(l?', '+l+' internal line(s)':'')+(h?', '+h+' drill hole(s)':'')+(n?', '+n+' notch(es)':'')+'.',
+   noPieces:'No valid closed pattern contours were found in this DXF file.',
+   btnImport:'Import to Board',
+   imported:(n)=>'Imported '+n+' DXF piece(s).',
+   parseErr:'Could not read DXF file. Please select a valid ASCII DXF file.'
+  },
+  toasts:{
+   emptyBoard:'The board is empty.',createFirst:'Create a piece first.',
+   invalidFile:'Invalid file. Use a v2 or v3 JSON project under 2 MB.',
+   checkNums:'Check the entered numbers.',
+   selfIntersect:'Contour self-intersects or has zero area.',
+   betweenEnds:'Choose a position between the two endpoints.',
+   dupNotch:'There is already a notch at that point.',
+   validSize:(min,max)=>'Use dimensions between '+min+' and '+max+'.',
+   nonZero:'Enter a non-zero offset.',
+   min3Pts:'Mark at least three points.',
+   noCross:'Avoid intersecting lines and duplicate points.',
+   nonAdj:'Pick two non-adjacent vertices.',
+   cutInside:'The cut line must stay inside the piece.',
+   otherCut:'Choose another cut line inside the contour.',
+   cutCrossMark:'The cut crosses an internal mark or grainline.',
+   gradeCross:'That grading increment crosses another size contour.',
+   ruleCopied:'Grading rule copied.',
+   need3Pts:'A contour requires at least three points.',
+   pickPoint:'Select a contour vertex.',
+   diffEdge:'Choose a different edge for seam B.',
+   startEdge:'Start on a piece edge.',
+   startInside:'Start inside a piece.',
+   sameEdge:'Use the same segment for the dart opening.',
+   insideSame:'Pick a point inside the same piece.',
+   otherPt:'Choose a different point.',
+   dartDepth:'Give the dart enough depth.',
+   samePiece:'Pick two vertices on the same piece.',
+   invalidMove:'Invalid move. Contour restored.',
+   expired:'Time is up. View your results in Exam.',
+   needStraightEdge:'Select a straight fold edge first for Open Half.',
+   halfOpened:'Piece unfolded symmetrically (Open Half).',
+   shrinkApplied:'Fabric shrinkage compensation applied.',
+   seamSwitched:'Stitch and cut lines switched.',
+   dxfExported:'AAMA DXF file exported.'
+  },
+  lessons:[
+   ['Seam Allowances','Prepare the Front piece. Use the Back piece as a reference to identify the fold and hem.','seam'],
+   ['Check Seams','Measure the hem width and verify that both side seams match for sewing.','measure'],
+   ['Assembly Notches','Match the side seam notches measured down from the armhole toward the hem.','notch'],
+   ['Exact Construction','Create a rectangular panel with exact dimensions and name it Panel.','rect'],
+   ['Points & Curves','Shape the neckline on the panel starting from the straight top edge.','add'],
+   ['Darts & Marks','Work on the skirt panel. The top edge is the waistline.','dart'],
+   ['Mirror & Rotate','Prepare a mirrored and rotated copy of the Front while keeping the original.','select'],
+   ['Point Grading','Widen the Front side seam from M to L and lengthen the hem.','grade'],
+   ['Cut Piece','Split the rectangle across its middle vertices while keeping one drill hole per panel.','cut'],
+   ['Finish the T-shirt','Complete all three pieces with seam allowances, grainlines, and assembly notches.','seam']
+  ],
+  reqs:{
+   main:'All edges at 1 cm',mainH:'Enter 1 cm (or 0.394 in) and click «Whole piece». Then adjust the hem and fold separately.',
+   hem:'Hem at 3 cm',hemH:'Select bottom segment P8 – P9 and apply 3 cm (1.181 in) to that segment only.',
+   fold:'Center fold at 0 cm',foldH:'Select vertical center P9 – P1 and apply 0 to that segment.',
+   compare:'Compare both side seams',compareH:'With Compare Length, pick the right edge of each body (P7 – P8). Difference must be under 1 mm.',
+   n1:'Front 8 cm from armhole',n1H:'Pick Side P7 – P8. Enter 8 cm (3.15 in) in «From P7» and click «Add notch».',
+   n2:'Back 8 cm from armhole',n2H:'Repeat the same distance from P7 on the Back piece.',
+   g1:'P7 · ΔX +1, ΔY 0 cm',g1H:'Select P7 at the underarm, enter +1 cm and 0, then apply.',
+   g2:'P8 · ΔX +1, ΔY −1 cm',g2H:'The bottom side corner moves right and down (+1 cm, −1 cm).',
+   g3:'P9 · ΔX 0, ΔY −1 cm',g3H:'Extend the center front downward without widening (0, −1 cm).',
+   hemCheck:(n)=>'Seams · '+n,hemCheckH:(isBody)=>'Use 1 cm seams and 3 cm hem.'+(isBody?' Leave 0 cm on the center fold.':''),
+   threads:'Vertical grainline on 3 pieces',threadsH:'Draw a grainline longer than 5 cm inside each piece. Hold Shift for vertical.',
+   cap:'One notch on each side of cap',capH:'Place one notch on the front side and one on the back side of the sleeve cap.',
+   examGrade:'Front grading · P7 & P8',
+   measHem:'Measure Front hem · 26 cm',measHemH:'Click corners P8 and P9 on the Front piece. Cursor snaps to vertices.',
+   rectPanel:'Rectangle 25 × 45 cm',rectPanelH:'Enter width 25 cm (9.843 in) and height 45 cm (17.717 in) and create the rectangle.',
+   namePanel:'Name it Panel',namePanelH:'Select the rectangle, type Panel in Name and press Enter.',
+   addMid:'Insert midpoint at 12.5 cm',addMidH:'On the first segment, enter 12.5 cm (4.921 in) and click «Insert point».',
+   dropPt:'Lower point by 4 cm',dropPtH:'Select the new vertex. Use relative mode with ΔX 0 and ΔY −4 cm (−1.575 in).',
+   smoothPt:'Smooth the new vertex',smoothPtH:'Click the lowered vertex with Curve so the neckline forms a smooth curve.',
+   dartTask:'Waist dart · 1 to 5 cm',dartTaskH:'Mark two points 1–5 cm apart on the waist edge, then an apex over 4 cm down.',
+   intLine:'Internal line at least 5 cm',intLineH:'Draw an internal line at least 5 cm long inside the skirt panel.',
+   holeTask:'Interior drill hole',holeTaskH:'Click inside the skirt panel with Drill Hole.',
+   dupFront:'Duplicate Front piece',dupFrontH:'Select the Front piece and click Duplicate in the top bar.',
+   mirrorCopy:'Mirror the copy',mirrorCopyH:'Select the copy and click Mirror.',
+   rotCopy:'Rotate copy 90°',rotCopyH:'Click Rotate and enter 90 degrees. Watch how the grainline rotates.',
+   cutMid:'Cut from P3 to P6',cutMidH:'With Cut Piece, select the two mid-height vertices to split into two equal panels.',
+   keepHole:'Keep one hole per panel',keepHoleH:'If needed, undo the cut and ensure the cut line passes between the two drill holes.'
+  }
+ }
+};
+const tr=()=>T[lang];
+
+const paths={
+ svg:'M4 4h4v4H4ZM16 4h4v4h-4ZM4 16h4v4H4ZM16 16h4v4h-4ZM8 6h8M6 8v8m12-8v8M8 18h8',
+ tee:'M8 3a4 4 0 0 0 8 0l6 4-3 5-2-1v10H7V11l-2 1-3-5Z',skirt:'M7 3h10l4 17H3ZM6 7h12M10 7l-2 13M14 7l2 13',
+ guide:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ exam:'M9 2h6M12 2v3M18 7l2-2M12 9v5l3 1M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0Z',
+ free:'M4 20 5 15 17 3l4 4-12 12-5 1Zm10-14 4 4',
+ saved:'M7 18H6a4 4 0 0 1-.8-7.9 7 7 0 0 1 13.6-1 4.6 4.6 0 0 1-.3 9M9 15l2.7 2.7L17 12',
+ help:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.4M12 16.5v.1',
+ folder:'M2 19V5h8l2 3h10v11H2Zm1 0 3-8h16', open:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ dxf:'M4 3h10l5 5v13H4ZM14 3v5h5M8 13l4-4 4 4M12 9v8',
+ save:'M4 3h13l4 4v14H4ZM8 3v6h8V3M8 21v-8h9v8',down:'M6 9l6 6 6-6',
+ undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',redo:'M15 5l6 6-6 6M21 11H10q-7 0-7 8',
+ dup:'M9 9h12v12H9ZM6 15H3V3h12v3', mirror:'M12 2v3m0 4v6m0 4v3M8 5 2 18h6ZM16 5l6 13h-6Z',
+ rotate:'M3 10a9 9 0 1 1 2 8M3 4v6h6M12 8v4l3 2',trash:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-8 0M10 10v7m4-7v7',
+ shirt:'M8 3a4 4 0 0 0 8 0l6 4-3 5-2-1v10H7V11l-2 1-3-5Z',
+ snap:'M4 5v8a8 8 0 0 0 16 0V5h-5v8a3 3 0 0 1-6 0V5ZM4 9h5m6 0h5',
+ grid:'M3 3h18v18H3Zm6 0v18m6 0v18M3 9h18M3 15h18', check:'M4 12l5 5L20 6',
+ select:'M5 3l15 10-7 1-3 7ZM14 16l4 5',draft:'M4 17V7h4M8 5h4v4H8ZM16 17h4v4h-4ZM2 17h4v4H2Zm4 2h10m-4-12q6 1 6 10',
+ rect:'M3 5h18v14H3Zm0 4h3V5m15 10h-3v4',move:'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4m12-8 4 4-4 4',
+ add:'M3 18h18M10 16h4v4h-4Zm2-13v9M7.5 7.5h9',remove:'M3 18h18M10 16h4v4h-4ZM7 8h10',
+ curve:'M3 17C11 17 9 7 21 7M2 15h3v4H2ZM19 5h3v4h-3ZM12 10h3v3h-3Z',
+ cut:'M9 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM9 17a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM8 9l13 10M8 15 21 5',
+ seam:'M3 21V5Q3 3 5 3H21M7 21v-3m0-3v-3m0-3V7h3m3 0h3m3 0h2',
+ notch:'M2 8h7l3 8 3-8h7M12 3v3', dart:'M3 20h18M7 20l5-17 5 17M12 10v3m0 3v3',
+ grain:'M12 2v20M8 6l4-4 4 4m-8 12 4 4 4-4',internal:'M3 20l3-3m3-3 3-3m3-3 3-3m3-3-1 1M2 18v3h3M19 3h3v3',
+ hole:'M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM12 2v6m0 8v6M2 12h6m8 0h6',
+ button:'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18ZM9.5 9.5h.01M14.5 9.5h.01M9.5 14.5h.01M14.5 14.5h.01',
+ pleat:'M3 6h4l3 12 4-12 3 12h4M10 6l4 12',
+ grade:'M3 21V3h18v18ZM3 8h13v13M3 13h8v8',measure:'M2 16 16 2l6 6-14 14ZM6 12l3 3m1-7 2 2m2-6 3 3',
+ compare:'M2 8h20M6 4 2 8l4 4M22 16H2m16-4 4 4-4 4',
+ pan:'M6 13V6a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-5a2 2 0 0 1 4 0v6-3a2 2 0 0 1 4 0v6q0 7-8 7h-3q-3 0-5-3L2 13q-1-4 4 0Z',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14',fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 8h8v8H8Z',
+ next:'M3 12h18m-7-7 7 7-7 7',new:'M5 3h10l4 4v14H5Zm7 6v8m-4-4h8',
+ sun:'M12 3v2m0 14v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M3 12h2m14 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
+ moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z'
+};
+function icon(k){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
+const groups=[
+ ['drafting',['select','draft','rect','pan']],
+ ['editing',['move','add','remove','curve','cut']],
+ ['garment',['seam','notch','dart','pleat','grain','internal','hole','button']],
+ ['inspect',['grade','measure','compare']]
+];
+const toolKeys={
+ select:'Z',draft:'D',rect:'',pan:'',move:'M',add:'O',remove:'',curve:'',cut:'',
+ seam:'S',notch:'N',dart:'',pleat:'',grain:'',internal:'',hole:'',button:'',grade:'2',measure:'',compare:'5'
+};
+const toolInfo=k=>tr().tools[k];
+
+function piece(pts,name,kind=''){
+ return {name:name||(tr().pieces.piece+' '+(pieces.length+1)),kind,code:'',material:'Self',qty:1,pair:false,shrinkX:0,shrinkY:0,pts:pts.map(p=>({...pt(p.x,p.y),...p})),seams:pts.map(()=>0),notches:[],darts:[],pleats:[],lines:[],grain:null,holes:[],buttons:[]}
+}
+function bbox(p){let a=p.pts.map(q=>q.x),b=p.pts.map(q=>q.y);return {x:Math.min(...a),y:Math.min(...b),w:Math.max(...a)-Math.min(...a),h:Math.max(...b)-Math.min(...b)}}
+function mix(a,b,t){return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}
+function curveControl(a,b,prev,next){return [a.curve?{x:a.x+(b.x-prev.x)/6,y:a.y+(b.y-prev.y)/6}:mix(a,b,1/3),b.curve?{x:b.x-(next.x-a.x)/6,y:b.y-(next.y-a.y)/6}:mix(a,b,2/3)]}
+function samples(pts,i){let n=pts.length,a=pts[i],b=pts[(i+1)%n];if(!a.curve&&!b.curve)return [a,b];let [c,d]=curveControl(a,b,pts[(i+n-1)%n],pts[(i+2)%n]);return Array.from({length:49},(_,j)=>{let t=j/48,u=1-t;return{x:u*u*u*a.x+3*u*u*t*c.x+3*u*t*t*d.x+t*t*t*b.x,y:u*u*u*a.y+3*u*u*t*c.y+3*u*t*t*d.y+t*t*t*b.y}})}
+function arcLength(a){return a.slice(1).reduce((s,q,i)=>s+dist(a[i],q),0)}
+function polygon(pts){return pts.flatMap((_,i)=>samples(pts,i).slice(0,-1))}
+function signed(a){return a.reduce((s,p,i)=>{let q=a[(i+1)%a.length];return s+p.x*q.y-q.x*p.y},0)/2}
+function offsetEdges(p){let all=polygon(p.pts),sg=signed(all)>0?1:-1,segments=[];p.pts.forEach((_,i)=>{let a=samples(p.pts,i),m=p.seams[i]||0;a.slice(1).forEach((b,j)=>{let c=a[j],d=dist(c,b);if(d<1e-6)return;let x=sg*(b.y-c.y)/d*m,y=-sg*(b.x-c.x)/d*m;segments.push([{x:c.x+x,y:c.y+y},{x:b.x+x,y:b.y+y},m])})});return segments.map((seg,i)=>{let prev=segments[(i+segments.length-1)%segments.length],a=prev[0],b=prev[1],c=seg[0],d=seg[1],ux=b.x-a.x,uy=b.y-a.y,vx=d.x-c.x,vy=d.y-c.y,den=ux*vy-uy*vx;if(Math.abs(den)<1e-7)return mix(b,c,.5);let t=((c.x-a.x)*vy-(c.y-a.y)*vx)/den,q={x:a.x+t*ux,y:a.y+t*uy};return dist(q,c)>Math.max(prev[2],seg[2])*5+.1?mix(b,c,.5):q})}
+function transform(p,fn){p.pts=p.pts.map(fn);p.notches=p.notches.map(q=>({...q,...fn(q)}));p.darts=p.darts.map(a=>a.map(fn));p.pleats=(p.pleats||[]).map(pl=>({...pl,a:fn(pl.a),b:fn(pl.b),apexA:fn(pl.apexA),apexB:fn(pl.apexB)}));p.lines=p.lines.map(a=>a.map(fn));p.holes=p.holes.map(fn);p.buttons=(p.buttons||[]).map(fn);if(p.grain)p.grain=p.grain.map(fn)}
+function rect(x,y,w,h,name){return piece([pt(x,y),pt(x+w,y),pt(x+w,y+h),pt(x,y+h)],name,'panel')}
+function tee(clean=false){
+ const pn=tr().pieces;
+ const body=(x,back)=>{
+  const p=piece([pt(x,back?2:8.5),pt(x+4.5,back?1.7:7.3,true),pt(x+8,0),pt(x+20,3.5),pt(x+(back?20:18.8),12,true),pt(x+21,19.5,true),pt(x+26,22),pt(x+26,64),pt(x,64)],back?pn.back:pn.front,back?'back':'front');
+  if(!clean)p.grain=[xy(x+9,18),xy(x+9,49)];
+  return p
+ };
+ const a=body(0,false),b=body(34,true);
+ const s=piece([pt(69.884,25),pt(74.047,22.3,true),pt(80,15,true),pt(87,12,true),pt(95,15,true),pt(100.528,22.6,true),pt(103.351,25),pt(101,42),pt(72.235,42)],pn.sleeve,'sleeve');
+ if(!clean)s.grain=[xy(87,18),xy(87,36)];
+ return [a,b,s]
+}
+function seamSpan(p,j){
+ if(p.pts.length===9){
+  if(p.kind==='sleeve'){
+   if(j<3)return [0,1,2];
+   if(j<6)return [3,4,5]
+  }
+  if(['front','back'].includes(p.kind)){
+   if(j<2)return [0,1];
+   if(j>=3&&j<6)return [3,4,5]
+  }
+ }
+ return [j]
+}
+function comparePath(c,k=0){
+ const p=pieces[c.i],ids=c.whole?seamSpan(p,c.j):[c.j];
+ return ids.flatMap((j,i)=>seg(p,j,k).slice(i?1:0))
+}
+function compareName(c){
+ let p=pieces[c.i],a=c.whole?seamSpan(p,c.j):[c.j],ed=tr().edges;
+ if(a.length===1)return edgeName(p,c.j);
+ return (p.kind==='sleeve'?(a[0]?ed.capBack:ed.capFront):c.j<2?ed.neck:ed.armhole)+' · P'+(a[0]+1)+' – P'+(a.at(-1)+2)
+}
+const compareLength=(c,k=0)=>arcLength(comparePath(c,k));
+function hem(p){return p.pts.length-2}
+function applyReference(p){
+ p.seams=p.pts.map((_,j)=>j===hem(p)?3:j===p.pts.length-1&&p.kind!=='sleeve'?0:1)
+}
+function along(a,d){
+ for(let i=1;i<a.length;i++){
+  let l=dist(a[i-1],a[i]);
+  if(l&&d<=l)return mix(a[i-1],a[i],clamp(d/l,0,1));
+  d-=l
+ }
+ return {...a[a.length-1]}
+}
+function project(q,line){
+ let best={d:Infinity},sum=0;
+ for(let k=1;k<line.length;k++){
+  let a=line[k-1],b=line[k],l=dist(a,b),t=clamp(((q.x-a.x)*(b.x-a.x)+(q.y-a.y)*(b.y-a.y))/(l*l||1),0,1);
+  let v=mix(a,b,t),d=dist(q,v);
+  if(d<best.d)best={d,v,at:sum+t*l};sum+=l
+ }
+ return {...best,len:sum}
+}
+function closest(q,p){
+ let best={d:Infinity};
+ p.pts.forEach((_,j)=>{const r=project(q,samples(p.pts,j));if(r.d<best.d)best={...r,j}});
+ return best
+}
+function inside(q,a){
+ let hit=false;
+ for(let j=0,k=a.length-1;j<a.length;k=j++){
+  if((a[j].y>q.y)!=(a[k].y>q.y)&&q.x<(a[k].x-a[j].x)*(q.y-a[j].y)/(a[k].y-a[j].y)+a[j].x)hit=!hit
+ }
+ return hit
+}
+const isIn=(p,q)=>inside(q,polygon(p.pts)),
+ graded=(p,k)=>{
+  const sp=(stackPt>=0&&p===current()&&p.pts[stackPt])?p.pts[stackPt]:null;
+  const ox=sp?k*sp.gx:0, oy=sp?k*sp.gy:0;
+  return p.pts.map(q=>({...q,x:q.x+k*q.gx-ox,y:q.y+k*q.gy-oy}));
+ },
+ seg=(p,j,k=0)=>samples(k?graded(p,k):p.pts,j), len=(p,j,k=0)=>arcLength(seg(p,j,k));
+function cross(a,b,c){return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)}
+function crosses(a,b,c,d){return cross(a,b,c)*cross(a,b,d)<-1e-8&&cross(c,d,a)*cross(c,d,b)<-1e-8}
+function valid(p){
+ const a=p.pts;
+ if(a.length<3||a.some((v,j)=>Math.abs(v.x)>10000||Math.abs(v.y)>10000||dist(v,a[(j+1)%a.length])<.02))return false;
+ const q=polygon(a);
+ if(Math.abs(signed(q))<.01)return false;
+ for(let i=0;i<q.length;i++)for(let j=i+2;j<q.length;j++)
+  if(crosses(q[i],q[(i+1)%q.length],q[j],q[(j+1)%q.length]))return false;
+ return true
+}
+function anchors(p){
+ return [...p.notches,...p.darts.flatMap(d=>d.slice(0,2))].map(v=>{const r=closest(v,p);return {v,j:r.j,t:r.at/(r.len||1)}})
+}
+function reanchor(p,marks){for(let {v,j,t} of marks)Object.assign(v,along(seg(p,j),len(p,j)*t))}
+function resnap(p){for(const {v} of anchors(p))Object.assign(v,closest(v,p).v)}
+function edgeName(p,j){
+ const ed=tr().edges;
+ if(j<0)return ed.pick;
+ let tag='';
+ if(['front','back','sleeve'].includes(p.kind)&&p.pts.length===9){
+  tag=j===7?ed.hem:p.kind==='sleeve'?(j<6?ed.cap:ed.underarm):[ed.neck,ed.neck,ed.shoulder,ed.armhole,ed.armhole,ed.armhole,ed.side,ed.hem,ed.fold][j]
+ }
+ return (tag?tag+' · ':'')+'P'+(j+1)+' – P'+((j+1)%p.pts.length+1)
+}
+function rotatePiece(p,angle){
+ const b=bbox(p),x=b.x+b.w/2,y=b.y+b.h/2,c=Math.cos(angle*Math.PI/180),s=Math.sin(angle*Math.PI/180);
+ transform(p,q=>({...q,x:x+(q.x-x)*c-(q.y-y)*s,y:y+(q.x-x)*s+(q.y-y)*c,gx:(q.gx||0)*c-(q.gy||0)*s,gy:(q.gx||0)*s+(q.gy||0)*c}))
+}
+function reflect(p){let b=bbox(p);transform(p,q=>({...q,x:2*b.x+b.w-q.x,gx:-(q.gx||0)}))}
+function translate(p,dx,dy){transform(p,q=>({...q,x:q.x+dx,y:q.y+dy}))}
+
+const lessonTools=['seam','measure','notch','rect','add','dart','select','grade','cut','seam'];
+const standard=p=>p?.pts.length===9&&p.seams.every((x,j)=>j===7||j===8&&p.kind!=='sleeve'||near(x,1));
+const margins=p=>standard(p)&&near(p.seams[7],3)&&(p.kind==='sleeve'||near(p.seams[8],0));
+const grain=p=>p?.grain&&p.grain.every(q=>isIn(p,q))&&dist(...p.grain)>=5&&near(p.grain[0].x,p.grain[1].x,.15);
+const hasMark=(p,j,d)=>p?.pts[j]&&p.notches.some(q=>{const r=project(q,seg(p,j));return r.d<.05&&near(r.at,d,.15)});
+const gradeOK=(p,j,x,y)=>p?.pts[j]&&near(p.pts[j].gx,x)&&near(-p.pts[j].gy,y);
+function sidePair(){
+ const a=pieces[0],b=pieces[1];if(a?.kind!=='front'||b?.kind!=='back')return false;
+ return comparison.length===2&&[0,1].every(i=>comparison.some(c=>c.i===i&&c.j===6))&&
+ a?.pts.length===9&&b?.pts.length===9&&near(len(a,6),len(b,6),.1)
+}
+function hasDart(p){return p?.darts.some(d=>dist(d[0],d[1])>=1&&dist(d[0],d[1])<=5&&isIn(p,d[2])&&d[2].y-Math.max(d[0].y,d[1].y)>4&&d.slice(0,2).every(q=>project(q,seg(p,0)).d<.05))}
+function isPanel(p){return p.pts.length===4&&!p.pts.some(q=>q.curve)&&near(bbox(p).w,25)&&near(bbox(p).h,45)&&near(Math.abs(signed(p.pts)),1125,.2)}
+function requirements(){
+ const rq=tr().reqs, pn=tr().pieces;
+ const base=mode==='exam'||[0,1,2,7,9].includes(lesson);
+ const a=base?pieces.find(p=>p.kind==='front'&&!p.copyOf):pieces[0],b=pieces.find(p=>p.kind==='back'&&!p.copyOf),c=pieces.find(p=>p.kind==='sleeve'&&!p.copyOf),t=(desc,ok,tool,hint,i,j)=>({desc,ok:!!ok,tool,hint,i,j});
+ const main=t(rq.main,standard(a),'seam',rq.mainH,0);
+ const hemTask=t(rq.hem,a?.seams[7]===3,'seam',rq.hemH,0,7);
+ const fold=t(rq.fold,a?.seams[8]===0&&a?.seams.some(v=>v>0),'seam',rq.foldH,0,8);
+ const compare=t(rq.compare,sidePair(),'compare',rq.compareH);
+ const n1=t(rq.n1,hasMark(a,6,8),'notch',rq.n1H,0,6);
+ const n2=t(rq.n2,hasMark(b,6,8),'notch',rq.n2H,1,6);
+ const g1=t(rq.g1,gradeOK(a,6,1,0),'grade',rq.g1H,0,6);
+ const g2=t(rq.g2,gradeOK(a,7,1,-1),'grade',rq.g2H,0,7);
+ const g3=t(rq.g3,gradeOK(a,8,0,-1),'grade',rq.g3H,0,8);
+ const bodies=[a,b,c],complete=bodies.every((p,i)=>p?.kind===['front','back','sleeve'][i]);
+ const hemChecks=[pn.front,pn.back,pn.sleeve].map((n,i)=>t(rq.hemCheck(n),margins(bodies[i]),'seam',rq.hemCheckH(i<2),i));
+ const threads=t(rq.threads,complete&&bodies.every(grain),'grain',rq.threadsH);
+ const cap=t(rq.cap,c?.notches.some(q=>closest(q,c).j<3)&&c?.notches.some(q=>{let j=closest(q,c).j;return j>=3&&j<6}),'notch',rq.capH,2);
+ if(mode==='exam')return [...hemChecks,threads,n1,n2,cap,t(rq.examGrade,g1.ok&&g2.ok,'grade',''),g3,compare];
+ switch(lesson){
+  case 0:return [main,hemTask,fold];
+  case 1:return [t(rq.measHem,a?.pts.length===9&&measurement.length===2&&[7,8].every(j=>measurement.some(q=>dist(q,a.pts[j])<.15))&&near(dist(...measurement),26,.1),'measure',rq.measHemH,0),compare];
+  case 2:return [n1,n2];
+  case 3:return [t(rq.rectPanel,pieces.some(isPanel),'rect',rq.rectPanelH),t(rq.namePanel,pieces.some(p=>isPanel(p)&&p.name.toLowerCase().trim()==='panel'),'select',rq.namePanelH)];
+  case 4:{
+   const q=a?.pts.find(v=>near(v.x,12.5,.16)&&v.y<20);
+   return [t(rq.addMid,a?.pts.length>4&&q,'add',rq.addMidH,0,0),t(rq.dropPt,q&&near(q.y,4,.15),'move',rq.dropPtH,0),t(rq.smoothPt,q?.curve,'curve',rq.smoothPtH,0)]}
+  case 5:return [t(rq.dartTask,hasDart(a),'dart',rq.dartTaskH,0),t(rq.intLine,a?.lines.some(l=>dist(...l)>=5),'internal',rq.intLineH,0),t(rq.holeTask,a?.holes.some(q=>isIn(a,q)),'hole',rq.holeTaskH,0)];
+  case 6:{
+   let copies=pieces.filter(p=>p.copyOf==='front');
+   return [t(rq.dupFront,copies.length&&a?.kind==='front','select',rq.dupFrontH),t(rq.mirrorCopy,copies.some(p=>p.flipped),'select',rq.mirrorCopyH),t(rq.rotCopy,copies.some(p=>p.flipped&&near(Math.abs(p.turn%180),90)),'select',rq.rotCopyH)]}
+  case 7:return [g1,g2,g3];
+  case 8:return [t(rq.cutMid,pieces.length===2&&pieces.every(p=>p.split&&near(Math.abs(signed(p.pts)),600,.1)),'cut',rq.cutMidH),t(rq.keepHole,pieces.length===2&&pieces.every(p=>p.split&&p.holes.length===1&&isIn(p,p.holes[0])),'hole',rq.keepHoleH)];
+  default:return [...hemChecks,threads,n1,n2,cap]
+ }
+}
+function starting(){
+ const pn=tr().pieces;
+ if(mode==='free')return [];
+ if(mode==='exam'||lesson===9)return tee(true);
+ let set=tee();
+ if(lesson===0){applyReference(set[1]);applyReference(set[2])}
+ if(lesson===3)return [];
+ if(lesson===4)return [rect(0,0,25,45,tr().edges.neck)];
+ if(lesson===5)return [piece([pt(2,0),pt(23,0),pt(26,17,true),pt(27,56),pt(0,56),pt(0,17,true)],pn.skirt)];
+ if(lesson===6)return [set[0]];
+ if(lesson===8){const p=piece([pt(0,0),pt(30,0),pt(30,20),pt(30,40),pt(0,40),pt(0,20)],pn.panel);p.holes=[xy(15,10),xy(15,30)];return [p]}
+ return set
+}
+
+let exporting=false,W=840,H=580,z=7,ox=50,oy=70,baseZoom=7,manualView=false,grid=true,showSizes=true,step=.5,hover=null,space=false;
+let notchType='v',pleatType='knife',pleatWidth=3,pleatDepth=8,btnCount=4,btnOffset=1.5,show5Sizes=false,stackPt=-1;
+const lightColors=['#0b8c72','#255bd2','#b3448e'], darkColors=['#34d399','#60a5fa','#e879f9'];
+const lightColors5=['#0d9488','#0b8c72','#255bd2','#b3448e','#d97706'], darkColors5=['#2dd4bf','#34d399','#60a5fa','#e879f9','#fbbf24'];
+const sizeColors=()=>!exporting&&theme==='dark'?(show5Sizes?darkColors5:darkColors):(show5Sizes?lightColors5:lightColors);
+
+function layout(){
+ if(!pieces.length||!pieces.every(p=>p.autoPlaced))return;
+ const positions=W/H<1.33?[[0,0],[34,0],[11,58]]:[[0,0],[34,0],[68,0]];
+ pieces.forEach((p,i)=>{if(!positions[i])return;let b=bbox(p);let [x,y]=positions[i];translate(p,x-b.x,y+(i===2?12:0)-b.y)})
+}
+function fit(){
+ const b=pieces.length||draft.length?bbox({pts:[...pieces.flatMap(p=>p.pts),...draft]}):{x:0,y:0,w:80,h:58};
+ z=baseZoom=clamp(Math.min((W-36)/(Math.max(b.w,14)+12),(H-52)/(Math.max(b.h,14)+14)),.015,22);
+ ox=W/2+10-(b.x+b.w/2)*z;oy=H/2-6-(b.y+b.h/2)*z;manualView=false;draw()
+}
+function zoom(k,x=W/2,y=H/2){
+ const nz=clamp(z*k,baseZoom*.24,Math.max(baseZoom*10,40));ox=x-(x-ox)*nz/z;oy=y-(y-oy)*nz/z;z=nz;manualView=true;draw()
+}
+const sx=x=>round(x*z+ox),sy=y=>round(y*z+oy),pos=q=>sx(q.x)+','+sy(q.y);
+function path(pts,stroke,width=1.5,fill='none',dash='',close=false){
+ if(!pts.length)return '';
+ return '<path d="M'+pts.map(pos).join('L')+(close?'Z':'')+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-linecap="round" fill="'+fill+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>'
+}
+function label(x,y,msg,color='#334960',size=11,weight=500,anchor='middle',extra=''){
+ return '<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+weight+'" '+extra+'>'+esc(msg)+'</text>'
+}
+function circle(q,r,fill,border='none',w=1.4){
+ return '<circle cx="'+sx(q.x)+'" cy="'+sy(q.y)+'" r="'+r+'" fill="'+fill+'" stroke="'+border+'" stroke-width="'+w+'"/>'
+}
+function badge(q,msg,color='#2259cd',dx=0,dy=-13){
+ let width=msg.length*6.7+14,x=clamp(sx(q.x)+dx,26+width/2,W-5-width/2),y=clamp(sy(q.y)+dy,32,H-13);
+ return '<rect x="'+(x-width/2)+'" y="'+(y-10)+'" rx="4" width="'+width+'" height="20" fill="'+color+'"/>'+label(x,y+4,msg,'white',11,600)
+}
+function paper(){
+ const dk=!exporting&&theme==='dark';
+ const rulerBg=dk?'#111827':'#fcfdff', rulerLine=dk?'#334155':'#cbd7e6', tickCol=dk?'#475569':'#9baec2',
+  lblCol=dk?'#94a3b8':'#63778e', cornerCol=dk?'#cbd5e1':'#52657a',
+  gridBig=dk?'#1e293b':'#d7e0eb', gridSmall=dk?'#151f32':'#e8edf4';
+ let lines='',rulers='<path d="M0 0H'+W+'V21H21V'+H+'H0Z" fill="'+rulerBg+'"/><path d="M0 21H'+W+'M21 0V'+H+'" stroke="'+rulerLine+'"/>';
+ const uSteps=unit==='in'
+  ?[.0625,.125,.25,.5,1,2,5,10,20,50,100,200,500,1000,2000,5000]
+  :[.1,.2,.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000];
+ const uStep=uSteps.find(v=>fromUser(v)*z>=5)||uSteps.at(-1);
+ const pxStep=fromUser(uStep)*z;
+ for(let axis of [0,1]){
+  let origin=axis?oy:ox,max=axis?H:W;
+  const start=Math.ceil((21-origin)/pxStep),end=Math.min(start+2500,Math.floor((max-origin)/pxStep));
+  const majorDiv=unit==='in'&&uStep<1?Math.round(1/uStep):(pxStep<8?10:5);
+  for(let i=start;i<=end;i++){
+   const v=round(origin+i*pxStep),big=i%(unit==='in'&&uStep<1?Math.max(2,Math.round(.5/uStep)):5)===0,
+    major=i%majorDiv===0,tick=major?10:big?6:3;
+   if(grid)lines+='<path d="M'+(axis?'21 '+v+'H'+W:v+' 21V'+H)+'" stroke="'+(big?gridBig:gridSmall)+'" stroke-width=".8"/>';
+   rulers+='<path d="M'+(axis?'21 '+v+'h-'+tick:v+' 21v-'+tick)+'" stroke="'+tickCol+'"/>';
+   if(major)rulers+=axis?label(10,v+3,round(-i*uStep),lblCol,9,400,'middle','transform="rotate(-90 8 '+v+')"'):label(v,11,round(i*uStep),lblCol,9,400)
+  }
+ }
+ return [lines,rulers+label(10,14,uLabel(),cornerCol,9,600)]
+}
+function drawPiece(p,i){
+ const dk=!exporting&&theme==='dark', cols=sizeColors();
+ const active=!exporting&&i===selected,ink=active?(dk?'#60a5fa':'#235fd9'):(dk?'#94a3b8':'#435d79'),b=bbox(p),poly=polygon(p.pts);
+ const pFill=active?(dk?'#172554':'#dae9ff'):(dk?'#162032':'#fdfefe');
+ const seamStroke=dk?'#f59e0b':'#a8732c', seamFill=dk?'#451a0355':'#f7e9d1';
+ const nameCol=active?(dk?'#93c5fd':'#1d51b6'):(dk?'#e2e8f0':'#334f6c');
+ const subCol=active?(dk?'#93c5fd':'#436ba7'):(dk?'#94a3b8':'#60768b');
+ const ptHalo=dk?'#0f172a':'#f6faff', ptFillBase=dk?'#1e293b':'white';
+ let out='',over='';
+ if(p.seams.some(v=>v>0)){
+  out+=path(offsetEdges(p),seamStroke,1.25,seamFill,'5 3',true)
+ }
+ out+=path(poly,ink,active?2:1.45,pFill,'',true);
+ if(showSizes&&p.pts.some(q=>q.gx||q.gy)){
+  const ks=show5Sizes?[-2,-1,1,2]:[-1,1], cols5=sizeColors();
+  for(const k of ks){
+   const ci=show5Sizes?k+2:k+1;
+   out+=path(polygon(graded(p,k)),cols5[ci],1.5,'none',Math.abs(k)===2?'4 2':'',true);
+  }
+ }
+ if(active&&edge>=0&&p.pts[edge]&&tool!=='compare')out+=path(seg(p,edge),'#f28728',3);
+ if(p.grain){
+  let [a,c]=p.grain,angle=Math.atan2(c.y-a.y,c.x-a.x),l=Math.min(8/z,dist(a,c)*.32);
+  out+=path([a,c],ink,1.15);
+  for(let [q,dir] of [[a,1],[c,-1]])out+=path([-.42,.42].map(t=>xy(q.x+dir*Math.cos(angle+t)*l,q.y+dir*Math.sin(angle+t)*l)).concat([q]),ink,1,ink,'',true)
+ }
+ for(let l of p.lines)out+=path(l,dk?'#94a3b8':'#607890',1.4,'none','6 3');
+ for(let d of p.darts)out+=path([d[0],d[2],d[1]],dk?'#e879f9':'#964885',1.5,dk?'#701a7544':'#efdcf0')+path([mid(d[0],d[1]),d[2]],dk?'#e879f9':'#964885',1,'none','4 3');
+ for(let pl of (p.pleats||[])){
+  const pc=dk?'#38bdf8':'#0284c7', pf=dk?'#0c4a6e55':'#e0f2fe';
+  out+=path([pl.a,pl.apexA,pl.apexB,pl.b],pc,1.4,pf)+path([mid(pl.a,pl.b),mid(pl.apexA,pl.apexB)],pc,1,'none','4 3');
+  if(pl.type==='box')out+=path([pl.a,pl.apexB],pc,.9,'none','3 3')+path([pl.b,pl.apexA],pc,.9,'none','3 3');
+ }
+ for(let q of p.holes)out+=circle(q,3,ptFillBase,dk?'#c084fc':'#844c90');
+ for(let bt of (p.buttons||[])){
+  const bc=dk?'#fbbf24':'#b45309';
+  out+=circle(bt,4.2,ptFillBase,bc,1.5)+'<circle cx="'+(sx(bt.x)-1.4)+'" cy="'+(sy(bt.y)-1.4)+'" r=".7" fill="'+bc+'"/><circle cx="'+(sx(bt.x)+1.4)+'" cy="'+(sy(bt.y)-1.4)+'" r=".7" fill="'+bc+'"/><circle cx="'+(sx(bt.x)-1.4)+'" cy="'+(sy(bt.y)+1.4)+'" r=".7" fill="'+bc+'"/><circle cx="'+(sx(bt.x)+1.4)+'" cy="'+(sy(bt.y)+1.4)+'" r=".7" fill="'+bc+'"/>';
+ }
+ for(let n of p.notches){
+  let r=closest(n,p),a=seg(p,r.j),v=along(a,Math.max(0,r.at-.1)),u=along(a,r.at+.1),ang=Math.atan2(u.y-v.y,u.x-v.x),dir=Math.sign(signed(poly));
+  let off=(x,y)=>xy(n.x+(x*Math.cos(ang)-dir*y*Math.sin(ang))/z,n.y+(x*Math.sin(ang)+dir*y*Math.cos(ang))/z);
+  const nc=dk?'#f87171':'#bb4144', nt=n.type||'v';
+  if(nt==='slit')out+=path([off(0,-1),off(0,8)],nc,1.8);
+  else if(nt==='t')out+=path([off(0,-1),off(0,7)],nc,1.8)+path([off(-4,7),off(4,7)],nc,1.8);
+  else if(nt==='box')out+=path([off(-3.5,-1),off(-3.5,6),off(3.5,6),off(3.5,-1)],nc,1.7,ptFillBase);
+  else out+=path([off(-4,-2),off(0,7),off(4,-2)],nc,1.8,ptFillBase);
+ }
+ const cx=sx(b.x+b.w*(p.kind==='sleeve'&&p.grain ? .7 : p.grain ? .64 : .5)),cy=sy(b.y+b.h*.55),w=b.w*z;
+ let fs=clamp(w/(p.name.length*.66+4),9,14);
+ if(w>37&&b.h*z>30){
+  const limit=Math.max(3,Math.floor(w*(p.grain ? .75 : 1.25)/fs));
+  const name=p.name.length>limit?p.name.slice(0,limit-1)+'…':p.name;
+  out+=label(cx,cy-3,name,nameCol,fs,650);
+  if(w>100)out+=label(cx,cy+13,fmtU(b.w)+' × '+fmtU(b.h)+' '+uLabel(),subCol,Math.min(11,fs),400);
+  if(w>135&&['front','back'].includes(p.kind)&&p.pts.length===9&&Math.abs(p.pts[0].x-p.pts[8].x)<.1){
+   let x=sx(p.pts[0].x)+(p.flipped?-11:11),y=sy(b.y+36);
+   out+=label(x,y,tr().pieces.onFold,subCol,9,600,'middle','letter-spacing="2" transform="rotate(-90 '+x+' '+y+')"')
+  }
+ }
+ if(!exporting&&(active||['cut','move','grade','curve','remove','measure'].includes(tool))){
+  p.pts.forEach((q,j)=>{
+   const hit=active&&point===j;
+   if(hit)over+=circle(q,8,'#ffb75566');
+   let fill=hit?'#fa952c':ptFillBase;
+   over+=q.curve?circle(q,3.2,fill,ink):'<rect x="'+(sx(q.x)-3.1)+'" y="'+(sy(q.y)-3.1)+'" width="6.2" height="6.2" rx=".6" stroke="'+ink+'" stroke-width="1.45" fill="'+fill+'"/>';
+   if(active&&z>=3.7){
+    const angle=Math.atan2(q.y-b.y-b.h/2,q.x-b.x-b.w/2);
+    over+=label(sx(q.x)+Math.cos(angle)*14,sy(q.y)+Math.sin(angle)*14+3,j+1,ink,10,600,'middle','paint-order="stroke" stroke="'+ptHalo+'" stroke-width="3"')
+   }
+  })
+ }
+ if(!exporting&&active&&edge>=0&&tool!=='compare'&&p.pts[edge]){
+  const r=seg(p,edge),l=arcLength(r);
+  over+=badge(along(r,l/2),fmtU(l)+' '+uLabel(),'#b55410',0,-17)
+ }
+ return out+over
+}
+function overlays(){
+ let s='';
+ if(draft.length){s+=path(draft.length>1?draft.flatMap((q,i)=>i===draft.length-1?[q]:samples(draft,i).slice(0,-1)):draft,'#2662da',2);
+  draft.forEach((q,i)=>s+=circle(q,i?3.5:5,'white','#2259cd'))}
+ if(tool==='compare'&&comparison.length){
+  const data=comparison.map(c=>comparePath(c));
+  const walk=Math.min(...data.map(arcLength))*walkRatio;
+  data.forEach((list,i)=>{
+   const col=i?'#8f3bbb':'#0865cf',l=arcLength(list);
+   s+=path(list,col,3.5)+circle(along(i&&reverse?[...list].reverse():list,walk),5,col,'white',2);
+   s+=badge(along(list,l/2),(i?'B · ':'A · ')+fmtU(l)+' '+uLabel(),col,0,-16)
+  })
+ }
+ if(tool==='measure'&&measurement.length===2)s+=path(measurement,'#aa4c08',2,'none','5 2')+badge(mid(...measurement),fmtU(dist(...measurement))+' '+uLabel(),'#aa4c08');
+ if(pending.length){s+=path(pending,'#a54377',1.5,'none','4 3');pending.forEach(q=>s+=circle(q,4,'#ab4067','white'))}
+ if(drag?.type==='rect'){
+  let {a,b}=drag;s+=path([a,xy(b.x,a.y),b,xy(a.x,b.y)],'#2259cd',1.6,'#4987ed20','5 3',true)+badge(mid(a,b),fmtU(Math.abs(b.x-a.x))+' × '+fmtU(Math.abs(b.y-a.y))+' '+uLabel())
+ }else if(hover&&!drag&&tool!=='pan'){
+  if(hover.line)s+=path(hover.line,'#237aec',3,'none','4 3');
+  if(hover.snap)s+=circle(hover.q,6,'#386be32a','#4275dd');
+  const start=tool==='draft'?draft.at(-1):pending.at(-1);
+  if(start){s+=path([start,hover.q],'#286fdf',1.5,'none','5 3')+badge(mid(start,hover.q),fmtU(dist(start,hover.q))+' '+uLabel());if(['dart','pleat'].includes(tool)&&pending.length===2)s+=path([pending[0],hover.q],'#965180',1.5,'none','4 3')}
+ }
+ return s
+}
+function draw(){
+ const [lines,rulers]=paper();
+ board.innerHTML=lines+pieces.map(drawPiece).join('')+overlays()+rulers;
+ $('zoomValue').textContent=Math.round(z/baseZoom*100)+'%';
+ board.style.cursor=space||tool==='pan'?'grab':tool==='select'?'default':'crosshair'
+}
+function exportSVG(){
+ if(!pieces.length)return say(tr().toasts.createFirst);
+ const b=bbox({pts:pieces.flatMap(p=>[...polygon(p.pts),...offsetEdges(p)])});
+ const old=[ox,oy,z];ox=oy=0;z=10;
+ let markup;
+ try{exporting=true;markup=pieces.map((p,i)=>drawPiece(p,i)).join('')}finally{exporting=false;[ox,oy,z]=old}
+ const w=b.w+5,h=b.h+5;
+ download('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'cm" height="'+h+'cm" viewBox="'+[(b.x-2.5)*10,(b.y-2.5)*10,w*10,h*10].join(' ')+'" font-family="Arial,sans-serif">'+markup+'</svg>','pattern-pds2d.svg','image/svg+xml')
+}
+function exportDXF(){
+ if(!pieces.length)return say(tr().toasts.createFirst);
+ const sc=unit==='in'?1/CM_PER_IN:1, ins=unit==='in'?1:5;
+ const out=['0','SECTION','2','HEADER','9','$INSUNITS','70',String(ins),'9','$MEASUREMENT','70',unit==='in'?'0':'1','0','ENDSEC'];
+ const addPoly=(arr,pts,layer,closed=true)=>{
+  arr.push('0','LWPOLYLINE','8',layer,'90',String(pts.length),'70',closed?'1':'0');
+  for(const q of pts)arr.push('10',(q.x*sc).toFixed(4),'20',(-q.y*sc).toFixed(4));
+ };
+ const addLine=(arr,a,b,layer)=>{
+  arr.push('0','LINE','8',layer,'10',(a.x*sc).toFixed(4),'20',(-a.y*sc).toFixed(4),'11',(b.x*sc).toFixed(4),'21',(-b.y*sc).toFixed(4));
+ };
+ out.push('0','SECTION','2','BLOCKS');
+ pieces.forEach((p,idx)=>{
+  const bName=('P'+(idx+1)+'_'+p.name).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,32);
+  out.push('0','BLOCK','8','0','2',bName,'70','0','10','0','20','0');
+  addPoly(out,polygon(p.pts),'1',true);
+  if(p.seams.some(v=>v>0))addPoly(out,offsetEdges(p),'14',true);
+  if(p.grain)addLine(out,p.grain[0],p.grain[1],'7');
+  for(const l of p.lines)addLine(out,l[0],l[1],'8');
+  for(const d of p.darts){addLine(out,d[0],d[2],'8');addLine(out,d[1],d[2],'8');}
+  for(const pl of (p.pleats||[])){addLine(out,pl.a,pl.apexA,'8');addLine(out,pl.apexA,pl.apexB,'8');addLine(out,pl.apexB,pl.b,'8');}
+  for(const n of p.notches)out.push('0','POINT','8','4','10',(n.x*sc).toFixed(4),'20',(-n.y*sc).toFixed(4));
+  for(const h of [...p.holes,...(p.buttons||[])])out.push('0','CIRCLE','8','13','10',(h.x*sc).toFixed(4),'20',(-h.y*sc).toFixed(4),'40',(0.3*sc).toFixed(4));
+  const b=bbox(p);
+  out.push('0','TEXT','8','15','10',((b.x+b.w/2)*sc).toFixed(4),'20',(-(b.y+b.h/2)*sc).toFixed(4),'40',(1.5*sc).toFixed(4),'1','Piece Name: '+p.name);
+  out.push('0','ENDBLK');
+ });
+ out.push('0','ENDSEC','0','SECTION','2','ENTITIES');
+ pieces.forEach((p,idx)=>{
+  const bName=('P'+(idx+1)+'_'+p.name).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,32);
+  out.push('0','INSERT','8','1','2',bName,'10','0','20','0','41','1','42','1','50','0');
+ });
+ out.push('0','ENDSEC','0','EOF');
+ download(out.join('\n'),'pattern-aama.dxf','application/dxf');
+ say(tr().toasts.dxfExported);
+}
+function openHalfPiece(){
+ const p=current();
+ if(!p||edge<0||!p.pts[edge])return say(tr().toasts.needStraightEdge);
+ const n=p.pts.length, a=p.pts[edge], b=p.pts[(edge+1)%n];
+ if(a.curve||b.curve||dist(a,b)<0.2)return say(tr().toasts.needStraightEdge);
+ const dx=b.x-a.x, dy=b.y-a.y, l2=dx*dx+dy*dy;
+ const refl=q=>{
+  const t=((q.x-a.x)*dx+(q.y-a.y)*dy)/l2;
+  const px=a.x+t*dx, py=a.y+t*dy;
+  return {...q,x:2*px-q.x,y:2*py-q.y,gx:-(q.gx||0),gy:q.gy||0};
+ };
+ commitEdit(()=>{
+  const origPts=[], origSeams=[];
+  for(let k=1;k<=n;k++){
+   const idx=(edge+k)%n;
+   origPts.push({...p.pts[idx]});
+   origSeams.push(p.seams[idx]);
+  }
+  const mirPts=[];
+  for(let k=origPts.length-2;k>=1;k--)mirPts.push(refl(origPts[k]));
+  const mirSeams=[];
+  for(let k=origPts.length-2;k>=0;k--)mirSeams.push(origSeams[k]);
+  p.pts=origPts.concat(mirPts);
+  p.seams=origSeams.slice(0,-1).concat(mirSeams);
+  const newNotches=p.notches.filter(q=>project(q,[a,b]).d>0.08).map(q=>({...refl(q),type:q.type||'v'}));
+  p.notches=p.notches.filter(q=>project(q,[a,b]).d>0.08).concat(newNotches);
+  p.holes=p.holes.concat(p.holes.map(refl));
+  p.buttons=(p.buttons||[]).concat((p.buttons||[]).map(refl));
+  p.darts=p.darts.concat(p.darts.map(d=>d.map(refl)));
+  p.lines=p.lines.concat(p.lines.map(l=>l.map(refl)));
+  p.pleats=(p.pleats||[]).concat((p.pleats||[]).map(pl=>({...pl,a:refl(pl.a),b:refl(pl.b),apexA:refl(pl.apexA),apexB:refl(pl.apexB)})));
+  p.autoPlaced=false;edge=-1;point=-1;
+ },true);
+ say(tr().toasts.halfOpened);
+}
+function switchSeamCut(){
+ const p=current();if(!p||!p.seams.some(v=>v>0))return;
+ commitEdit(()=>{
+  const off=offsetEdges(p), stepPts=[];
+  let acc=0;
+  p.pts.forEach((_,i)=>{stepPts.push(acc);acc+=Math.max(1,samples(p.pts,i).length-1);});
+  p.pts=stepPts.map((si,i)=>{const q=off[si%off.length];return {...p.pts[i],x:q.x,y:q.y};});
+  p.seams=p.seams.map(v=>v>0?v:0);
+  resnap(p);
+ });
+ say(tr().toasts.seamSwitched);
+}
+function applyShrinkage(sxPct,syPct){
+ const p=current();if(!p)return;
+ const fx=1+sxPct/100, fy=1+syPct/100;
+ if(fx<=0.5||fy<=0.5||fx>2||fy>2)return say(tr().toasts.checkNums);
+ const b=bbox(p), cx=b.x+b.w/2, cy=b.y+b.h/2;
+ commitEdit(()=>{
+  p.shrinkX=sxPct;p.shrinkY=syPct;
+  transform(p,q=>({...q,x:cx+(q.x-cx)*fx,y:cy+(q.y-cy)*fy}));
+  p.autoPlaced=false;
+ },true);
+ say(tr().toasts.shrinkApplied);
+}
+function addPleatOnEdge(i,j,w,d,type){
+ const p=pieces[i], s=seg(p,j), l=arcLength(s);
+ if(w<0.5||w>=l-0.4||d<0.5)return say(tr().toasts.validSize(fmtU(0.5)+' '+uLabel(),fmtU(l-0.4)+' '+uLabel()));
+ const a=along(s,l/2-w/2), b=along(s,l/2+w/2);
+ const dir=Math.sign(signed(polygon(p.pts)));
+ const ang=Math.atan2(b.y-a.y,b.x-a.x);
+ const nx=-dir*Math.sin(ang), ny=dir*Math.cos(ang);
+ const apexA=xy(a.x+nx*d,a.y+ny*d), apexB=xy(b.x+nx*d,b.y+ny*d);
+ commitEdit(()=>{p.pleats=p.pleats||[];p.pleats.push({a,b,apexA,apexB,type});});
+}
+function addButtonRowOnEdge(i,j,cnt,offset){
+ const p=pieces[i], s=seg(p,j), l=arcLength(s);
+ if(cnt<1||cnt>20||offset<0.2)return say(tr().toasts.checkNums);
+ const dir=Math.sign(signed(polygon(p.pts)));
+ const pts=[];
+ for(let k=0;k<cnt;k++){
+  const at=cnt===1?l/2:l*(0.12+0.76*(k/(cnt-1)));
+  const q=along(s,at), p1=along(s,Math.max(0,at-.1)), p2=along(s,Math.min(l,at+.1));
+  const ang=Math.atan2(p2.y-p1.y,p2.x-p1.x);
+  const cand=xy(q.x-dir*Math.sin(ang)*offset,q.y+dir*Math.cos(ang)*offset);
+  if(isIn(p,cand))pts.push(cand);
+ }
+ if(!pts.length)return say(tr().toasts.insideSame);
+ commitEdit(()=>{p.buttons=p.buttons||[];p.buttons.push(...pts);});
+}
+
+let pieces=[],selected=-1,point=-1,edge=-1,tool='select',draft=[],pending=[],drag=null,comparison=[],measurement=[],walkRatio=.5,reverse=false,whole=true;
+let undo=[],redo=[],mode='guide',lesson=0,passed=new Set(),exam=null,boards={},hintIndex=-1,feedback=false,sub='piece',relative=true,margin=1,rule=null,toastTimer;
+const key='pds2d:lab:3', current=()=>pieces[selected], boardID=()=>mode==='guide'?'lesson'+lesson:mode;
+function say(msg){
+ $('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3300)
+}
+function state(){return JSON.stringify({pieces,selected,point,edge,draft,comparison,measurement})}
+function normalizePieceNames(list){
+ const pn=tr().pieces;
+ const map=[['Delantero',pn.front],['Depan',pn.front],['Body Depan',pn.front],['Front',pn.front],
+  ['Espalda',pn.back],['Belakang',pn.back],['Body Belakang',pn.back],['Back',pn.back],
+  ['Manga',pn.sleeve],['Lengan',pn.sleeve],['Tangan',pn.sleeve],['Sleeve',pn.sleeve]];
+ for(const p of list||[]){
+  for(const [oldN,newN] of map){
+   if(p.name===oldN){p.name=newN;break}
+   for(const suf of [' copia',' salinan',' copy']){
+    if(p.name===oldN+suf){p.name=newN+' '+pn.copy;break}
+   }
+  }
+ }
+}
+function put(s){
+ const d=JSON.parse(s);({pieces,selected,point,edge,draft,comparison,measurement}=d);
+ normalizePieceNames(pieces);
+ pending=[];drag=null;hover=null;
+ if(!current()){selected=pieces.length?0:-1;point=edge=-1}
+}
+function remember(){
+ if(drag)return;
+ boards[boardID()]={data:state(),tool,margin};
+ let ok=true;
+ try{localStorage.setItem(key,JSON.stringify({boards,mode,lesson,passed:[...passed],exam,grid,showSizes,show5Sizes,notchType,step,lang,theme,unit}))}catch{ok=false}
+ $('saveStatus').innerHTML=icon(ok?'saved':'save')+'<span>'+(ok?tr().savedLocal:tr().saveJsonHint)+'</span>';
+ $('saveStatus').title=ok?tr().savedLocalTip:tr().saveJsonTip;
+}
+function recover(){
+ try{
+  const d=JSON.parse(localStorage.getItem(key));
+  if(!d)return;
+  if(['id','en'].includes(d.lang))lang=d.lang;
+  if(['light','dark'].includes(d.theme))theme=d.theme;
+  else if(window.matchMedia?.('(prefers-color-scheme: dark)').matches)theme='dark';
+  if(['cm','in'].includes(d.unit))unit=d.unit;
+  if(typeof d.show5Sizes==='boolean')show5Sizes=d.show5Sizes;
+  if(['v','slit','t','box'].includes(d.notchType))notchType=d.notchType;
+  if(!d.boards||!['guide','free','exam'].includes(d.mode))return;
+  ({boards,mode,lesson,exam,grid,showSizes,step}=d);passed=new Set(d.passed);
+  if(step===undefined)step=unit==='in'?.25:.5;
+ }catch{}
+}
+function applyPrefs(){
+ document.documentElement.classList.toggle('dark',theme==='dark');
+ document.documentElement.lang=lang;
+ document.title=tr().docTitle;
+ $('brandSub').textContent=tr().brandSub;
+ $('footerBrand').textContent=tr().footerBrand;
+}
+function setLang(l){
+ if(l===lang)return;
+ const prev=T[lang].pieces, next=T[l].pieces, prevNeck=T[lang].edges.neck, nextNeck=T[l].edges.neck;
+ lang=l;
+ const mapNames=[[prev.front,next.front],[prev.back,next.back],[prev.sleeve,next.sleeve],[prev.skirt,next.skirt],[prevNeck,nextNeck]];
+ for(const p of pieces){
+  const m=mapNames.find(([a])=>p.name===a);
+  if(m)p.name=m[1];
+  const mc=mapNames.find(([a])=>p.name===a+' '+prev.copy);
+  if(mc)p.name=mc[1]+' '+next.copy;
+ }
+ applyPrefs();refresh();
+}
+function setTheme(th){
+ if(th===theme)return;
+ theme=th;applyPrefs();refresh();
+}
+function setUnit(u){
+ if(u===unit)return;
+ const prevCm=fromUser(step);
+ unit=u;
+ const opts=unit==='in'?[0,.125,.25,.5,1]:[0,.1,.5,1,5];
+ step=prevCm===0?0:opts.slice(1).reduce((best,v)=>Math.abs(fromUser(v)-prevCm)<Math.abs(fromUser(best)-prevCm)?v:best,opts[2]);
+ refresh();
+}
+const toolTab=t=>['grade','seam'].includes(t)?t:'piece';
+function changeBoard(m,l=lesson,reset=false){
+ if(drag)return;
+ mode=m;lesson=l;hintIndex=-1;feedback=false;
+ const saved=boards[boardID()];
+ if(!reset&&saved){put(saved.data);tool=saved.tool;sub=toolTab(tool);margin=saved.margin??1;if(comparison.length)whole=!!comparison[0].whole}
+ else{
+  pieces=starting();draft=[];pending=[];measurement=[];comparison=[];point=edge=-1;selected=pieces.length?0:-1;
+  tool=mode==='guide'?lessonTools[lesson]:'select';sub=toolTab(tool);margin=1;if(tool==='grade')showSizes=true;
+  if(pieces.length===3&&pieces[2].kind==='sleeve'){pieces.forEach(p=>p.autoPlaced=true);layout()}
+ }
+ undo=[];redo=[];hover=drag=null;reverse=false;walkRatio=.5;feedback=false;stackPt=-1;dock.scrollTop=0;
+ fit();refresh()
+}
+function snap(before=state()){
+ undo.push(before);if(undo.length>80)undo.shift();redo=[];feedback=false
+}
+function historyStep(src,dst){
+ if(drag||!src.length)return;
+ dst.push(state());put(src.pop());feedback=false;
+ if(draft.length)tool='draft';hintIndex=-1;fit();refresh()
+}
+function pick(i,j=-1,k=-1){if(i!==selected)stackPt=-1;selected=i;point=j;edge=k}
+function activate(t){
+ if(drag)return;
+ pending=[];hover=null;tool=t;sub=toolTab(t);
+ if(t==='compare'&&comparison.length===2)comparison=[];
+ if(t==='move'||t==='grade'){edge=-1}
+ if(t==='seam'){point=-1}
+ if(t==='rect'||t==='draft'){point=edge=-1}
+ if(t==='notch'||t==='add'){point=-1}
+ if(t==='grade')showSizes=true;
+ refresh()
+}
+function cleanSelection(){comparison=[];measurement=[];pending=[];hover=null;hintIndex=-1}
+function commitEdit(fn,refit=false){
+ if(drag)return;
+ const s=state();cleanSelection();fn();
+ snap(s);if(refit)fit();refresh()
+}
+function resetBoard(){
+ const dl=tr().dialogs;
+ ask(dl.resetTitle,dl.resetBody,dl.reset,()=>changeBoard('guide',lesson,true))
+}
+function offerExam(){
+ if(exam)return changeBoard('exam');
+ newExam()
+}
+function newExam(){
+ const dl=tr().dialogs;
+ modal(dl.examTitle,dl.examBody+'<label>'+dl.examTime+'<select id="minutes">'+[10,20,30,60].map(n=>'<option value="'+n+'" '+(n===20?'selected':'')+'>'+dl.examMins(n)+'</option>').join('')+'</select></label>'+(exam?'<p>'+dl.examWarn+'</p>':''),dl.start,()=>{
+  let mins=+$('minutes').value;
+  exam={deadline:Date.now()+mins*60000,mins,result:null};changeBoard('exam',lesson,true)
+ })
+}
+function scoreExam(expired=false){
+ if(!exam||exam.result)return;
+ let saved=state(),before=mode;
+ if(before!=='exam'){if(!boards.exam)return;put(boards.exam.data);mode='exam'}
+ exam.result=requirements().map(t=>({desc:t.desc,ok:t.ok}));
+ exam.elapsed=Math.min(exam.mins*60,Math.ceil((Date.now()-exam.deadline)/1000)+exam.mins*60);
+ if(before!=='exam'){put(saved);mode=before}
+ if(expired)say(tr().toasts.expired);
+ if($('modal').open&&before==='exam')$('modal').close();
+ remember();coach()
+}
+function clock(){
+ if(!exam||exam.result)return;
+ const left=Math.ceil((exam.deadline-Date.now())/1000);
+ if(left<=0){if(!drag)scoreExam(true);return}
+ const el=$('clock');
+ if(el){el.textContent=pad(Math.floor(left/60))+':'+pad(left%60);el.classList.toggle('urgent',left<120)}
+}
+function modal(title,html,yes,fn){
+ const dl=tr().dialogs,d=$('modal');
+ d.innerHTML='<form id="popup"><h1>'+title+'</h1>'+html+'<div class="row">'+(fn?'<button type="button" class="soft" id="cancel">'+dl.cancel+'</button>':'')+'<button class="primary" type="submit">'+yes+'</button></div></form>';
+ if(fn)$('cancel').onclick=()=>d.close();
+ $('popup').onsubmit=e=>{e.preventDefault();d.close();if(fn)fn()};d.showModal()
+}
+function ask(title,txt,yes,fn){modal(title,'<p>'+txt+'</p>',yes,fn)}
+function help(){
+ const dl=tr().dialogs;
+ modal(dl.helpTitle,dl.helpBody,dl.understood)
+}
+function download(data,name,type){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function save(){
+ if(!pieces.length&&!draft.length)return say(tr().toasts.emptyBoard);
+ download(JSON.stringify({format:'pds-training-v3',units:'cm',pieces,draft},null,2),'pattern-pds2d.json','application/json')
+}
+const safe=n=>Number.isFinite(n)&&Math.abs(n)<=10000;
+function parseProject(obj){
+ if(!['pds-training-v2','pds-training-v3'].includes(obj.format)||!Array.isArray(obj.pieces)||obj.pieces.length>80)throw Error();
+ const coord=q=>{if(!safe(q.x)||!safe(q.y))throw Error();return xy(q.x,q.y)};
+ const vertex=q=>{const v=coord(q);if(!safe(q.gx??0)||!safe(q.gy??0))throw Error();return {...pt(v.x,v.y,!!q.curve),gx:q.gx??0,gy:q.gy??0}};
+ const line=n=>a=>{if(!Array.isArray(a)||a.length!==n)throw Error();return a.map(coord)};
+ const imported=obj.pieces.map(p=>{
+  if(!Array.isArray(p.pts)||p.pts.length<3||p.pts.length>500||!Array.isArray(p.seams)||p.seams.length!==p.pts.length||!p.seams.every(v=>safe(v)&&v>=0&&v<=10))throw Error();
+  const kind=['front','back','sleeve','panel'].includes(p.kind)?p.kind:'';
+  const notches=(p.notches||[]).map(q=>{const v=coord(q);return ['v','slit','t','box'].includes(q.type)?{...v,type:q.type}:v});
+  const pleats=Array.isArray(p.pleats)?p.pleats.map(pl=>({a:coord(pl.a),b:coord(pl.b),apexA:coord(pl.apexA),apexB:coord(pl.apexB),type:pl.type==='box'?'box':'knife'})):[];
+  const buttons=Array.isArray(p.buttons)?p.buttons.map(coord):[];
+  const base=piece(p.pts.map(vertex),String(p.name||tr().pieces.piece).slice(0,45),kind);
+  return {...base,code:String(p.code||'').slice(0,25),material:['Self','Lining','Interlining'].includes(p.material)?p.material:'Self',qty:Number.isFinite(+p.qty)&&+p.qty>=1&&+p.qty<=999?Math.round(+p.qty):1,pair:!!p.pair,shrinkX:safe(+p.shrinkX)?+p.shrinkX:0,shrinkY:safe(+p.shrinkY)?+p.shrinkY:0,seams:p.seams,lines:(p.lines||[]).map(line(2)),darts:(p.darts||[]).map(line(3)),notches,pleats,grain:p.grain?line(2)(p.grain):null,holes:(p.holes||[]).map(coord),buttons}
+ });
+ const open=(obj.draft||[]).map(vertex);if(open.length>500)throw Error();
+ normalizePieceNames(imported);
+ return [imported,open]
+}
+function freeBoard(list,open=[]){
+ const dl=tr().dialogs;
+ function replace(){
+  if(mode!=='free')changeBoard('free');
+  commitEdit(()=>{pieces=list;draft=open;pick(pieces.length?0:-1);tool=draft.length?'draft':'select';sub='piece';if(pieces[2]?.kind==='sleeve'&&pieces[0].autoPlaced)layout()},true)
+ }
+ const exists=mode==='free'?pieces.length||draft.length:boards.free&&(JSON.parse(boards.free.data).pieces.length||JSON.parse(boards.free.data).draft.length);
+ if(exists)ask(dl.replaceFreeTitle,dl.replaceFreeBody,dl.replace,replace);else replace()
+}
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{if(f.size>2000000)throw Error();freeBoard(...parseProject(JSON.parse(await f.text())))}catch{say(tr().toasts.invalidFile)}finally{e.target.value=''}
+};
+
+// ===================== DXF PARSER & IMPORTER =====================
+function parseDXFText(raw){
+ const rawLines=raw.split(/\r\n|\n|\r/);
+ const pairs=[];
+ for(let i=0;i+1<rawLines.length;i+=2){
+  const code=parseInt(rawLines[i].trim(),10);
+  if(Number.isNaN(code))continue;
+  pairs.push([code,rawLines[i+1].trim()]);
+ }
+ let insunits=0,measurement=1;
+ const blocks={};
+ const entities=[];
+ let sec='',i=0;
+
+ function readEntity(firstType){
+  const e={type:firstType,layer:'0',x:0,y:0,x2:0,y2:0,r:0,a1:0,a2:360,flags:0,bulge:0,pts:[],bulges:[],ctrl:[],fit:[],knots:[],degree:3,sx:1,sy:1,rot:0,name:'',text:'',ratio:1,p1:0,p2:Math.PI*2};
+  let curV=null;
+  while(i<pairs.length){
+   const [c,v]=pairs[i];
+   if(c===0)break;
+   i++;
+   const f=parseFloat(v);
+   if(c===8)e.layer=v;
+   else if(c===2)e.name=v;
+   else if(c===1)e.text+=(e.text?' ':'')+v;
+   else if(c===3&&e.type==='MTEXT')e.text+=v;
+   else if(c===70)e.flags=parseInt(v,10)||0;
+   else if(c===71)e.degree=parseInt(v,10)||3;
+   else if(c===40){
+    if(e.type==='SPLINE')e.knots.push(f);
+    else if(e.type==='ELLIPSE')e.ratio=f;
+    else e.r=f;
+   }
+   else if(c===41){if(e.type==='ELLIPSE')e.p1=f;else e.sx=f||1;}
+   else if(c===42){
+    if(e.type==='LWPOLYLINE'&&curV)curV.bulge=f;
+    else if(e.type==='VERTEX')e.bulge=f;
+    else if(e.type==='ELLIPSE')e.p2=f;
+    else e.sy=f||1;
+   }
+   else if(c===50){if(e.type==='INSERT')e.rot=f;else e.a1=f;}
+   else if(c===51)e.a2=f;
+   else if(c===10){
+    if(e.type==='LWPOLYLINE'){curV={x:f,y:0,bulge:0};e.pts.push(curV)}
+    else if(e.type==='SPLINE')e.ctrl.push({x:f,y:0});
+    else e.x=f;
+   }
+   else if(c===20){
+    if(e.type==='LWPOLYLINE'&&curV)curV.y=f;
+    else if(e.type==='SPLINE'&&e.ctrl.length)e.ctrl.at(-1).y=f;
+    else e.y=f;
+   }
+   else if(c===11){
+    if(e.type==='SPLINE')e.fit.push({x:f,y:0});
+    else e.x2=f;
+   }
+   else if(c===21){
+    if(e.type==='SPLINE'&&e.fit.length)e.fit.at(-1).y=f;
+    else e.y2=f;
+   }
+  }
+  return e;
+ }
+
+ function readPolyline(poly){
+  while(i<pairs.length){
+   const [c,v]=pairs[i];
+   if(c!==0){i++;continue;}
+   i++;
+   if(v==='VERTEX'){
+    const vx=readEntity('VERTEX');
+    poly.pts.push({x:vx.x,y:vx.y,bulge:vx.bulge||0});
+   }else if(v==='SEQEND'){
+    readEntity('SEQEND');break;
+   }else{i--;break;}
+  }
+  return poly;
+ }
+
+ while(i<pairs.length){
+  const [c,v]=pairs[i++];
+  if(c===0&&v==='SECTION'){
+   if(i<pairs.length&&pairs[i][0]===2){sec=pairs[i][1].toUpperCase();i++;}
+   continue;
+  }
+  if(c===0&&v==='ENDSEC'){sec='';continue;}
+  if(sec==='HEADER'){
+   if(c===9&&(v==='$INSUNITS'||v==='$MEASUREMENT')){
+    const varName=v;
+    while(i<pairs.length&&pairs[i][0]!==9&&pairs[i][0]!==0){
+     const [hc,hv]=pairs[i++];
+     if(hc===70){
+      if(varName==='$INSUNITS')insunits=parseInt(hv,10)||0;
+      if(varName==='$MEASUREMENT')measurement=parseInt(hv,10)||0;
+     }
+    }
+   }
+  }else if(sec==='BLOCKS'){
+   if(c===0&&v==='BLOCK'){
+    const hdr=readEntity('BLOCK');
+    const blk={name:hdr.name,x:hdr.x,y:hdr.y,entities:[]};
+    while(i<pairs.length){
+     const [bc,bv]=pairs[i];
+     if(bc===0&&bv==='ENDBLK'){i++;readEntity('ENDBLK');break;}
+     if(bc===0&&bv==='ENDSEC')break;
+     if(bc===0){
+      i++;
+      const ent=readEntity(bv);
+      if(bv==='POLYLINE')readPolyline(ent);
+      blk.entities.push(ent);
+     }else i++;
+    }
+    if(blk.name)blocks[blk.name]=blk;
+   }
+  }else if(sec==='ENTITIES'){
+   if(c===0){
+    const ent=readEntity(v);
+    if(v==='POLYLINE')readPolyline(ent);
+    entities.push(ent);
+   }
+  }
+ }
+ return {insunits,measurement,blocks,entities};
+}
+
+function expandBulge(a,b,bulge){
+ if(!bulge||Math.abs(bulge)<1e-4)return [a];
+ const theta=4*Math.atan(bulge),d=dist(a,b);
+ if(d<1e-6)return [a];
+ const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,nx=-(b.y-a.y)/d,ny=(b.x-a.x)/d;
+ const h=(d/2)/Math.tan(theta/2),cx=mx+nx*h,cy=my+ny*h;
+ const r=Math.hypot(a.x-cx,a.y-cy),ang0=Math.atan2(a.y-cy,a.x-cx);
+ const steps=Math.max(4,Math.min(24,Math.ceil(Math.abs(theta)*12/Math.PI)));
+ const out=[a];
+ for(let k=1;k<steps;k++){
+  const ang=ang0+theta*(k/steps);
+  out.push({x:cx+r*Math.cos(ang),y:cy+r*Math.sin(ang),curve:true});
+ }
+ return out;
+}
+
+function evalBSpline(ctrl,degree,knots){
+ const n=ctrl.length-1,p=Math.min(degree,n);
+ if(knots.length!==n+p+2||n<1)return ctrl.map(q=>({...q,curve:true}));
+ const tMin=knots[p],tMax=knots[n+1];
+ if(tMax<=tMin)return ctrl.map(q=>({...q,curve:true}));
+ const samplesCount=Math.max(16,Math.min(60,ctrl.length*4));
+ const out=[];
+ for(let s=0;s<=samplesCount;s++){
+  const t=s===samplesCount?tMax-1e-9:tMin+(tMax-tMin)*(s/samplesCount);
+  let k=p;
+  for(let j=p;j<=n;j++){if(t>=knots[j]&&t<knots[j+1]){k=j;break;}}
+  const d=ctrl.slice(k-p,k+1).map(q=>({x:q.x,y:q.y}));
+  for(let r=1;r<=p;r++){
+   for(let j=p;j>=r;j--){
+    const kl=knots[j+k-p],kr=knots[j+1+k-r],den=kr-kl;
+    const alpha=den>1e-9?(t-kl)/den:0;
+    d[j]={x:(1-alpha)*d[j-1].x+alpha*d[j].x,y:(1-alpha)*d[j-1].y+alpha*d[j].y};
+   }
+  }
+  out.push({x:d[p].x,y:d[p].y,curve:s>0&&s<samplesCount});
+ }
+ return out;
+}
+
+function rdpSimplify(pts,eps){
+ if(pts.length<=4)return pts;
+ let dmax=0,idx=0;
+ const a=pts[0],b=pts.at(-1),l=dist(a,b);
+ for(let i=1;i<pts.length-1;i++){
+  const d=l<1e-6?dist(pts[i],a):Math.abs((b.y-a.y)*pts[i].x-(b.x-a.x)*pts[i].y+b.x*a.y-b.y*a.x)/l;
+  if(d>dmax){dmax=d;idx=i;}
+ }
+ if(dmax>eps){
+  const l1=rdpSimplify(pts.slice(0,idx+1),eps),l2=rdpSimplify(pts.slice(idx),eps);
+  return l1.slice(0,-1).concat(l2);
+ }
+ return [a,b];
+}
+
+function cleanPolyPts(rawPts,closeLoop=true){
+ const out=[];
+ for(const p of rawPts){
+  if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
+  if(!out.length||dist(out.at(-1),p)>0.015)out.push(pt(p.x,p.y,!!p.curve));
+ }
+ if(closeLoop&&out.length>2&&dist(out[0],out.at(-1))<=0.02)out.pop();
+ if(out.length>420){
+  let eps=0.02,simp=out;
+  while(simp.length>420&&eps<2){simp=rdpSimplify(out,eps);eps*=1.6;}
+  return simp;
+ }
+ return out;
+}
+
+function dxfEntityToPaths(e,scale,flipY,tx=0,ty=0,sx=1,sy=1,rotDeg=0){
+ const rad=rotDeg*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad);
+ const mapPt=(x,y,curve=false)=>{
+  const lx=x*sx,ly=y*sy;
+  const wx=tx+lx*cos-ly*sin, wy=ty+lx*sin+ly*cos;
+  return pt(wx*scale,(flipY?-wy:wy)*scale,curve);
+ };
+ if(e.type==='LINE'){
+  return {kind:'open',pts:[mapPt(e.x,e.y),mapPt(e.x2,e.y2)]};
+ }
+ if(e.type==='LWPOLYLINE'||e.type==='POLYLINE'){
+  const closed=!!(e.flags&1)||(e.pts.length>2&&dist(e.pts[0],e.pts.at(-1))<1e-3);
+  if(e.pts.length<2)return null;
+  let pts=[];
+  for(let k=0;k<e.pts.length;k++){
+   const cur=e.pts[k],nxt=e.pts[(k+1)%e.pts.length];
+   if(k<e.pts.length-1||closed)pts.push(...expandBulge(cur,nxt,cur.bulge));
+   else pts.push(cur);
+  }
+  return {kind:closed?'closed':'open',pts:pts.map(p=>mapPt(p.x,p.y,!!p.curve))};
+ }
+ if(e.type==='ARC'){
+  let a1=e.a1,a2=e.a2;if(a2<=a1)a2+=360;
+  const sweep=a2-a1,steps=Math.max(8,Math.min(48,Math.ceil(sweep/8)));
+  const pts=[];
+  for(let k=0;k<=steps;k++){
+   const a=(a1+sweep*k/steps)*Math.PI/180;
+   pts.push(mapPt(e.x+e.r*Math.cos(a),e.y+e.r*Math.sin(a),k>0&&k<steps));
+  }
+  return {kind:'open',pts};
+ }
+ if(e.type==='CIRCLE'){
+  const rScaled=Math.abs(e.r*scale*Math.max(Math.abs(sx),Math.abs(sy)));
+  const c=mapPt(e.x,e.y);
+  if(rScaled<=1.2)return {kind:'hole',pt:xy(c.x,c.y),r:rScaled};
+  const pts=Array.from({length:32},(_,k)=>{
+   const a=k*2*Math.PI/32;
+   return mapPt(e.x+e.r*Math.cos(a),e.y+e.r*Math.sin(a),true);
+  });
+  return {kind:'closed',pts};
+ }
+ if(e.type==='ELLIPSE'){
+  let p1=e.p1,p2=e.p2;if(p2<=p1)p2+=Math.PI*2;
+  const closed=Math.abs((p2-p1)-Math.PI*2)<1e-3;
+  const majLen=Math.hypot(e.x2,e.y2),majAng=Math.atan2(e.y2,e.x2),minLen=majLen*e.ratio;
+  const steps=32,pts=[];
+  for(let k=0;k<(closed?steps:steps+1);k++){
+   const t=p1+(p2-p1)*k/steps;
+   const lx=majLen*Math.cos(t),ly=minLen*Math.sin(t);
+   const px=e.x+lx*Math.cos(majAng)-ly*Math.sin(majAng),py=e.y+lx*Math.sin(majAng)+ly*Math.cos(majAng);
+   pts.push(mapPt(px,py,true));
+  }
+  return {kind:closed?'closed':'open',pts};
+ }
+ if(e.type==='SPLINE'){
+  const raw=e.ctrl.length?evalBSpline(e.ctrl,e.degree,e.knots):e.fit.map(q=>({...q,curve:true}));
+  if(raw.length<2)return null;
+  const closed=!!(e.flags&1)||(raw.length>2&&dist(raw[0],raw.at(-1))<1e-3);
+  return {kind:closed?'closed':'open',pts:raw.map(p=>mapPt(p.x,p.y,!!p.curve))};
+ }
+ if(e.type==='POINT'){
+  const c=mapPt(e.x,e.y);
+  return {kind:'point',pt:xy(c.x,c.y)};
+ }
+ if(e.type==='TEXT'||e.type==='MTEXT'){
+  const clean=e.text.replace(/\\[A-Za-z][^;]*;/g,'').replace(/[{}]/g,'').replace(/\\P/g,' ').trim();
+  const c=mapPt(e.x,e.y);
+  return clean?{kind:'text',text:clean,pt:xy(c.x,c.y)}:null;
+ }
+ return null;
+}
+
+function stitchOpenChains(openItems,tol=0.06){
+ const chains=openItems.map(a=>[...a]);
+ let merged=true;
+ while(merged){
+  merged=false;
+  for(let i=0;i<chains.length;i++){
+   if(!chains[i])continue;
+   for(let j=i+1;j<chains.length;j++){
+    if(!chains[j])continue;
+    const A=chains[i],B=chains[j],a0=A[0],a1=A.at(-1),b0=B[0],b1=B.at(-1);
+    if(dist(a1,b0)<tol){chains[i]=A.concat(B.slice(1));chains[j]=null;merged=true;}
+    else if(dist(a1,b1)<tol){chains[i]=A.concat([...B].reverse().slice(1));chains[j]=null;merged=true;}
+    else if(dist(a0,b1)<tol){chains[i]=B.concat(A.slice(1));chains[j]=null;merged=true;}
+    else if(dist(a0,b0)<tol){chains[i]=[...B].reverse().concat(A.slice(1));chains[j]=null;merged=true;}
+   }
+  }
+ }
+ const closed=[],open=[];
+ for(const c of chains){
+  if(!c||c.length<2)continue;
+  if(c.length>=3&&dist(c[0],c.at(-1))<tol*2)closed.push(c);
+  else open.push(c);
+ }
+ return {closed,open};
+}
+
+function buildDXFPieces(dxf,opts){
+ const {scale,flipY}=opts;
+ const pn=tr().pieces;
+ const piecesOut=[];
+ const inserts=dxf.entities.filter(e=>e.type==='INSERT'&&dxf.blocks[e.name]);
+ const blockList=inserts.length
+  ?inserts.map(ins=>({name:ins.name,blk:dxf.blocks[ins.name],tx:ins.x-dxf.blocks[ins.name].x,ty:ins.y-dxf.blocks[ins.name].y,sx:ins.sx,sy:ins.sy,rot:ins.rot}))
+  :Object.values(dxf.blocks).filter(b=>!b.name.startsWith('*')&&b.entities.length).map(blk=>({name:blk.name,blk,tx:-blk.x,ty:-blk.y,sx:1,sy:1,rot:0}));
+
+ function convertGroup(ents,defaultName,tx=0,ty=0,sx=1,sy=1,rot=0){
+  const mapped=ents.map(e=>({layer:(e.layer||'0').toUpperCase(),raw:e,geom:dxfEntityToPaths(e,scale,flipY,tx,ty,sx,sy,rot)})).filter(x=>x.geom);
+  const closedPolys=[],openPolys=[],holes=[],notchCand=[],texts=[],grainCand=[];
+  for(const item of mapped){
+   const {layer,geom}=item;
+   if(geom.kind==='text'){texts.push(geom);continue;}
+   if(geom.kind==='hole'){holes.push(geom.pt);continue;}
+   if(geom.kind==='point'){
+    if(layer==='4'||layer.includes('NOTCH'))notchCand.push(geom.pt);
+    else if(layer==='13'||layer.includes('DRILL')||layer.includes('HOLE'))holes.push(geom.pt);
+    continue;
+   }
+   if(geom.kind==='open'){
+    if(layer==='7'||layer.includes('GRAIN'))grainCand.push(geom.pts);
+    else if((layer==='4'||layer.includes('NOTCH'))&&geom.pts.length===2&&dist(geom.pts[0],geom.pts[1])<=3)notchCand.push(mid(geom.pts[0],geom.pts[1]));
+    else openPolys.push({layer,pts:geom.pts});
+   }else if(geom.kind==='closed'){
+    closedPolys.push({layer,pts:geom.pts});
+   }
+  }
+  const cutOpen=openPolys.filter(o=>!o.layer.includes('INTERNAL')&&!o.layer.includes('SEAM')&&o.layer!=='8'&&o.layer!=='11'&&o.layer!=='14');
+  const intOpen=openPolys.filter(o=>!cutOpen.includes(o));
+  const stitched=stitchOpenChains(cutOpen.map(o=>o.pts));
+  for(const c of stitched.closed)closedPolys.push({layer:'1',pts:c});
+
+  const candidates=closedPolys.map(c=>{
+   const clean=cleanPolyPts(c.pts,true);
+   return {layer:c.layer,pts:clean,area:clean.length>=3?Math.abs(signed(clean)):0};
+  }).filter(c=>c.pts.length>=3&&c.area>0.05).sort((a,b)=>b.area-a.area);
+
+  if(!candidates.length&&stitched.open.length){
+   for(const o of stitched.open){
+    if(o.length>=3){
+     const clean=cleanPolyPts(o,true);
+     if(clean.length>=3&&Math.abs(signed(clean))>0.05)candidates.push({layer:'1',pts:clean,area:Math.abs(signed(clean))});
+    }
+   }
+  }
+
+  const created=[];
+  for(const c of candidates){
+   if(c.layer==='14'||c.layer.includes('SEAM')||c.layer==='8'||c.layer==='11'){
+    const enclosing=created.find(p=>isIn(p,c.pts[0]));
+    if(enclosing){
+     for(let k=0;k<c.pts.length;k++)enclosing.lines.push([xy(c.pts[k].x,c.pts[k].y),xy(c.pts[(k+1)%c.pts.length].x,c.pts[(k+1)%c.pts.length].y)]);
+     continue;
+    }
+   }
+   const insideParent=created.find(p=>c.pts.every(q=>isIn(p,q))&&c.area<Math.abs(signed(p.pts))*0.95);
+   if(insideParent){
+    for(let k=0;k<c.pts.length;k++)insideParent.lines.push([xy(c.pts[k].x,c.pts[k].y),xy(c.pts[(k+1)%c.pts.length].x,c.pts[(k+1)%c.pts.length].y)]);
+    continue;
+   }
+   const p=piece(c.pts,(defaultName||(pn.piece+' '+(piecesOut.length+created.length+1))).slice(0,45));
+   if(valid(p))created.push(p);
+  }
+  for(const p of created){
+   const txt=texts.find(t=>isIn(p,t.pt));
+   if(txt&&!defaultName){
+    const m=txt.text.match(/(?:Piece Name|Name|Nombre|Nama)\s*[:=]\s*(.+)/i);
+    p.name=(m?m[1]:txt.text).trim().slice(0,45)||p.name;
+   }else if(defaultName&&texts.length){
+    const m=texts.map(t=>t.text.match(/(?:Piece Name|Name|Nombre|Nama)\s*[:=]\s*(.+)/i)).find(Boolean);
+    if(m)p.name=m[1].trim().slice(0,45);
+   }
+   for(const g of grainCand){
+    if(g.length>=2&&isIn(p,mid(g[0],g.at(-1)))){p.grain=[xy(g[0].x,g[0].y),xy(g.at(-1).x,g.at(-1).y)];break;}
+   }
+   for(const o of [...intOpen.map(x=>x.pts),...stitched.open]){
+    if(o.length>=2&&isIn(p,mid(o[0],o.at(-1)))){
+     for(let k=0;k<o.length-1;k++)p.lines.push([xy(o[k].x,o[k].y),xy(o[k+1].x,o[k+1].y)]);
+    }
+   }
+   for(const h of holes){if(isIn(p,h))p.holes.push(h);}
+   for(const n of notchCand){
+    const cl=closest(n,p);
+    if(cl.d<0.8)p.notches.push(cl.v);
+   }
+  }
+  return created;
+ }
+
+ if(blockList.length){
+  for(const b of blockList){
+   const cleanName=b.name.replace(/^_+/,'').slice(0,45);
+   piecesOut.push(...convertGroup(b.blk.entities,cleanName,b.tx,b.ty,b.sx,b.sy,b.rot));
+  }
+ }
+ const flatEntities=dxf.entities.filter(e=>e.type!=='INSERT');
+ if(flatEntities.length){
+  piecesOut.push(...convertGroup(flatEntities,''));
+ }
+
+ if(piecesOut.length){
+  const allBox=bbox({pts:piecesOut.flatMap(p=>p.pts)});
+  if(Math.abs(allBox.x)>500||Math.abs(allBox.y)>500){
+   for(const p of piecesOut)translate(p,-allBox.x,-allBox.y);
+  }else if(allBox.x<0||allBox.y<0){
+   for(const p of piecesOut)translate(p,-allBox.x,-allBox.y);
+  }
+ }
+ return piecesOut;
+}
+
+function detectDXFUnit(dxf){
+ if(dxf.insunits===1)return {code:'in',scale:2.54,auto:true};
+ if(dxf.insunits===4)return {code:'mm',scale:0.1,auto:true};
+ if(dxf.insunits===5)return {code:'cm',scale:1,auto:true};
+ if(dxf.insunits===6)return {code:'m',scale:100,auto:true};
+ if(dxf.insunits===2)return {code:'in',scale:2.54,auto:true};
+ const probe=buildDXFPieces(dxf,{scale:1,flipY:true});
+ const maxDim=probe.length?Math.max(...probe.map(p=>Math.max(bbox(p).w,bbox(p).h))):0;
+ if(maxDim>180)return {code:'mm',scale:0.1,auto:false};
+ if(maxDim>0&&maxDim<18)return {code:'in',scale:2.54,auto:false};
+ return {code:'cm',scale:1,auto:false};
+}
+
+function showDXFImportModal(dxf){
+ const dx=tr().dxf,dl=tr().dialogs;
+ const det=detectDXFUnit(dxf);
+ const unitScales={mm:0.1,cm:1,in:2.54,m:100};
+ const unitNames={mm:dx.uMM,cm:dx.uCM,in:dx.uIN,m:dx.uM};
+ const html=
+  '<label>'+dx.unitLbl+'<select id="dxfUnit">'+
+   ['mm','cm','in','m'].map(k=>opt(k,unitNames[k],k===det.code)).join('')+
+  '</select></label>'+
+  '<p class="note">'+(det.auto?dx.autoDetected(unitNames[det.code]):dx.autoGuessed(unitNames[det.code]))+'</p>'+
+  '<label class="inline-check"><input type="checkbox" id="dxfFlipY" checked>'+dx.flipY+'</label>'+
+  '<label class="mt">'+dx.targetLbl+'<select id="dxfTarget">'+opt('add',dx.targetAdd,mode==='free')+opt('replace',dx.targetReplace,mode!=='free')+'</select></label>'+
+  '<div class="dxf-preview" id="dxfPreview"></div>';
+
+ modal(dx.title,html,dx.btnImport,()=>{
+  const sc=unitScales[$('dxfUnit').value]||1,fy=$('dxfFlipY').checked,tgt=$('dxfTarget').value;
+  const imported=buildDXFPieces(dxf,{scale:sc,flipY:fy});
+  if(!imported.length)return say(dx.noPieces);
+  if(tgt==='replace'){
+   if(mode!=='free')changeBoard('free');
+   commitEdit(()=>{pieces=imported;draft=[];pick(0);tool='select';sub='piece'},true);
+  }else{
+   if(mode==='guide')changeBoard('free');
+   commitEdit(()=>{
+    const startX=pieces.length?Math.max(...pieces.map(p=>bbox(p).x+bbox(p).w))+6:0;
+    const impBox=bbox({pts:imported.flatMap(p=>p.pts)});
+    for(const p of imported)translate(p,startX-impBox.x,-impBox.y);
+    const firstNew=pieces.length;
+    pieces.push(...imported);pick(firstNew);tool='select';sub='piece';
+   },true);
+  }
+  say(dx.imported(imported.length));
+ });
+
+ const updatePreview=()=>{
+  const sc=unitScales[$('dxfUnit').value]||1,fy=$('dxfFlipY').checked;
+  const list=buildDXFPieces(dxf,{scale:sc,flipY:fy});
+  const box=$('dxfPreview');if(!box)return;
+  if(!list.length){box.innerHTML='<span class="error">'+dx.noPieces+'</span>';return;}
+  const lCount=list.reduce((s,p)=>s+p.lines.length,0),hCount=list.reduce((s,p)=>s+p.holes.length,0),nCount=list.reduce((s,p)=>s+p.notches.length,0);
+  box.innerHTML='<div>'+dx.summary(list.length,lCount,hCount,nCount)+'</div><ul>'+
+   list.slice(0,12).map(p=>{const b=bbox(p);return '<li>'+esc(p.name)+' · '+fmtU(b.w)+' × '+fmtU(b.h)+' '+uLabel()+' ('+p.pts.length+' pts)</li>'}).join('')+
+   (list.length>12?'<li>… +'+(list.length-12)+'</li>':'')+'</ul>';
+ };
+ $('dxfUnit').onchange=updatePreview;
+ $('dxfFlipY').onchange=updatePreview;
+ updatePreview();
+}
+
+$('dxfFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const text=await f.text();
+  const dxf=parseDXFText(text);
+  showDXFImportModal(dxf);
+ }catch{say(tr().dxf.parseErr);}finally{e.target.value='';}
+};
+// ===================== END DXF PARSER =====================
+
+const btn=(id,text,cls='',title='',disabled=false)=>'<button type="button" data-action="'+id+'" class="'+cls+'" '+(title?'title="'+esc(title)+'" aria-label="'+esc(title)+'"':'')+(disabled?' disabled':'')+'>'+text+'</button>';
+const input=(id,title,v,min=-10000,max=10000)=>'<label>'+title+'<input type="number" step="any" id="'+id+'" min="'+min+'" max="'+max+'" value="'+round(v)+'"></label>';
+const opt=(v,txt,selected)=>'<option value="'+v+'" '+(selected?'selected':'')+'>'+esc(txt)+'</option>';
+const row=(...items)=>'<div class="row">'+items.join('')+'</div>';
+const info=msg=>'<div class="info">'+msg+'</div>';
+
+function toolbar(){
+ const l=tr(), m=l.modes, pn=l.pieces;
+ $('modes').innerHTML=[['guide',m.guide],['free',m.free],['exam',m.exam]].map(([k,t])=>btn(k,icon(k)+t,mode===k?'on':'')).join('');
+ $('unitSwitch').innerHTML=[['cm','CM'],['in','IN']].map(([k,t])=>btn('unit-'+k,t,unit===k?'on':'',l.unitTitle)).join('');
+ $('langSwitch').innerHTML=[['id','ID'],['en','EN']].map(([k,t])=>btn('lang-'+k,t,lang===k?'on':'',l.langTitle)).join('');
+ $('themeBtn').innerHTML=icon(theme==='dark'?'sun':'moon');
+ $('themeBtn').title=theme==='dark'?l.themeLight:l.themeDark;
+ $('themeBtn').setAttribute('aria-label',$('themeBtn').title);
+ $('help').innerHTML=icon('help')+'<span class="compact">'+l.help+'</span>';
+ $('help').title=l.help;
+
+ const action=(k,t,cls='',disabled=false)=>btn(k,icon(k)+(t?'<span class="'+cls+'">'+t+'</span>':''),'',t,disabled);
+ const file='<details><summary title="'+l.file+'">'+icon('folder')+l.file+icon('down')+'</summary><div class="pop">'+
+  action('new',l.newBoard)+action('open',l.openJson)+action('dxf',l.importDxf)+action('expdxf',l.exportDxf)+action('save',l.saveJson)+action('svg',l.exportSvg)+'</div></details>';
+ const samples='<details><summary title="'+l.blocks+'">'+icon('shirt')+l.blocks+icon('down')+'</summary><div class="pop">'+
+  action('tee',l.tee)+action('skirt',l.skirt)+action('new',l.emptyBoard)+'</div></details>';
+ const snapOpts=unit==='in'?[0,.125,.25,.5,1]:[0,.1,.5,1,5];
+ $('bar').innerHTML=file+action('dxf',l.importDxf,'compact')+action('save',l.saveShort,'compact')+'<i></i>'+
+  btn('undo',icon('undo'),'',l.undo,!undo.length)+btn('redo',icon('redo'),'',l.redo,!redo.length)+'<i></i>'+
+  action('dup',l.dup,'compact',!current())+action('mirror',l.mirror,'compact',!current())+action('rotate',l.rotate,'compact',!current())+
+  btn('trash',icon('trash'),'',l.trash,!current())+'<i></i>'+samples+'<div class="grow"></div>'+
+  btn('grid',icon('grid')+'<span class="optional">'+l.grid+'</span>',grid?'on':'',l.gridTip)+
+  btn('sizes',icon('grade')+'<span class="optional">'+l.sizes+'</span>',showSizes?'on':'',l.sizesTip)+'<i></i>'+
+  '<span class="blue flex narrow">'+icon('snap')+'</span><select id="snapSelect" style="width:98px;padding:5px;font-size:12px" aria-label="'+l.snapTitle+'" title="'+l.snapTitle+'">'+
+  snapOpts.map(v=>opt(v,v?v+' '+uLabel():l.noSnap,near(step,v,1e-4))).join('')+'</select>';
+
+ $('rail').innerHTML=groups.map(([gk,keys])=>'<h3>'+l.groups[gk]+'</h3>'+keys.map(k=>{
+  const [name,shortcut,tip]=toolInfo(k);
+  return btn('tool-'+k,icon(k)+name+(shortcut?'<kbd>'+shortcut+'</kbd>':''),tool===k?'on':'',name+' · '+tip)
+ }).join('')).join('');
+
+ $('pieceList').innerHTML=pieces.length?pieces.map((p,i)=>opt(i,pad(i+1)+'   '+p.name,i===selected)).join(''):opt(-1,l.emptyList,true);
+ $('count').textContent=l.pieceCount(pieces.length);
+ $('legend').innerHTML=showSizes&&pieces.some(p=>p.pts.some(q=>q.gx||q.gy))?(show5Sizes?['XS','S','M','L','XL']:['S','M','L']).map((t,i)=>'<span style="color:'+sizeColors()[i]+'">'+t+'</span>').join(''):'<span style="color:var(--blue)">'+l.baseLegend+'</span>';
+ $('status').textContent=mode==='guide'?l.statusMode.guide(pad(lesson+1)):l.statusMode[mode];
+ if(current())$('status').textContent+='  ·  '+current().name+'  ·  '+l.pointsCount(current().pts.length);
+}
+function hintbar(){
+ const l=tr(),h=l.hints;
+ let tip=toolInfo(tool)[2];
+ if(pending.length)tip=tool==='dart'&&pending.length===1?h.dart1:tool==='dart'?h.dart2:tool==='cut'?h.cut2:h.secondPt;
+ if(tool==='draft'&&draft.length)tip=h.draft(draft.length);
+ if(tool==='compare'&&comparison.length)tip=comparison.length===2?h.compare2:h.compare1;
+ $('hintbar').innerHTML='<b>'+toolInfo(tool)[0]+'</b><span>'+tip+'</span>'
+}
+const reviewMap=[[0,0],[9,1],[9,2],[9,3],[2,0],[2,1],[9,6],[7,0],[7,2],[1,1]];
+function review(i){
+ if(!exam?.result||!reviewMap[i])return;
+ const [l,j]=reviewMap[i];
+ changeBoard('guide',l);
+ const task=requirements()[j];
+ if(task.ok&&l===7&&j===0&&!requirements()[1].ok)focusTask(1);
+ else if(task.ok&&l===0&&!requirements().every(t=>t.ok))check(true);
+ else{focusTask(j);if(task.ok)say(tr().alreadyDone)}
+}
+function coach(){
+ const l=tr(),panel=$('coach');
+ if(mode==='free'){
+  panel.innerHTML='<div class="overline">'+l.freeTitle+'</div><h1 class="mt">'+l.freeHeading+'</h1><p class="mt">'+l.freeDesc+'</p><div class="mt">'+row(btn('tee',icon('shirt')+l.pieces.front.slice(0,0)+l.tee,'soft'),btn('dxf',icon('dxf')+l.importDxf,'soft'))+'</div>';return
+ }
+ const scored=mode==='exam'&&exam?.result, tasks=scored||requirements(),all=tasks.every(t=>t.ok);
+ const steps='<div class="steps">'+tasks.map((t,i)=>{
+  let done=t.ok&&(mode==='guide'||scored);
+  let content='<span class="tick">'+(done?icon('check'):'')+'</span>'+esc(t.desc)+(mode==='exam'?'<span class="pts">'+(scored?(done?10:0)+'/10':'10')+'</span>':'');
+  if(scored&&!done&&reviewMap[i])return btn('review-'+i,'<span class="tick">!</span>'+esc(t.desc)+'<span class="pts">0/10</span>'+icon('next'),'step review',l.reviewTip(t.desc,l.lessons[reviewMap[i][0]][0]));
+  return mode==='guide'?btn('step-'+i,content,'step '+(done?'done':hintIndex===i?'focus':'')):'<div class="step '+(done?'done':'')+'">'+content+'</div>'
+ }).join('')+'</div>';
+ if(mode==='exam'){
+  const score=tasks.filter(t=>t.ok).length*10;
+  panel.innerHTML='<div class="flex"><b class="overline blue">'+l.examTitle+exam.mins+' min</b><div class="grow"></div>'+(scored?'<h1>'+score+l.examScoreSuffix+'</h1>':'<span id="clock"></span>')+'</div><p class="note mt">'+(scored?l.examDone(Math.floor(exam.elapsed/60),exam.elapsed%60,all):l.examGuide)+'</p>'+steps+btn(scored?'retry':'submit',scored?l.examRetry:l.examSubmit,'primary wide');
+  if(!scored)clock();return
+ }
+ const success=feedback&&all;
+ const tip=success?'<div class="hint success">'+l.practicePassed(passed.size)+'</div>':hintIndex>=0&&tasks[hintIndex]&&!tasks[hintIndex].ok?'<div class="hint">'+esc(tasks[hintIndex].hint)+'</div>':'';
+ panel.innerHTML='<div class="flex"><b class="overline blue">'+l.practiceTitle+'</b><span class="grow"></span><span class="numeric">'+pad(lesson+1)+' / 10</span></div><div class="progress">'+l.lessons.map((_,i)=>'<span class="'+(passed.has(i)?'passed':i===lesson?'current':'')+'"></span>').join('')+'</div><select aria-label="Lesson" id="lessonSelect">'+l.lessons.map(([title],i)=>opt(i,(passed.has(i)?'✓ ':'')+pad(i+1)+'  '+title,lesson===i)).join('')+'</select><p class="mt">'+l.lessons[lesson][1]+'</p>'+steps+tip+
+ row(btn('restart',icon('undo'),'soft',l.restartTip).replace('class="soft"','class="soft" style="flex:0 0 34px"'),btn('hint',l.hintBtn,'soft'),btn(success?'next':'check',success?(lesson===9?l.examNavBtn:l.nextBtn)+icon('next'):l.checkBtn,'primary'));
+}
+function focusTask(i){
+ const tasks=requirements(),t=tasks[i];if(!t)return;
+ hintIndex=i;feedback=false;
+ if(t.i!==undefined&&pieces[t.i]){
+  let p=pieces[t.i],j=t.j??-1;if(!p.pts[j])j=-1;
+  pick(t.i,t.tool==='grade'?j:-1,t.tool!=='grade'?j:-1)
+ }
+ activate(t.tool)
+}
+function check(hint=false){
+ const i=requirements().findIndex(t=>!t.ok);
+ if(i<0){feedback=true;passed.add(lesson);hintIndex=-1;coach();remember();return}
+ if(hint)focusTask(i);else{feedback=false;hintIndex=i;coach()}
+}
+function compareUI(){
+ const l=tr(),u=uLabel();
+ let html='<h2>'+l.compareHeading+'</h2><label>'+l.spanLabel+'<select id="spanMode">'+opt(1,l.spanWhole,whole)+opt(0,l.spanSeg,!whole)+'</select></label>';
+ if(!comparison.length)return html+info(l.compareEmpty);
+ for(const [k,c] of comparison.entries())html+=info('<b>'+(k?'B':'A')+' · '+esc(pieces[c.i].name)+'</b> · '+fmtU(compareLength(c))+' '+u+'<br>'+compareName(c));
+ if(comparison.length===2){
+  const [a,b]=comparison;
+  const vals=k=>[a,b].map(c=>compareLength(c,k));
+  const dec=unit==='in'?3:2;
+  html+='<table><tr><th>'+l.sizeCol+'</th><th>A ('+u+')</th><th>B ('+u+')</th><th>'+l.diffCol+'</th></tr>'+[-1,0,1].map(k=>{
+   const [x,y]=vals(k);
+   return '<tr><td>'+['S','M','L'][k+1]+'</td><td>'+toUser(x).toFixed(dec)+'</td><td>'+toUser(y).toFixed(dec)+'</td><td class="'+(near(x,y,.1)?'green':'')+'">'+toUser(y-x).toFixed(dec)+'</td></tr>'
+  }).join('')+'</table><label>'+l.walkLabel+' · <b id="distance">'+fmtU(Math.min(...vals(0))*walkRatio)+' '+u+'</b><input type="range" id="walk" min="0" max="100" value="'+Math.round(walkRatio*100)+'"></label>'+btn('reverse',l.reverseB,reverse?'on':'soft');
+ }
+ return html+btn('clearCompare',l.newCompare,'soft')
+}
+function properties(){
+ const l=tr(),u=uLabel(),p=current(),q=p?.pts[point],j=edge,selectedEdge=p&&j>=0&&p.pts[j],segLen=selectedEdge?len(p,j):0;
+ const points=()=>'<label>'+l.vertexLbl+'<select id="pointList">'+opt(-1,l.pickVertex,!q)+p.pts.map((v,i)=>opt(i,'P'+(i+1)+' · '+(v.curve?l.curvePt:l.cornerPt),point===i)).join('')+'</select></label>';
+ const edges=()=>'<label>'+l.segmentLbl+'<select id="edgeList">'+opt(-1,l.pickSegment,!selectedEdge)+p.pts.map((_,i)=>opt(i,edgeName(p,i)+'  ·  '+fmtU(len(p,i))+' '+u,j===i)).join('')+'</select></label>';
+ const title='<div class="flex"><h2>'+l.propsHeading+'</h2><span class="grow"></span><span class="chip">'+esc(p?.name.slice(0,22)||u)+'</span></div>';
+ let html=title;
+ if(tool==='rect')html='<h2>'+l.rectHeading+'</h2>'+row(input('rw',l.widthLbl+' ('+u+')',toUser(25),toUser(.1),toUser(1000)),input('rh',l.heightLbl+' ('+u+')',toUser(45),toUser(.1),toUser(1000)))+btn('exact',l.createRect,'primary')+info(l.rectNote);
+ else if(tool==='draft')html='<h2>'+l.draftHeading+'</h2>'+info(draft.length?l.draftAt(draft.length):l.draftStart)+(draft.length?row(input('dx','ΔX ('+u+')',0),input('dy','ΔY ('+u+')',0))+btn('vertex',l.addVertex,'soft'):btn('origin',l.startOrigin,'soft'))+btn('closeDraft',l.closePiece,'primary','',draft.length<3);
+ else if(tool==='compare')html=compareUI();
+ else if(tool==='measure')html='<h2>'+l.measureHeading+'</h2>'+(measurement.length===2?'<h1 class="blue">'+fmtU(dist(...measurement))+' '+u+'</h1>'+info('ΔX '+fmtU(measurement[1].x-measurement[0].x)+' '+u+' · ΔY '+fmtU(measurement[0].y-measurement[1].y)+' '+u)+btn('tool-compare',toolInfo('compare')[0],'soft'):info(l.measureEmpty));
+ else if(!p)html+=info(l.emptyPieceInfo)+row(btn('tool-draft','Draft','soft'),btn('tool-rect','Rectangle','soft'));
+ else{
+  html+='<div class="tabs">'+[['piece',l.tabs.piece],['seam',l.tabs.seam],['grade',l.tabs.grade]].map(([k,v])=>btn('tab-'+k,v,sub===k?'on':'')).join('')+'</div>';
+  if(sub==='seam')html+=edges()+input('margin',l.seamLbl+' ('+u+')',toUser(margin),0,toUser(10))+row(btn('all',l.applyAll,'soft'),btn('segment',l.applySeg,'primary','',!selectedEdge))+
+    btn('switchSeam',l.switchSeam,'soft','',!p.seams.some(v=>v>0))+
+    info(selectedEdge?l.curSeam+' · <b>'+fmtU(p.seams[j])+' '+u+'</b>':l.pickEdgeHint)+'<div class="note">'+l.seamLegend+'</div>';
+  else if(sub==='grade'){
+   const ks=show5Sizes?[-2,-1,0,1,2]:[-1,0,1], labels=show5Sizes?['XS','S','M','L','XL']:['S','M','L'];
+   html+='<label class="inline-check"><input type="checkbox" id="toggle5Sizes" '+(show5Sizes?'checked':'')+'>'+l.grade5Lbl+'</label>'+points()+
+    (q?row(input('gx','ΔX ('+u+')',toUser(q.gx),toUser(-100),toUser(100)),input('gy','ΔY ('+u+')',toUser(-q.gy),toUser(-100),toUser(100)))+btn('applyGrade',l.gradeApply,'primary')+row(btn('copyRule',l.copyRule,'soft'),btn('pasteRule',l.pasteRule,'soft','',!rule))+
+     row(btn('stackPt',stackPt===point?l.unstackPt:l.stackPt,stackPt===point?'on':'soft'),btn('clearGrade',l.clearGrade,'soft'))+
+     '<table><tr><th>'+l.sizeCol+'</th><th>ΔX ('+u+')</th><th>ΔY ('+u+')</th></tr>'+ks.map((k,idx)=>'<tr><td style="color:'+sizeColors()[idx]+'">'+labels[idx]+'</td><td>'+fmtU(k*q.gx)+'</td><td>'+fmtU(-k*q.gy)+'</td></tr>').join('')+'</table>':
+     (p.pts.some(v=>v.gx||v.gy)?btn('clearGrade',l.clearGrade,'soft'):''))+info(l.gradeNote);
+  }
+  else if(['add','notch'].includes(tool))html+=(tool==='notch'?'<label>'+l.notchTypeLbl+'<select id="notchType">'+['v','slit','t','box'].map(k=>opt(k,l.notchTypes[k],notchType===k)).join('')+'</select></label>':'')+edges()+(selectedEdge?input('along',l.alongLbl('P'+(j+1))+' ('+u+')',toUser(segLen/2),0,toUser(segLen))+btn('insert',tool==='add'?l.insertPt:l.addNotch,'primary'):'')+info(l.alongNote);
+  else if(tool==='pleat')html+='<label>'+l.pleatTypeLbl+'<select id="pleatType">'+['knife','box'].map(k=>opt(k,l.pleatTypes[k],pleatType===k)).join('')+'</select></label>'+edges()+row(input('pw',l.pleatWidthLbl+' ('+u+')',toUser(pleatWidth),toUser(.5),toUser(100)),input('pd',l.pleatDepthLbl+' ('+u+')',toUser(pleatDepth),toUser(.5),toUser(100)))+btn('addPleat',l.addPleat,'primary','',!selectedEdge)+info(toolInfo('pleat')[2])+(pending.length?btn('cancelStep',l.cancelSel,'soft'):'')+info(l.marksSummary(p));
+  else if(tool==='button')html+=edges()+row(input('bcnt',l.btnCountLbl,btnCount,1,20),input('boff',l.btnOffsetLbl+' ('+u+')',toUser(btnOffset),toUser(.2),toUser(50)))+btn('addButtons',l.addButtons,'primary','',!selectedEdge)+info(toolInfo('button')[2])+info(l.marksSummary(p));
+  else if(['dart','grain','internal','hole','cut','remove','curve'].includes(tool))html+=info(toolInfo(tool)[2])+(pending.length?btn('cancelStep',l.cancelSel,'soft'):'')+info(l.marksSummary(p));
+  else if(tool==='move'||q)html+=points()+(q?'<label>'+l.positionLbl+'<select id="method">'+opt(1,l.relPos,relative)+opt(0,l.absPos,!relative)+'</select></label>'+row(input('px',(relative?'ΔX':'X')+' ('+u+')',relative?0:toUser(q.x)),input('py',(relative?'ΔY':'Y')+' ('+u+')',relative?0:toUser(-q.y)))+btn('movePoint',l.applyPos,'primary')+info('X '+fmtU(q.x)+' · Y '+fmtU(-q.y)+' '+u+'. '+l.posNote):'');
+  else{
+   const areaCm2=Math.abs(signed(polygon(p.pts))), perimCm=p.pts.reduce((s,_,idx)=>s+len(p,idx),0);
+   const areaTxt=unit==='in'?(areaCm2/(CM_PER_IN*CM_PER_IN)).toFixed(2)+' in²':areaCm2.toFixed(1)+' cm²';
+   const canUnfold=selectedEdge&&!p.pts[j].curve&&!p.pts[(j+1)%p.pts.length].curve&&dist(p.pts[j],p.pts[(j+1)%p.pts.length])>=0.2;
+   html+='<label>'+l.nameLbl+'<input id="name" maxlength="45" value="'+esc(p.name)+'"></label>'+
+    row('<label>'+l.codeLbl+'<input id="pcode" maxlength="25" value="'+esc(p.code||'')+'"></label>','<label>'+l.matLbl+'<select id="pmaterial">'+['Self','Lining','Interlining'].map(m=>opt(m,l.mats[m],(p.material||'Self')===m)).join('')+'</select></label>')+
+    row(input('pqty',l.qtyLbl,p.qty??1,1,999),'<label class="inline-check" style="margin-top:18px"><input type="checkbox" id="ppair" '+(p.pair?'checked':'')+'>'+l.pairLbl+'</label>')+
+    info(l.sizeSummary(fmtU(bbox(p).w)+' '+u,fmtU(bbox(p).h)+' '+u,p.pts.length,p.notches.length,p.darts.length)+'<br>'+l.areaLbl+' '+areaTxt+' · '+l.perimLbl+' '+fmtU(perimCm)+' '+u)+
+    edges()+(selectedEdge?info(l.segMargin+' · '+fmtU(p.seams[j])+' '+u):'')+
+    btn('openHalf',l.openHalf,'soft','',!canUnfold)+
+    row(input('shx',l.shrinkXLbl,p.shrinkX||0,-40,40),input('shy',l.shrinkYLbl,p.shrinkY||0,-40,40))+
+    btn('applyShrink',l.applyShrink,'soft')+
+    row(btn('tool-move',l.movePtBtn,'soft'),btn('tool-rect',l.rectBtn,'soft'));
+  }
+ }
+ $('inspector').innerHTML='<div class="gap">'+html+'</div>'
+}
+function refresh(){
+ toolbar();coach();properties();hintbar();draw();remember()
+}
+function readNumber(id){
+ const el=$(id);
+ if(!el||!el.value||!el.checkValidity()||!safe(+el.value)){
+  if(el){el.required=true;el.reportValidity()}throw new RangeError(tr().toasts.checkNums)
+ }
+ return +el.value
+}
+function reshape(p,edit,topology=false){
+ const old=state(),marks=anchors(p);edit();
+ if(!valid(p)){put(old);say(tr().toasts.selfIntersect);refresh();return}
+ if(topology)resnap(p);else reanchor(p,marks);
+ cleanSelection();snap(old);refresh()
+}
+function insertAt(i,j,at){
+ const p=pieces[i],l=len(p,j),q=along(seg(p,j),at);
+ if(at<.02||at>l-.02)return say(tr().toasts.betweenEnds);
+ if(tool==='notch'){
+  if(p.notches.some(n=>dist(n,q)<.05))return say(tr().toasts.dupNotch);
+  commitEdit(()=>{pick(i,-1,j);p.notches.push({...q,type:notchType})})
+ }else{
+  const a=p.pts[j],b=p.pts[(j+1)%p.pts.length],t=at/l;
+  reshape(p,()=>{
+   const v=pt(q.x,q.y,a.curve||b.curve);
+   v.gx=a.gx*(1-t)+b.gx*t;v.gy=a.gy*(1-t)+b.gy*t;
+   p.pts.splice(j+1,0,v);p.seams.splice(j+1,0,p.seams[j]);pick(i,j+1)
+  },true)
+ }
+}
+function addRect(x,y,w,h){
+ if(w<.1||h<.1||w>1000||h>1000)return say(tr().toasts.validSize(fmtU(.1)+' '+uLabel(),fmtU(1000)+' '+uLabel()));
+ commitEdit(()=>{pieces.push(rect(x,y,w,h));pick(pieces.length-1);tool='select';sub='piece'},true)
+}
+function addVertex(q,curve=false,adjust=false){
+ if(draft.length>=3&&dist(draft[0],q)<.02)return closeDraft();
+ if(draft.length&&dist(draft.at(-1),q)<.02)return say(tr().toasts.nonZero);
+ snap();draft.push(pt(q.x,q.y,curve));if(adjust)fit();refresh()
+}
+function closeDraft(){
+ if(draft.length<3)return say(tr().toasts.min3Pts);
+ const p=piece(draft);
+ if(!valid(p))return say(tr().toasts.noCross);
+ commitEdit(()=>{pieces.push(p);draft=[];pick(pieces.length-1);tool='select';sub='piece'},true)
+}
+function split(i,a,b){
+ const p=pieces[i],n=p.pts.length;pending=[];
+ if(a===b||Math.abs(a-b)===1||Math.abs(a-b)===n-1){refresh();return say(tr().toasts.nonAdj)}
+ const [lo,hi]=[Math.min(a,b),Math.max(a,b)],u=p.pts[lo],v=p.pts[hi],poly=polygon(p.pts);
+ if(!isIn(p,mid(u,v))||poly.some((q,k)=>crosses(u,v,q,poly[(k+1)%poly.length]))){refresh();return say(tr().toasts.cutInside)}
+ const ids=indices(p.pts);
+ const pair=[ids.slice(lo,hi+1),ids.slice(hi).concat(ids.slice(0,lo+1))].map((arr,k)=>{
+  let c=piece(arr.map(j=>p.pts[j]),p.name+(k?' B':' A'));
+  c.split=true;c.seams=arr.map((j,h)=>h===arr.length-1?0:p.seams[j]);
+  c.pts[0].curve=c.pts.at(-1).curve=false;
+  const belongs=q=>isIn(c,q)||closest(q,c).d<.06;
+  c.notches=p.notches.filter(belongs).map(cp);c.holes=p.holes.filter(belongs).map(cp);
+  c.buttons=(p.buttons||[]).filter(belongs).map(cp);
+  c.darts=p.darts.filter(d=>d.every(belongs)).map(cp);c.lines=p.lines.filter(d=>d.every(belongs)).map(cp);
+  c.pleats=(p.pleats||[]).filter(pl=>[pl.a,pl.b,pl.apexA,pl.apexB].every(belongs)).map(cp);
+  if(p.grain?.every(belongs))c.grain=cp(p.grain);
+  return c
+ });
+ if(!pair.every(valid)){refresh();return say(tr().toasts.otherCut)}
+ if(['darts','lines','holes','notches'].some(key=>pair[0][key].length+pair[1][key].length<p[key].length)||p.grain&&!pair.some(q=>q.grain)){
+  refresh();return say(tr().toasts.cutCrossMark)
+ }
+ const delta=bbox(pair[0]).w+5;
+ translate(pair[1],delta,0);
+ commitEdit(()=>{pieces.splice(i,1,...pair);pick(i);tool='select';sub='piece'},true)
+}
+function doGrade(gx,gy){
+ const p=current(),q=p?.pts[point];if(!q)return;
+ const before=state();q.gx=gx;q.gy=gy;
+ if(![-1,1].every(k=>valid({pts:graded(p,k)}))){put(before);refresh();return say(tr().toasts.gradeCross)}
+ snap(before);showSizes=true;refresh()
+}
+function duplicate(){
+ const p=cp(current());p.copyOf=p.kind||'piece';p.autoPlaced=false;p.name+=' '+tr().pieces.copy;
+ translate(p,Math.max(...pieces.map(c=>bbox(c).x+bbox(c).w))+6-bbox(p).x,0);
+ commitEdit(()=>{pieces.push(p);pick(pieces.length-1);tool='select';sub='piece'},true)
+}
+const commands={
+ guide:()=>changeBoard('guide'),exam:offerExam,free:()=>changeBoard('free'),new:()=>freeBoard([]),open:()=>$('file').click(),dxf:()=>$('dxfFile').click(),expdxf:exportDXF,save,svg:exportSVG,
+ tee:()=>freeBoard(tee().map(p=>({...p,autoPlaced:true}))),skirt:()=>freeBoard([piece([pt(2,0),pt(23,0),pt(26,17,true),pt(27,56),pt(0,56),pt(0,17,true)],tr().pieces.skirt)]),
+ undo:()=>historyStep(undo,redo),redo:()=>historyStep(redo,undo),dup:duplicate,
+ mirror:()=>commitEdit(()=>{let p=current();reflect(p);p.flipped=!p.flipped;p.autoPlaced=false}),
+ rotate:()=>{const dl=tr().dialogs;modal(dl.rotateTitle,input('angle',dl.rotateLbl,90,-360,360),dl.rotate,()=>{
+  const a=readNumber('angle');if(!a)return;
+  commitEdit(()=>{let p=current();rotatePiece(p,a);p.turn=(p.turn||0)+a;p.autoPlaced=false},true)
+ })},
+ trash:()=>{if(current())commitEdit(()=>{pieces.splice(selected,1);pick(pieces.length?0:-1);tool='select';sub='piece'},true)},
+ grid:()=>{grid=!grid;refresh()},sizes:()=>{showSizes=!showSizes;refresh()},plus:()=>zoom(1.25),minus:()=>zoom(.8),fit,
+ check:()=>check(false),hint:()=>check(true),restart:resetBoard,next:()=>lesson===9?offerExam():changeBoard('guide',lesson+1),
+ retry:newExam,submit:()=>{const dl=tr().dialogs;ask(dl.submitTitle,dl.submitBody,dl.viewResult,()=>scoreExam())},
+ exact:()=>{let x=pieces.length?Math.max(...pieces.map(p=>bbox(p).x+bbox(p).w))+5:0;addRect(x,0,fromUser(readNumber('rw')),fromUser(readNumber('rh')))},
+ origin:()=>addVertex(xy(0,0),false,true),vertex:()=>addVertex(xy(draft.at(-1).x+fromUser(readNumber('dx')),draft.at(-1).y-fromUser(readNumber('dy'))),false,true),closeDraft,
+ all:()=>{margin=fromUser(readNumber('margin'));commitEdit(()=>current().seams.fill(margin))},
+ segment:()=>{margin=fromUser(readNumber('margin'));if(edge>=0)commitEdit(()=>current().seams[edge]=margin)},
+ switchSeam:switchSeamCut,
+ openHalf:openHalfPiece,
+ applyShrink:()=>applyShrinkage(readNumber('shx'),readNumber('shy')),
+ insert:()=>insertAt(selected,edge,fromUser(readNumber('along'))),
+ addPleat:()=>{if(edge>=0){pleatWidth=fromUser(readNumber('pw'));pleatDepth=fromUser(readNumber('pd'));addPleatOnEdge(selected,edge,pleatWidth,pleatDepth,pleatType);}},
+ addButtons:()=>{if(edge>=0){btnCount=Math.round(readNumber('bcnt'));btnOffset=fromUser(readNumber('boff'));addButtonRowOnEdge(selected,edge,btnCount,btnOffset);}},
+ movePoint:()=>{
+  const p=current(),q=p.pts[point],x=(relative?q.x:0)+fromUser(readNumber('px')),y=(relative?q.y:0)-fromUser(readNumber('py'));
+  reshape(p,()=>{q.x=x;q.y=y;p.autoPlaced=false});fit()
+ },
+ applyGrade:()=>doGrade(fromUser(readNumber('gx')),-fromUser(readNumber('gy'))),
+ copyRule:()=>{const q=current().pts[point];rule=[q.gx,q.gy];properties();say(tr().toasts.ruleCopied)},
+ pasteRule:()=>{if(rule)doGrade(...rule)},
+ stackPt:()=>{stackPt=stackPt===point?-1:point;properties();draw()},
+ clearGrade:()=>commitEdit(()=>{if(point>=0&&current()?.pts[point]){current().pts[point].gx=0;current().pts[point].gy=0;}else if(current()){current().pts.forEach(q=>{q.gx=0;q.gy=0;});}stackPt=-1;}),
+ clearCompare:()=>{comparison=[];refresh()},reverse:()=>{reverse=!reverse;properties();draw()},
+ cancelStep:()=>activate(tool)
+};
+function action(k){
+ if(drag)return;
+ try{
+  if(k==='theme')setTheme(theme==='dark'?'light':'dark');
+  else if(k.startsWith('lang-'))setLang(k.slice(5));
+  else if(k.startsWith('unit-'))setUnit(k.slice(5));
+  else if(k.startsWith('tool-'))activate(k.slice(5));
+  else if(k.startsWith('tab-')){let name=k.slice(4);activate(name==='piece'?'select':name)}
+  else if(k.startsWith('review-'))review(Number(k.slice(7)));
+  else if(k.startsWith('step-'))focusTask(Number(k.slice(5)));
+  else if(commands[k])commands[k]()
+ }catch(e){if(e instanceof RangeError)say(e.message);else throw e}
+}
+$('help').onclick=help;
+$('themeBtn').onclick=()=>action('theme');
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-action]');
+ for(const d of document.querySelectorAll('details[open]'))if(!d.contains(e.target)||b)d.open=false;
+ if(b&&!b.disabled)action(b.dataset.action)
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='walk'){
+  walkRatio=+t.value/100;$('distance').textContent=fmtU(Math.min(...comparison.map(c=>compareLength(c)))*walkRatio)+' '+uLabel();draw()
+ }
+ if(t.id==='margin'&&t.value&&t.checkValidity())margin=fromUser(+t.value)
+});
+document.addEventListener('change',e=>{
+ const {id,value}=e.target,n=+value;
+ if(id==='lessonSelect')changeBoard('guide',n);
+ if(id==='pieceList'){pick(n);pending=[];if(!['seam','grade','notch','add','move','compare','dart','internal','grain','hole','pleat','button'].includes(tool)){tool='select';sub='piece'}refresh()}
+ if(id==='spanMode'){whole=!!n;comparison=[];refresh()}
+ if(id==='snapSelect'){step=n;remember()}
+ if(id==='method'){relative=!!n;properties()}
+ if(id==='pointList'){pick(selected,n);refresh()}
+ if(id==='edgeList'){pick(selected,-1,n);refresh()}
+ if(id==='notchType'){notchType=value;remember()}
+ if(id==='pleatType'){pleatType=value;properties()}
+ if(id==='toggle5Sizes'){show5Sizes=e.target.checked;if(show5Sizes)showSizes=true;refresh()}
+ if(id==='pmaterial'&&current()){snap();current().material=value;remember()}
+ if(id==='ppair'&&current()){snap();current().pair=e.target.checked;remember()}
+ if(id==='pqty'&&current()){const qv=clamp(Math.round(n)||1,1,999);if(qv!==current().qty){snap();current().qty=qv;remember()}e.target.value=current().qty}
+ if(id==='pcode'&&current()){const code=value.trim().slice(0,25);if(code!==(current().code||'')){snap();current().code=code;remember()}}
+ if(id==='name'&&current()){
+  const name=value.trim()||current().name;
+  if(name!==current().name){snap();current().name=name;toolbar();coach();draw();remember()}
+ }
+});
+document.addEventListener('keydown',e=>{
+ if($('modal').open||drag)return;
+ const k=e.key.toLowerCase(),cmd=e.ctrlKey||e.metaKey;
+ if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){
+  if(k==='enter'&&e.target.tagName==='INPUT'){
+   e.preventDefault();const id=e.target.id;e.target.blur();
+   const run={rw:'exact',rh:'exact',gx:'applyGrade',gy:'applyGrade',px:'movePoint',py:'movePoint',dx:'vertex',dy:'vertex',along:'insert',shx:'applyShrink',shy:'applyShrink',pw:'addPleat',pd:'addPleat',bcnt:'addButtons',boff:'addButtons'};
+   if(run[id])action(run[id])
+  }
+  if(k==='escape')e.target.blur();return
+ }
+ if(cmd){if(['z','y','s'].includes(k)){e.preventDefault();action(k==='s'?'save':k==='y'||e.shiftKey?'redo':'undo')}return}
+ if(e.altKey)return;
+ if(e.code==='Space'){e.preventDefault();space=true;board.style.cursor='grab';return}
+ if(k==='escape'){if(draft.length){snap();draft=[]}activate('select');return}
+ if(k==='enter'&&tool==='draft'&&e.target.tagName!=='BUTTON'){e.preventDefault();closeDraft();return}
+ if(k==='delete'){action('trash');return}
+ if(k==='f4'){e.preventDefault();action('sizes');return}
+ const id=Object.keys(toolKeys).find(t=>toolKeys[t]&&toolKeys[t].toLowerCase()===k);
+ if(id){e.preventDefault();activate(id)}
+});
+document.addEventListener('keyup',e=>{if(e.code==='Space'){space=false;draw()}});
+window.addEventListener('blur',()=>space=false);
+function pointer(e){
+ const r=board.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,tol=(e.pointerType==='touch'?15:9)/z;
+ const raw=xy((x-ox)/z,(y-oy)/z);
+ const snapCm=fromUser(step);
+ const snapFn=v=>round(snapCm?Math.round(v/snapCm)*snapCm:v);
+ let q=xy(snapFn(raw.x),snapFn(raw.y)),n=null,s=null,hit=-1;
+ if(!drag){
+  for(let i=pieces.length-1;i>=0;i--){
+   const p=pieces[i];
+   if(hit<0&&isIn(p,raw))hit=i;
+   p.pts.forEach((v,j)=>{let d=dist(raw,v);if(d<tol&&(!n||d<n.d))n={i,j,v,d}});
+   const edgeHit=closest(raw,p);
+   if(edgeHit.d<tol&&(!s||edgeHit.d<s.d))s={i,...edgeHit}
+  }
+ }
+ if(n&&['measure','draft'].includes(tool))q=xy(n.v.x,n.v.y);
+ if(tool==='draft'&&draft.length>=3&&dist(raw,draft[0])<tol)q=xy(draft[0].x,draft[0].y);
+ if(e.shiftKey&&pending.length&&['grain','internal','measure'].includes(tool)){
+  const a=pending[0];if(Math.abs(q.x-a.x)>Math.abs(q.y-a.y))q.y=a.y;else q.x=a.x
+ }
+ return {q,n,s,hit,raw,x,y,tol}
+}
+function removeMark(raw,n,tol){
+ for(let i=pieces.length-1;i>=0;i--){
+  const p=pieces[i];
+  for(const k of ['notches','holes','buttons','lines','darts','pleats','grain']){
+   const arr=k==='grain'?(p.grain?[p.grain]:[]):(p[k]||[]);
+   const j=arr.findIndex(t=>k==='pleats'?project(raw,[t.a,t.apexA,t.apexB,t.b]).d<tol:Array.isArray(t)?project(raw,k==='darts'?[t[0],t[2],t[1]]:t).d<tol:dist(raw,t)<tol);
+   if(j>=0)return commitEdit(()=>{pick(i);if(k==='grain')p.grain=null;else arr.splice(j,1)})
+  }
+ }
+ if(!n)return;
+ const p=pieces[n.i];
+ if(p.pts.length<=3)return say(tr().toasts.need3Pts);
+ reshape(p,()=>{p.pts.splice(n.j,1);p.seams.splice(n.j,1);pick(n.i)},true)
+}
+board.onpointerdown=e=>{
+ if(drag||![0,1].includes(e.button))return;
+ board.focus({preventScroll:true});board.setPointerCapture(e.pointerId);
+ let {q,n,s,hit,raw,tol}=pointer(e);hover=null;
+ const ts=tr().toasts;
+ if(space||tool==='pan'||e.button===1){drag={type:'pan',x:e.clientX,y:e.clientY,ox,oy};return}
+ if(tool==='rect'){drag={type:'rect',a:q,b:q};return}
+ if(tool==='draft')return draft.length>=3&&dist(raw,draft[0])<tol?closeDraft():addVertex(q,e.shiftKey);
+ if(tool==='remove')return removeMark(raw,n,tol);
+ if(tool==='select'){
+  if(n)pick(n.i,n.j);else if(s)pick(s.i,-1,s.j);else if(hit>=0){
+   pick(hit);drag={type:'piece',a:q,before:state(),base:cp(current())}
+  }else{point=edge=-1}
+ }else if(tool==='move'||tool==='grade'){
+  if(!n)return say(ts.pickPoint);
+  pick(n.i,n.j);
+  if(tool==='move')drag={type:'point',a:raw,before:state(),marks:anchors(current()),base:cp(n.v)}
+ }else if(tool==='curve'&&n){
+  return reshape(pieces[n.i],()=>{pick(n.i,n.j);n.v.curve=!n.v.curve})
+ }else if(tool==='seam'){
+  if(s)pick(s.i,-1,s.j);else if(hit>=0)pick(hit)
+ }else if((tool==='notch'||tool==='add')&&s){
+  return insertAt(s.i,s.j,s.at)
+ }else if(tool==='hole'&&hit>=0&&isIn(pieces[hit],q)){
+  return commitEdit(()=>{pick(hit);current().holes.push(q)})
+ }else if(tool==='button'){
+  if(s)pick(s.i,-1,s.j);
+  else if(hit>=0&&isIn(pieces[hit],q))return commitEdit(()=>{pick(hit);current().buttons=current().buttons||[];current().buttons.push(q)});
+ }else if(tool==='measure'){
+  if(!pending.length){measurement=[];pending=[q]}
+  else if(dist(pending[0],q)>.01){measurement=[pending[0],q];pending=[];say(fmtU(dist(...measurement))+' '+uLabel())}
+ }else if(tool==='compare'&&s){
+  if(comparison.length===2){comparison=[];reverse=false}
+  if(comparison.some(c=>c.i===s.i&&(whole?seamSpan(pieces[c.i],c.j).includes(s.j):c.j===s.j)))return say(ts.diffEdge);
+  comparison.push({i:s.i,j:s.j,whole});pick(s.i,-1,s.j)
+ }else if(['dart','pleat','grain','internal'].includes(tool)){
+  const dart=tool==='dart'||tool==='pleat',opening=dart&&pending.length<2;
+  if(!pending.length){
+   const i=opening?s?.i:hit;
+   if(i==null||i<0)return say(opening?ts.startEdge:ts.startInside);pick(i,-1,opening?s.j:-1)
+  }
+  if(opening){
+   if(!s||s.i!==selected||pending.length&&project(pending[0],seg(current(),s.j)).d>.05)return say(ts.sameEdge);
+   q=s.v
+  }else if(!current()||!isIn(current(),q))return say(ts.insideSame);
+  if(pending.some(p=>dist(p,q)<.05))return say(ts.otherPt);
+  const mark=[...pending,q];
+  if(mark.length===(dart?3:2)){
+   const p=current();
+   if(dart&&Math.abs(cross(...mark))<.05)return say(ts.dartDepth);
+   if(tool==='pleat'){
+    const m=mid(mark[0],mark[1]),dx=mark[2].x-m.x,dy=mark[2].y-m.y;
+    return commitEdit(()=>{p.pleats=p.pleats||[];p.pleats.push({a:mark[0],b:mark[1],apexA:xy(mark[0].x+dx,mark[0].y+dy),apexB:xy(mark[1].x+dx,mark[1].y+dy),type:pleatType})})
+   }
+   return commitEdit(()=>{if(tool==='dart')p.darts.push(mark);else if(tool==='grain')p.grain=mark;else p.lines.push(mark)})
+  }
+  pending=mark
+ }else if(tool==='cut'&&n){
+  if(!pending.length){pick(n.i,n.j);pending=[{...n.v,i:n.i,j:n.j}]}
+  else if(n.i!==pending[0].i)return say(ts.samePiece);
+  else return split(n.i,n.j,pending[0].j)
+ }
+ refresh()
+};
+let frame=0;
+board.onpointermove=e=>{
+ const {q,n,s,raw}=pointer(e),d=drag;
+ $('coords').textContent='X '+fmtU(q.x)+' · Y '+fmtU(-q.y)+' '+uLabel();
+ if(d){
+  if(d.type==='rect')d.b=q;
+  if(d.type==='pan'){ox=d.ox+e.clientX-d.x;oy=d.oy+e.clientY-d.y;manualView=true}
+  if(d.type==='point'&&dist(raw,d.a)*z>2){
+   d.moved=true;const x=current().pts[point];x.x=q.x;x.y=q.y;current().autoPlaced=false;reanchor(current(),d.marks)
+  }
+  if(d.type==='piece'&&dist(d.a,q)*z>1){
+   d.moved=true;pieces[selected]=cp(d.base);translate(current(),q.x-d.a.x,q.y-d.a.y);current().autoPlaced=false
+  }
+ }else{
+  const onPoint=n&&['grade','move','curve','cut','remove','select','measure'].includes(tool);
+  const onEdge=s&&(['add','notch','seam','compare','button'].includes(tool)||(tool==='pleat'&&pending.length<2));
+  hover={q:onPoint?n.v:onEdge?s.v:q,snap:onPoint||onEdge||['draft','measure','rect','internal','grain','hole','button','pleat'].includes(tool),line:onEdge?(tool==='compare'?comparePath({...s,whole}):seg(pieces[s.i],s.j)):null}
+ }
+ if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})
+};
+board.onpointerup=e=>{
+ if(!drag)return;
+ const d=drag;drag=null;
+ if(d.type==='rect'){
+  const {a,b}=d;if(dist(a,b)<.05)return draw();
+  return addRect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(a.x-b.x),Math.abs(a.y-b.y))
+ }
+ if(d.moved){
+  if(!valid(current())){put(d.before);say(tr().toasts.invalidMove)}
+  else{snap(d.before);cleanSelection()}
+ }
+ refresh()
+};
+board.onpointercancel=()=>{if(drag?.before)put(drag.before);drag=null;refresh()};
+board.onpointerleave=()=>{hover=null;draw()};
+board.addEventListener('wheel',e=>{e.preventDefault();if(!drag){const r=board.getBoundingClientRect();hover=null;zoom(e.deltaY<0?1.14:1/1.14,e.clientX-r.left,e.clientY-r.top)}},{passive:false});
+function renderZoomControls(){
+ const l=tr();
+ $('zoom').innerHTML=btn('minus',icon('minus'),'',l.zoomOut)+'<span id="zoomValue"></span>'+btn('plus',icon('plus'),'',l.zoomIn)+btn('fit',icon('fit'),'',l.zoomFit);
+}
+function size(){
+ W=Math.max(100,board.clientWidth);H=Math.max(100,board.clientHeight);
+ if(!manualView&&!drag)fit();else draw()
+}
+recover();applyPrefs();renderZoomControls();size();changeBoard(mode,lesson);
+const oldSetLang=setLang;
+setLang=function(l){oldSetLang(l);renderZoomControls();draw();};
+new ResizeObserver(size).observe(board);setInterval(clock,1000);
+(function initGuard(){
+ const deepFreeze=o=>{if(!o||typeof o!=='object'||Object.isFrozen(o))return o;Object.freeze(o);Object.values(o).forEach(deepFreeze);return o};
+ deepFreeze(T);deepFreeze(groups);deepFreeze(toolKeys);deepFreeze(lessonTools);
+ const brandEl=document.querySelector('header .brand');
+ const brandHtml=brandEl?brandEl.innerHTML:'';
+ let restoring=false;
+ if(brandEl&&typeof MutationObserver!=='undefined'){
+  new MutationObserver(()=>{
+   if(restoring)return;
+   const b=brandEl.querySelector('.rainbow-brand');
+   if(!b||b.textContent!=='ESTEHTIAN'||!brandEl.textContent.includes('PDS 2D')){
+    restoring=true;
+    brandEl.innerHTML=brandHtml;
+    const subEl=$('brandSub');if(subEl)subEl.textContent=tr().brandSub;
+    restoring=false;
+   }
+  }).observe(brandEl,{childList:true,subtree:true,characterData:true,attributes:true});
+ }
+ document.addEventListener('contextmenu',e=>{
+  if(!['INPUT','TEXTAREA'].includes(e.target?.tagName))e.preventDefault();
+ });
+ document.addEventListener('keydown',e=>{
+  const k=(e.key||'').toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
+  if(e.key==='F12'||(ctrl&&e.shiftKey&&['i','j','c','k'].includes(k))||(ctrl&&!e.shiftKey&&k==='u')||(e.metaKey&&e.altKey&&['i','j','c','u'].includes(k))){
+   e.preventDefault();e.stopPropagation();
+  }
+ },true);
+})();
+</script>
+</body>
+</html>
