@@ -81,6 +81,8 @@ header .on svg{color:#a8caff}
 .seg button{padding:4px 8px;font-size:11.5px;font-weight:600;border-radius:5px;color:#b4c4dc;min-height:26px}
 .seg button:hover{background:var(--bg-header-hover);color:#fff}
 .seg button.on{background:var(--bg-header-on);color:#fff}
+.seg button svg.flag-ico{width:16px;height:11px;border-radius:2px;flex:none;box-shadow:0 0 0 1px #ffffff38;display:block;overflow:hidden}
+.seg .lang-btn{gap:5px;padding:4px 7px}
 .icon-btn{padding:6px 8px;min-height:30px;color:#dbe7f8}
 #saveStatus{font-size:12px;color:#c5d4e8;gap:6px}
 #saveStatus svg{color:#76dabd}
@@ -2418,7 +2420,11 @@ function toolbar(){
  const l=tr(), m=l.modes, pn=l.pieces;
  $('modes').innerHTML=[['guide',m.guide],['free',m.free],['exam',m.exam]].map(([k,t])=>btn(k,icon(k)+t,mode===k?'on':'')).join('');
  $('unitSwitch').innerHTML=[['cm','CM'],['in','IN']].map(([k,t])=>btn('unit-'+k,t,unit===k?'on':'',l.unitTitle)).join('');
- $('langSwitch').innerHTML=[['id','ID'],['en','EN']].map(([k,t])=>btn('lang-'+k,t,lang===k?'on':'',l.langTitle)).join('');
+ const flagIcons={
+  id:'<svg class="flag-ico" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="8" fill="#e11d2a"/><rect y="8" width="24" height="8" fill="#ffffff"/></svg>',
+  en:'<svg class="flag-ico" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#012169"/><path d="M0 0l24 16M24 0L0 16" stroke="#ffffff" stroke-width="3.2"/><path d="M0 0l24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.6"/><path d="M12 0v16M0 8h24" stroke="#ffffff" stroke-width="5"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="2.8"/></svg>'
+ };
+ $('langSwitch').innerHTML=[['id','ID'],['en','EN']].map(([k,t])=>btn('lang-'+k,flagIcons[k]+'<span>'+t+'</span>','lang-btn'+(lang===k?' on':''),l.langTitle)).join('');
  $('themeBtn').innerHTML=icon(theme==='dark'?'sun':'moon');
  $('themeBtn').title=theme==='dark'?l.themeLight:l.themeDark;
  $('themeBtn').setAttribute('aria-label',$('themeBtn').title);
