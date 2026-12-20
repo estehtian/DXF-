@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PDS 2D · Studio Pola</title>
+<title>FASHION STYLE · Studio Pola</title>
 <meta name="description" content="Studio pelatihan patronase 2D interaktif dengan dukungan Bahasa Indonesia & English, mode Terang & Gelap, unit CM & Inci, serta impor DXF.">
+<meta name="referrer" content="no-referrer">
 <style>
 *{box-sizing:border-box}
 :root{
@@ -207,11 +208,6 @@ a.donate-link:hover{background:#be123c}
 :root.dark .pay-badge.wait{color:#fcd34d;border-color:#f59e0b66}
 .pay-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg-input)}
 .pay-row code{font-family:var(--mono);font-size:11px;word-break:break-all;color:var(--ink)}
-.pay-orders{max-height:190px;overflow:auto;display:grid;gap:6px;margin-top:6px}
-.pay-order-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg-soft);font-size:12px}
-.pay-order-meta{display:grid;gap:2px;min-width:0}
-.pay-order-meta b{font-family:var(--mono);font-size:11.5px;color:var(--ink)}
-.pay-order-meta small{font-size:11px;color:var(--muted)}
 .donate-region{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:8px;border:1px solid var(--line);background:var(--bg-input)}
 .donate-region button{padding:5px 8px;font-size:12px;border-radius:6px;font-weight:600;color:var(--muted)}
 .donate-region button.on{background:#e11d48;color:#fff;box-shadow:0 1px 3px #be123c44}
@@ -220,8 +216,23 @@ a.donate-link:hover{background:#be123c}
 .donate-alt-links a{flex:1;min-width:120px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;border-radius:6px;border:1px solid var(--line-strong);background:var(--bg-input);color:var(--ink);text-decoration:none;font-size:12px;font-weight:600}
 .donate-alt-links a:hover{border-color:#e11d48;color:#be123c}
 :root.dark .donate-alt-links a:hover{color:#fda4af}
-.adm-sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-top:4px;padding-bottom:3px;border-bottom:1px solid var(--line)}
-dialog.wide-dlg{width:min(520px,95vw)}
+.dana-card{display:grid;gap:8px;padding:10px;border-radius:8px;border:1px solid #118eea55;background:#118eea10}
+.dana-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;color:#0b6fc2;font-size:12.5px}
+:root.dark .dana-head{color:#60b8ff}
+.dana-badge{padding:2px 7px;border-radius:99px;background:#118EEA;color:#fff;font-size:10px;font-weight:700;letter-spacing:.5px}
+.dana-qr-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-radius:7px;background:#fff;border:1px solid var(--line)}
+.dana-qr-wrap img{max-width:190px;width:100%;height:auto;border-radius:4px;display:block}
+.dana-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border-radius:6px;background:#118EEA;color:#fff;text-decoration:none;font-weight:600;font-size:13px;border:1px solid #0d74c2}
+.dana-btn:hover{background:#0d74c2}
+.donation-section{display:grid;gap:8px;padding:11px;border-radius:9px;border:1px solid var(--line);background:var(--bg-input);text-align:center}
+.donation-section h2{font-size:14.5px;margin:0;color:var(--ink)}
+.donation-section p{font-size:12px;margin:0;color:var(--muted)}
+.donation-section .donation-links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.donation-section a{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:7px;font-weight:650;font-size:12.5px;text-decoration:none;color:#fff;transition:filter .15s,transform .1s}
+.donation-section a:hover{filter:brightness(.93)}
+.donation-section a.donate-id{background:#ea580c;border:1px solid #c2410c}
+.donation-section a.donate-global{background:#0070ba;border:1px solid #005ea6}
+@media(max-width:460px){.donation-section .donation-links{grid-template-columns:1fr}}
 dialog .tabs{margin-top:4px;margin-bottom:8px}
 #toast{position:fixed;bottom:69px;left:50%;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-ink);border:1px solid var(--line);border-radius:7px;padding:10px 15px;font-size:13px;z-index:6;box-shadow:0 3px 14px #0e2a4928;pointer-events:none;max-width:90%;width:max-content}
 [hidden]{display:none!important}
@@ -239,7 +250,7 @@ dialog .tabs{margin-top:4px;margin-bottom:8px}
 </head>
 <body>
 <header>
-<div class="brand flex"><svg class="mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8L14 3Q16 11 27 11L28 26 4 29Z" fill="#3567c4" stroke="white"/><path d="M8 11L12 9Q15 15 23 15L24 22 8 24Z" stroke-dasharray="3 2"/><path d="M2 6h4v4H2zM25 9h4v4h-4zM2 27h4v4H2z" fill="white" stroke="none"/></svg>PDS 2D <b class="rainbow-brand">ESTEHTIAN</b><span id="brandSub">Studio Pola</span></div>
+<div class="brand flex"><svg class="mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8L14 3Q16 11 27 11L28 26 4 29Z" fill="#3567c4" stroke="white"/><path d="M8 11L12 9Q15 15 23 15L24 22 8 24Z" stroke-dasharray="3 2"/><path d="M2 6h4v4H2zM25 9h4v4h-4zM2 27h4v4H2z" fill="white" stroke="none"/></svg>FASHION STYLE <b class="rainbow-brand">ESTEHTIAN</b><span id="brandSub">Studio Pola</span></div>
 <nav id="modes" aria-label="Mode"></nav>
 <div class="hdr-controls">
   <div class="seg" id="unitSwitch" role="group" aria-label="Unit"></div>
@@ -292,7 +303,7 @@ function fmtU(cm){
 
 const T={
  id:{
-  docTitle:'PDS 2D · Studio Pola',
+  docTitle:'FASHION STYLE · Studio Pola',
   brandSub:'Studio Pola',
   footerBrand:'Simulator edukasi pola 2D · CM & Inci · DXF',
   modes:{guide:'Latihan',free:'Bebas',exam:'Ujian'},
@@ -428,19 +439,18 @@ const T={
    fileLbl:'Nama file DXF',
    summary:(n,u)=>'Siap mengekspor <b>'+n+' pola</b> dalam format DXF (AAMA/ASTM) dengan satuan <b>'+u+'</b>.',
    heading:(name)=>'Dukung '+name+' untuk Unduh DXF',
-   desc:'Selesaikan donasi terlebih dahulu agar tombol Unduh DXF terbuka. Terima kasih atas dukungan Anda!',
+   desc:'Pilih wilayah, nominal, dan lanjutkan langsung ke metode pembayaran untuk mendukung pengembangan.',
    cta:'Donasi Sekarang',
    copyBtn:'Salin',
    downloadBtn:'Unduh DXF',
    closeBtn:'Tutup',
-   settingsBtn:'Atur pembayaran server',
-   notConfigured:'Tautan donasi belum diatur. Admin dapat mengatur tautan Saweria / Trakteer / info transfer atau menghubungkan Midtrans/Stripe di server.',
+   notConfigured:'Metode pembayaran belum dikonfigurasi di server (.env / Secrets).',
    amounts:['Rp10.000','Rp25.000','Rp50.000','Rp100.000'],
    amountVals:[10000,25000,50000,100000],
    selectedAmt:(a)=>'Pilihan dukungan: '+a,
    donorNameLbl:'Nama pengirim (opsional)',
-   createOrderBtn:'Buat Kode Pembayaran',
-   openPayPage:'Buka Halaman Pembayaran',
+   createOrderBtn:'Bayar Sekarang',
+   openPayPage:'Lanjut ke Halaman Pembayaran',
    regionLocal:'Indonesia (IDR)',
    regionGlobal:'Global (Internasional)',
    currencyLbl:'Mata uang',
@@ -448,15 +458,15 @@ const T={
    customAmtPlaceholder:'Masukkan nominal',
    providerSelectLbl:'Metode pembayaran',
    providerAuto:'Otomatis (rekomendasi)',
-   orderCodeLbl:'Kode pesanan (sertakan di pesan Saweria / Ko-fi / berita transfer)',
-   checkStatusBtn:'Cek Status',
-   waitingServer:'Menunggu konfirmasi otomatis dari server…',
-   serverVerified:(by)=>'Terverifikasi oleh server ('+by+')! File DXF siap diunduh.',
-   serverVerifyFail:'Pembayaran belum terverifikasi di server.',
-   serverConnErr:'Gagal terhubung ke server pembayaran.',
-   serverModeLbl:'Verifikasi server aktif',
+   orderCodeLbl:'Kode pembayaran (sertakan di pesan Saweria / Ko-fi)',
+   checkStatusBtn:'Cek Status Pembayaran',
+   waitingServer:'Menunggu konfirmasi otomatis dari alat pembayaran…',
+   serverVerified:(by)=>'Pembayaran terverifikasi ('+by+')! File DXF siap diunduh.',
+   serverVerifyFail:'Pembayaran belum terverifikasi.',
+   serverConnErr:'Gagal terhubung ke layanan pembayaran.',
+   serverModeLbl:'Otomatis',
    providerLbl:'Metode aktif',
-   stepLocked:'Langkah 1: Klik "Donasi Sekarang" atau salin info pembayaran untuk membuka konfirmasi unduhan.',
+   stepLocked:'Langkah 1: Klik tombol pembayaran atau salin info pembayaran untuk membuka konfirmasi unduhan.',
    stepConfirm:'Langkah 2: Centang konfirmasi di bawah setelah donasi selesai.',
    stepUnlocked:'Terima kasih! Tombol Unduh DXF sudah terbuka.',
    confirmLbl:'Saya sudah menyelesaikan donasi',
@@ -464,43 +474,12 @@ const T={
    thanksDownload:'Terima kasih atas donasinya! File DXF berhasil diunduh.',
    openGlobalLink:'Buka Ko-fi / Global',
    openPaypalMe:'Buka PayPal.me',
-   globalFallbackNote:'Dukungan internasional tersedia via Stripe (kartu kredit/debit, Apple Pay, Google Pay), PayPal, Ko-fi, atau transfer Wise/PayPal.',
-   returnPaidTitle:'Pembayaran Diterima',
-   returnPaidDesc:'Pesanan Anda sudah terverifikasi oleh server. Klik Unduh DXF untuk menyimpan file pola.',
-   settingsTitle:'Pengaturan Pembayaran Server',
-   tabSettings:'Pengaturan',
-   tabOrders:'Pesanan',
-   setupTitle:'Buat Password Admin',
-   setupDesc:'Pengaturan pembayaran server belum memiliki password admin. Buat password pertama (min. 6 karakter) untuk mengunci panel ini.',
-   loginTitle:'Masuk Admin Pembayaran',
-   loginDesc:'Masukkan password admin untuk mengubah pengaturan pembayaran dan mengonfirmasi pesanan.',
-   passLbl:'Password admin',
-   setupBtn:'Simpan Password',
-   loginBtn:'Masuk',
-   logoutBtn:'Keluar',
-   nameLbl:'Nama penerima / brand',
-   urlLbl:'Tautan donasi lokal (Saweria / Trakteer)',
-   globalUrlLbl:'Tautan donasi global (Ko-fi / Buy Me a Coffee / Lemon Squeezy)',
-   paypalMeLbl:'Tautan PayPal.me (opsional)',
-   infoLbl:'Info e-wallet / rekening lokal (opsional)',
-   globalInfoLbl:'Info internasional: email PayPal / Wise / SWIFT (opsional)',
-   msgLbl:'Pesan dukungan (opsional)',
-   defaultProvLbl:'Penyedia lokal (IDR)',
-   defaultGlobalProvLbl:'Penyedia global (Non-IDR)',
-   secLocal:'Pembayaran Lokal (Indonesia)',
-   secGlobal:'Pembayaran Global (Internasional)',
-   minIdrLbl:'Min. IDR',
-   minUsdLbl:'Min. USD',
-   reqVerifyLbl:'Wajib verifikasi pembayaran server sebelum unduh DXF',
-   envHint:'Kunci rahasia (MIDTRANS_SERVER_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID, SAWERIA_WEBHOOK_SECRET, KOFI_VERIFICATION_TOKEN, ADMIN_PASSCODE) diatur hanya lewat variabel environment server (.env / Secrets).',
-   envActive:'Aktif',
-   envMissing:'Belum diatur',
-   webhookTitle:'URL Webhook (tempel di dashboard penyedia)',
-   ordersEmpty:'Belum ada pesanan masuk.',
-   markPaidBtn:'Tandai Lunas',
-   statusPaid:'Lunas',
-   statusPending:'Menunggu',
-   saveSettings:'Simpan Pengaturan'
+   globalFallbackNote:'Pembayaran global mendukung Stripe (kartu, Apple Pay, Google Pay), PayPal, dan Ko-fi.',
+   danaTitle:'Donasi via DANA',
+   danaOpenBtn:'Bayar via DANA',
+   danaDownloadQr:'Unduh QR DANA',
+   danaScanHint:'Pindai QR dengan aplikasi DANA / QRIS atau kirim ke nomor DANA di bawah.',
+   danaNumberLbl:'Nomor DANA'
   },
   toasts:{
    emptyBoard:'Meja masih kosong.',createFirst:'Buat pola terlebih dahulu.',
@@ -538,7 +517,7 @@ const T={
    dxfExported:'File DXF (AAMA) berhasil diekspor.',
    donateCopied:'Info donasi disalin.',
    donateSaved:'Pengaturan donasi disimpan.',
-   donateBadUrl:'Gunakan URL yang diawali https:// atau http://.'
+   donateBadUrl:'Gunakan tautan aman yang diawali https://.'
   },
   lessons:[
    ['Kampuh Jahitan','Siapkan pola Body Depan. Gunakan Body Belakang sebagai acuan untuk mengenali tengah lipatan dan kelim bawah.','seam'],
@@ -583,7 +562,7 @@ const T={
   }
  },
  en:{
-  docTitle:'PDS 2D · Pattern Studio',
+  docTitle:'FASHION STYLE · Pattern Studio',
   brandSub:'Pattern Studio',
   footerBrand:'2D pattern training lab · CM & Inch · DXF',
   modes:{guide:'Practice',free:'Free',exam:'Exam'},
@@ -719,19 +698,18 @@ const T={
    fileLbl:'DXF file name',
    summary:(n,u)=>'Ready to export <b>'+n+' piece(s)</b> as AAMA/ASTM DXF in <b>'+u+'</b>.',
    heading:(name)=>'Support '+name+' to Download DXF',
-   desc:'Complete your donation first to unlock the DXF download button. Thank you for your support!',
+   desc:'Choose your region, amount, and continue directly to the payment gateway to support development.',
    cta:'Donate Now',
    copyBtn:'Copy',
    downloadBtn:'Download DXF',
    closeBtn:'Close',
-   settingsBtn:'Server payment settings',
-   notConfigured:'No donation link configured yet. Admin can set Saweria / Ko-fi / bank details or connect Midtrans/Stripe on the server.',
+   notConfigured:'Payment methods are not configured on the server yet (.env / Secrets).',
    amounts:['$2','$5','$10','$20'],
    amountVals:[2,5,10,20],
    selectedAmt:(a)=>'Selected support: '+a,
    donorNameLbl:'Sender name (optional)',
-   createOrderBtn:'Create Payment Code',
-   openPayPage:'Open Payment Page',
+   createOrderBtn:'Pay Now',
+   openPayPage:'Continue to Payment Page',
    regionLocal:'Indonesia (IDR)',
    regionGlobal:'Global (International)',
    currencyLbl:'Currency',
@@ -739,15 +717,15 @@ const T={
    customAmtPlaceholder:'Enter amount',
    providerSelectLbl:'Payment method',
    providerAuto:'Automatic (recommended)',
-   orderCodeLbl:'Order code (include in Saweria / Ko-fi message / transfer note)',
-   checkStatusBtn:'Check Status',
-   waitingServer:'Waiting for automatic server confirmation…',
-   serverVerified:(by)=>'Verified by server ('+by+')! DXF file is ready to download.',
-   serverVerifyFail:'Payment is not yet verified on the server.',
-   serverConnErr:'Could not reach payment server.',
-   serverModeLbl:'Server verification active',
+   orderCodeLbl:'Payment code (include in Saweria / Ko-fi message)',
+   checkStatusBtn:'Check Payment Status',
+   waitingServer:'Waiting for automatic confirmation from payment gateway…',
+   serverVerified:(by)=>'Payment verified ('+by+')! DXF file is ready to download.',
+   serverVerifyFail:'Payment is not yet verified.',
+   serverConnErr:'Could not reach payment service.',
+   serverModeLbl:'Auto',
    providerLbl:'Active method',
-   stepLocked:'Step 1: Click "Donate Now" or copy the payment info to unlock download confirmation.',
+   stepLocked:'Step 1: Click the payment button or copy the payment info to unlock download confirmation.',
    stepConfirm:'Step 2: Check the confirmation box below after completing your donation.',
    stepUnlocked:'Thank you! The Download DXF button is now unlocked.',
    confirmLbl:'I have completed my donation',
@@ -755,43 +733,12 @@ const T={
    thanksDownload:'Thank you for your support! DXF file downloaded.',
    openGlobalLink:'Open Ko-fi / Global',
    openPaypalMe:'Open PayPal.me',
-   globalFallbackNote:'International support works via Stripe (cards, Apple Pay, Google Pay), PayPal, Ko-fi, or Wise/PayPal transfer.',
-   returnPaidTitle:'Payment Received',
-   returnPaidDesc:'Your order has been verified by the server. Click Download DXF to save your pattern file.',
-   settingsTitle:'Server Payment Settings',
-   tabSettings:'Settings',
-   tabOrders:'Orders',
-   setupTitle:'Create Admin Password',
-   setupDesc:'No admin password is set yet. Create the first password (min. 6 characters) to lock this settings panel.',
-   loginTitle:'Payment Admin Login',
-   loginDesc:'Enter your admin password to configure payment settings and approve manual orders.',
-   passLbl:'Admin password',
-   setupBtn:'Save Password',
-   loginBtn:'Sign In',
-   logoutBtn:'Sign Out',
-   nameLbl:'Recipient / brand name',
-   urlLbl:'Local donation link (Saweria / Trakteer)',
-   globalUrlLbl:'Global donation link (Ko-fi / Buy Me a Coffee / Lemon Squeezy)',
-   paypalMeLbl:'PayPal.me link (optional)',
-   infoLbl:'Local account / e-wallet info (optional)',
-   globalInfoLbl:'International info: PayPal email / Wise / SWIFT (optional)',
-   msgLbl:'Custom support message (optional)',
-   defaultProvLbl:'Local provider (IDR)',
-   defaultGlobalProvLbl:'Global provider (Non-IDR)',
-   secLocal:'Local Payments (Indonesia)',
-   secGlobal:'Global Payments (International)',
-   minIdrLbl:'Min. IDR',
-   minUsdLbl:'Min. USD',
-   reqVerifyLbl:'Require server payment verification before DXF download',
-   envHint:'Private secrets (MIDTRANS_SERVER_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID, SAWERIA_WEBHOOK_SECRET, KOFI_VERIFICATION_TOKEN, ADMIN_PASSCODE) are configured only in server environment variables (.env / Secrets).',
-   envActive:'Active',
-   envMissing:'Not set',
-   webhookTitle:'Webhook URLs (paste into your provider dashboard)',
-   ordersEmpty:'No orders yet.',
-   markPaidBtn:'Mark Paid',
-   statusPaid:'Paid',
-   statusPending:'Pending',
-   saveSettings:'Save Settings'
+   globalFallbackNote:'Global payments support Stripe (cards, Apple Pay, Google Pay), PayPal, and Ko-fi.',
+   danaTitle:'Donate via DANA',
+   danaOpenBtn:'Pay with DANA',
+   danaDownloadQr:'Download DANA QR',
+   danaScanHint:'Scan with DANA / QRIS app or send to the DANA number below.',
+   danaNumberLbl:'DANA Number'
   },
   toasts:{
    emptyBoard:'The board is empty.',createFirst:'Create a piece first.',
@@ -829,7 +776,7 @@ const T={
    dxfExported:'AAMA DXF file exported.',
    donateCopied:'Donation info copied.',
    donateSaved:'Donation settings saved.',
-   donateBadUrl:'Please use a URL starting with https:// or http://.'
+   donateBadUrl:'Please use a secure URL starting with https://.'
   },
   lessons:[
    ['Seam Allowances','Prepare the Front piece. Use the Back piece as a reference to identify the fold and hem.','seam'],
@@ -1284,7 +1231,7 @@ function exportSVG(){
  let markup;
  try{exporting=true;markup=pieces.map((p,i)=>drawPiece(p,i)).join('')}finally{exporting=false;[ox,oy,z]=old}
  const w=b.w+5,h=b.h+5;
- download('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'cm" height="'+h+'cm" viewBox="'+[(b.x-2.5)*10,(b.y-2.5)*10,w*10,h*10].join(' ')+'" font-family="Arial,sans-serif">'+markup+'</svg>','pattern-pds2d.svg','image/svg+xml')
+ download('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'cm" height="'+h+'cm" viewBox="'+[(b.x-2.5)*10,(b.y-2.5)*10,w*10,h*10].join(' ')+'" font-family="Arial,sans-serif">'+markup+'</svg>','pattern-fashion-style.svg','image/svg+xml')
 }
 function exportDXF(fileName='pattern-aama.dxf'){
  if(!pieces.length)return say(tr().toasts.createFirst);
@@ -1334,13 +1281,16 @@ const GLOBAL_CURR_PRESETS={
  MYR:{sym:'RM',vals:[10,25,50,100],labels:['RM10','RM25','RM50','RM100'],min:10,max:5000}
 };
 const PENDING_ORDER_KEY='pds_pending_order_v1';
-let donateCfg={name:'ESTEHTIAN',donateUrl:'',globalDonateUrl:'',paypalMeUrl:'',info:'',globalInfo:'',msg:'',minAmountIdr:10000,minAmountUsd:2,defaultProvider:'auto',defaultGlobalProvider:'auto',requireServerVerify:true};
-let serverPayMeta={activeProvider:'manual',activeGlobalProvider:'manual',currencies:['IDR','USD','EUR','GBP','SGD','AUD','JPY','MYR'],providers:{},webhooks:{}};
-let donateAmtIdx=0, donateRegion=null, donateGlobalCurr='USD', donateProvChoice='auto', adminToken='', payPollTimer=null;
+const DEFAULT_SAWERIA_URL='https://saweria.co/aguscad';
+const DEFAULT_PAYPAL_URL='https://www.paypal.com/fefadanayutian';
+let donateCfg={name:'ESTEHTIAN',donateUrl:DEFAULT_SAWERIA_URL,danaUrl:'',danaNumber:'',danaAccountName:'ESTEHTIAN',danaQrUrl:'',globalDonateUrl:'',paypalMeUrl:DEFAULT_PAYPAL_URL,info:'',globalInfo:'',msg:'',minAmountIdr:10000,minAmountUsd:2,defaultProvider:'auto',defaultGlobalProvider:'auto'};
+let serverPayMeta={activeProvider:'manual',activeGlobalProvider:'manual',localVerifiedReady:false,globalVerifiedReady:false,currencies:['IDR','USD','EUR','GBP','SGD','AUD','JPY','MYR'],providers:{}};
+let donateAmtIdx=0, donateRegion=null, donateGlobalCurr='USD', donateProvChoice='auto', payPollTimer=null;
 function safeDonateUrl(raw){
  const s=String(raw||'').trim();
  if(!s)return '';
- try{const u=new URL(s);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}
+ if(s==='/api/payments/dana-qr')return s;
+ try{const u=new URL(s);return u.protocol==='https:'?u.href:''}catch{return ''}
 }
 function stopPayPolling(){
  if(payPollTimer){clearInterval(payPollTimer);payPollTimer=null;}
@@ -1357,24 +1307,28 @@ async function fetchPaymentConfig(){
   if(data?.settings){
    donateCfg={
     name:String(data.settings.name||'ESTEHTIAN'),
-    donateUrl:safeDonateUrl(data.settings.donateUrl||''),
+    donateUrl:safeDonateUrl(data.settings.donateUrl||DEFAULT_SAWERIA_URL),
+    danaUrl:safeDonateUrl(data.settings.danaUrl||''),
+    danaNumber:String(data.settings.danaNumber||''),
+    danaAccountName:String(data.settings.danaAccountName||data.settings.name||'ESTEHTIAN'),
+    danaQrUrl:safeDonateUrl(data.settings.danaQrUrl||''),
     globalDonateUrl:safeDonateUrl(data.settings.globalDonateUrl||''),
-    paypalMeUrl:safeDonateUrl(data.settings.paypalMeUrl||''),
+    paypalMeUrl:safeDonateUrl(data.settings.paypalMeUrl||DEFAULT_PAYPAL_URL),
     info:String(data.settings.info||''),
     globalInfo:String(data.settings.globalInfo||''),
     msg:String(data.settings.msg||''),
     minAmountIdr:Number(data.settings.minAmountIdr)||10000,
     minAmountUsd:Number(data.settings.minAmountUsd)||2,
     defaultProvider:String(data.settings.defaultProvider||'auto'),
-    defaultGlobalProvider:String(data.settings.defaultGlobalProvider||'auto'),
-    requireServerVerify:data.settings.requireServerVerify!==false
+    defaultGlobalProvider:String(data.settings.defaultGlobalProvider||'auto')
    };
    serverPayMeta={
     activeProvider:data.activeProvider||'manual',
     activeGlobalProvider:data.activeGlobalProvider||'manual',
+    localVerifiedReady:Boolean(data.localVerifiedReady),
+    globalVerifiedReady:Boolean(data.globalVerifiedReady),
     currencies:Array.isArray(data.currencies)?data.currencies:Object.keys(GLOBAL_CURR_PRESETS),
-    providers:data.providers||{},
-    webhooks:data.webhooks||{}
+    providers:data.providers||{}
    };
    return true;
   }
@@ -1398,168 +1352,33 @@ function loadPendingOrder(){
 function clearPendingOrder(){
  try{sessionStorage.removeItem(PENDING_ORDER_KEY);}catch{}
 }
-async function openDonateSettingsDialog(returnExport=false){
- stopPayPolling();
- const dn=tr().donate, d=$('modal');
- d.classList.add('wide-dlg');
- let status={configured:true,envOverride:false};
- try{
-  const r=await fetch('/api/admin/status',{cache:'no-store'});
-  if(r.ok)status=await r.json();
- }catch{say(dn.serverConnErr);return;}
- if(!adminToken){
-  const isSetup=!status.configured;
-  modal(isSetup?dn.setupTitle:dn.loginTitle,
-   '<p class="note">'+esc(isSetup?dn.setupDesc:dn.loginDesc)+'</p>'+
-   '<label class="mt">'+dn.passLbl+'<input type="password" id="admPass" autocomplete="current-password" minlength="6" required></label>'+
-   '<p class="error" id="admErr" hidden style="padding:7px 9px;border-radius:6px;margin-top:8px;font-size:12px"></p>',
-   isSetup?dn.setupBtn:dn.loginBtn,null);
-  $('popup').onsubmit=async e=>{
-   e.preventDefault();
-   const passcode=$('admPass').value;
-   const errEl=$('admErr');if(errEl)errEl.hidden=true;
-   try{
-    const res=await fetch(isSetup?'/api/admin/setup':'/api/admin/login',{
-     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({passcode})
-    });
-    const out=await res.json();
-    if(!res.ok||!out.token){if(errEl){errEl.textContent=out.error||'Error';errEl.hidden=false;}return;}
-    adminToken=out.token;
-    d.close();
-    openDonateSettingsDialog(returnExport);
-   }catch{if(errEl){errEl.textContent=dn.serverConnErr;errEl.hidden=false;}}
-  };
-  return;
- }
- await fetchPaymentConfig();
- let orders=[];
- try{
-  const or=await fetch('/api/admin/orders',{headers:{Authorization:'Bearer '+adminToken}});
-  if(or.status===401){adminToken='';return openDonateSettingsDialog(returnExport);}
-  if(or.ok)orders=(await or.json()).orders||[];
- }catch{}
- let activeTab='settings';
- const renderAdmin=()=>{
-  const ps=serverPayMeta.providers||{}, wh=serverPayMeta.webhooks||{};
-  const badge=ok=>'<span class="pay-badge '+(ok?'ok':'off')+'">'+esc(ok?dn.envActive:dn.envMissing)+'</span>';
-  const tabsHtml='<div class="tabs">'+
-   btn('adm-tab-settings',dn.tabSettings,activeTab==='settings'?'on':'')+
-   btn('adm-tab-orders',dn.tabOrders+' ('+orders.length+')',activeTab==='orders'?'on':'')+
-   '<div class="grow"></div>'+btn('adm-logout',dn.logoutBtn,'soft')+'</div>';
-  let bodyHtml='';
-  if(activeTab==='settings'){
-   bodyHtml=
-    '<div class="gap">'+
-    '<label>'+dn.nameLbl+'<input id="dnName" maxlength="40" value="'+esc(donateCfg.name)+'"></label>'+
-    '<label>'+dn.msgLbl+'<input id="dnMsg" maxlength="240" value="'+esc(donateCfg.msg)+'"></label>'+
-    '<div class="adm-sec-title">'+esc(dn.secLocal)+'</div>'+
-    row('<label>'+dn.defaultProvLbl+'<select id="dnProv">'+['auto','midtrans','saweria','stripe','paypal','manual'].map(k=>opt(k,k.toUpperCase(),donateCfg.defaultProvider===k)).join('')+'</select></label>',
-        input('dnMinIdr',dn.minIdrLbl,donateCfg.minAmountIdr,1000,10000000))+
-    '<label>'+dn.urlLbl+'<input id="dnUrl" type="url" maxlength="300" placeholder="https://saweria.co/..." value="'+esc(donateCfg.donateUrl)+'"></label>'+
-    '<label>'+dn.infoLbl+'<input id="dnInfo" maxlength="160" value="'+esc(donateCfg.info)+'"></label>'+
-    '<div class="adm-sec-title">'+esc(dn.secGlobal)+'</div>'+
-    row('<label>'+dn.defaultGlobalProvLbl+'<select id="dnGlobalProv">'+['auto','stripe','paypal','kofi','manual'].map(k=>opt(k,k.toUpperCase(),donateCfg.defaultGlobalProvider===k)).join('')+'</select></label>',
-        input('dnMinUsd',dn.minUsdLbl,donateCfg.minAmountUsd,1,1000))+
-    '<label>'+dn.globalUrlLbl+'<input id="dnGlobalUrl" type="url" maxlength="300" placeholder="https://ko-fi.com/..." value="'+esc(donateCfg.globalDonateUrl)+'"></label>'+
-    '<label>'+dn.paypalMeLbl+'<input id="dnPaypalMe" type="url" maxlength="300" placeholder="https://paypal.me/..." value="'+esc(donateCfg.paypalMeUrl)+'"></label>'+
-    '<label>'+dn.globalInfoLbl+'<input id="dnGlobalInfo" maxlength="200" placeholder="PayPal email / Wise / SWIFT" value="'+esc(donateCfg.globalInfo)+'"></label>'+
-    '<label class="inline-check"><input type="checkbox" id="dnReqVerify" '+(donateCfg.requireServerVerify?'checked':'')+'>'+esc(dn.reqVerifyLbl)+'</label>'+
-    '<div class="donate-box" style="margin-top:4px">'+
-     '<div class="pay-row"><span>Midtrans ('+esc(ps.midtrans?.mode||'sandbox')+')</span>'+badge(ps.midtrans?.configured)+'</div>'+
-     '<div class="pay-row"><span>Stripe Checkout (Global)</span>'+badge(ps.stripe?.configured)+'</div>'+
-     '<div class="pay-row"><span>PayPal API ('+esc(ps.paypal?.mode||'sandbox')+')</span>'+badge(ps.paypal?.configured)+'</div>'+
-     '<div class="pay-row"><span>Saweria Webhook</span>'+badge(ps.saweria?.configured)+'</div>'+
-     '<div class="pay-row"><span>Ko-fi Webhook (Global)</span>'+badge(ps.kofi?.configured)+'</div>'+
-     '<small>'+esc(dn.envHint)+'</small>'+
-     '<small><b>'+esc(dn.webhookTitle)+'</b></small>'+
-     ['midtrans','stripe','paypal','saweria','kofi'].map(k=>'<div class="pay-row"><code>'+esc(wh[k]||('/api/webhooks/'+k))+'</code><button type="button" class="soft" data-copy="'+esc(wh[k]||('/api/webhooks/'+k))+'" style="padding:3px 7px;font-size:11px">'+dn.copyBtn+'</button></div>').join('')+
-    '</div></div>';
-  }else{
-   bodyHtml=orders.length
-    ?'<div class="pay-orders">'+orders.map(o=>
-     '<div class="pay-order-item"><div class="pay-order-meta"><b>'+esc(o.orderId)+'</b><small>'+esc(o.currency+' '+o.amount)+' · '+esc(o.provider)+(o.donorName?' · '+esc(o.donorName):'')+'</small></div>'+
-     (o.status==='paid'
-      ?'<span class="pay-badge ok">'+esc(dn.statusPaid)+'</span>'
-      :'<button type="button" class="primary" data-mark-paid="'+esc(o.orderId)+'" style="padding:4px 8px;font-size:11.5px">'+esc(dn.markPaidBtn)+'</button>')+
-     '</div>').join('')+'</div>'
-    :'<p class="note">'+esc(dn.ordersEmpty)+'</p>';
-  }
-  d.innerHTML='<form id="popup"><h1>'+esc(dn.settingsTitle)+'</h1>'+tabsHtml+bodyHtml+
-   '<div class="row"><button type="button" class="soft" id="admBack">'+esc(tr().dialogs.cancel)+'</button>'+
-   (activeTab==='settings'?'<button class="primary" type="submit">'+esc(dn.saveSettings)+'</button>':'')+'</div></form>';
-  $('admBack').onclick=()=>{d.classList.remove('wide-dlg');d.close();openDonateDialog(returnExport);};
-  d.querySelectorAll('[data-copy]').forEach(b=>{b.onclick=()=>copyTextSafe(b.dataset.copy);});
-  d.querySelectorAll('[data-mark-paid]').forEach(b=>{
-   b.onclick=async()=>{
-    const id=b.dataset.markPaid;
-    const r=await fetch('/api/admin/orders/'+encodeURIComponent(id)+'/mark-paid',{method:'POST',headers:{Authorization:'Bearer '+adminToken}});
-    if(r.ok){
-     const data=await r.json();
-     orders=orders.map(x=>x.orderId===id?data.order:x);
-     renderAdmin();
-    }
-   };
-  });
-  d.querySelectorAll('[data-action]').forEach(b=>{
-   b.onclick=e=>{
-    e.stopPropagation();
-    const a=b.dataset.action;
-    if(a==='adm-tab-settings'){activeTab='settings';renderAdmin();}
-    else if(a==='adm-tab-orders'){activeTab='orders';renderAdmin();}
-    else if(a==='adm-logout'){adminToken='';d.classList.remove('wide-dlg');d.close();openDonateDialog(returnExport);}
-   };
-  });
-  $('popup').onsubmit=async e=>{
-   e.preventDefault();
-   if(activeTab!=='settings')return;
-   const payload={
-    name:$('dnName').value.trim(),
-    donateUrl:$('dnUrl').value.trim(),
-    globalDonateUrl:$('dnGlobalUrl').value.trim(),
-    paypalMeUrl:$('dnPaypalMe').value.trim(),
-    info:$('dnInfo').value.trim(),
-    globalInfo:$('dnGlobalInfo').value.trim(),
-    msg:$('dnMsg').value.trim(),
-    defaultProvider:$('dnProv').value,
-    defaultGlobalProvider:$('dnGlobalProv').value,
-    minAmountIdr:Number($('dnMinIdr').value)||10000,
-    minAmountUsd:Number($('dnMinUsd').value)||2,
-    requireServerVerify:$('dnReqVerify').checked
-   };
-   try{
-    const r=await fetch('/api/admin/settings',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+adminToken},body:JSON.stringify(payload)});
-    const out=await r.json();
-    if(r.status===401){adminToken='';return openDonateSettingsDialog(returnExport);}
-    if(!r.ok){say(out.error||tr().toasts.donateBadUrl);return;}
-    say(tr().toasts.donateSaved);
-    d.classList.remove('wide-dlg');d.close();
-    openDonateDialog(returnExport);
-   }catch{say(dn.serverConnErr);}
-  };
- };
- if(!d.open)d.showModal();
- renderAdmin();
-}
 async function openDonateDialog(exportMode=false,preVerifiedOrder=null){
  if(exportMode&&!pieces.length)return say(tr().toasts.createFirst);
  stopPayPolling();
  await fetchPaymentConfig();
  const dn=tr().donate, d=$('modal');
- d.classList.remove('wide-dlg');
  if(donateRegion===null)donateRegion=lang==='en'?'global':'local';
  const isGlobal=donateRegion==='global';
  const currency=isGlobal?donateGlobalCurr:'IDR';
  const preset=GLOBAL_CURR_PRESETS[currency]||GLOBAL_CURR_PRESETS.USD;
  if(donateAmtIdx<0||donateAmtIdx>=preset.vals.length)donateAmtIdx=0;
  const minAmt=currency==='IDR'?donateCfg.minAmountIdr:currency==='USD'?donateCfg.minAmountUsd:preset.min;
- const reqServer=donateCfg.requireServerVerify;
- const safeLocalUrl=safeDonateUrl(donateCfg.donateUrl);
+ const ps=serverPayMeta.providers||{};
+ const safeLocalUrl=safeDonateUrl(donateCfg.donateUrl||DEFAULT_SAWERIA_URL);
+ const safeDanaUrl=safeDonateUrl(donateCfg.danaUrl);
+ const safeDanaQr=safeDonateUrl(donateCfg.danaQrUrl);
+ const hasDana=!isGlobal&&Boolean(safeDanaUrl||donateCfg.danaNumber||safeDanaQr);
  const safeGlobalUrl=safeDonateUrl(donateCfg.globalDonateUrl);
- const safePaypalMe=safeDonateUrl(donateCfg.paypalMeUrl);
- const primaryUrl=isGlobal?(safeGlobalUrl||safePaypalMe||safeLocalUrl):(safeLocalUrl||safeGlobalUrl||safePaypalMe);
+ const safePaypalMe=safeDonateUrl(donateCfg.paypalMeUrl||DEFAULT_PAYPAL_URL);
+ const primaryUrl=isGlobal?(safeGlobalUrl||safePaypalMe||safeLocalUrl||safeDanaUrl):(safeLocalUrl||safeDanaUrl||safeGlobalUrl||safePaypalMe);
  const activeInfo=isGlobal?(donateCfg.globalInfo||donateCfg.info):donateCfg.info;
  const defaultActiveProv=isGlobal?serverPayMeta.activeGlobalProvider:serverPayMeta.activeProvider;
- const provOptions=isGlobal?['auto','stripe','paypal','kofi','manual']:['auto','midtrans','saweria','stripe','paypal','manual'];
+ const availableVerified=isGlobal
+  ?['stripe','paypal','kofi'].filter(k=>ps[k]?.configured)
+  :['midtrans','saweria','stripe','paypal'].filter(k=>ps[k]?.configured);
+ const reqServer=Boolean(preVerifiedOrder?.downloadToken || (exportMode && availableVerified.length>0));
+ const canDirectCheckout=availableVerified.length>0;
+ const provOptions=availableVerified.length?['auto',...availableVerified]:['auto'];
  if(!provOptions.includes(donateProvChoice))donateProvChoice='auto';
  let activeOrder=preVerifiedOrder||null, downloadToken=preVerifiedOrder?.downloadToken||'', verifiedBy=preVerifiedOrder?.verifiedBy||'', step1Done=false, unlocked=Boolean(preVerifiedOrder?.downloadToken);
  let customAmtVal='';
@@ -1568,6 +1387,15 @@ async function openDonateDialog(exportMode=false,preVerifiedOrder=null){
   if(customAmtVal!==''&&Number.isFinite(n)&&n>=minAmt)return Math.min(preset.max,n);
   return Math.max(minAmt,preset.vals[donateAmtIdx]||preset.vals[0]);
  };
+ const danaCardHtml=hasDana
+  ?'<div class="dana-card">'+
+    '<div class="dana-head"><span>'+esc(dn.danaTitle)+'</span><span class="dana-badge">DANA</span></div>'+
+    (safeDanaQr?'<div class="dana-qr-wrap"><img src="'+esc(safeDanaQr)+'" alt="DANA QRIS"><a class="soft" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px;border:1px solid var(--line-strong);text-decoration:none;font-size:12px" href="'+esc(safeDanaQr)+'" download="donasi-dana-estehtian.png" data-ext-donate="1">'+icon('save')+esc(dn.danaDownloadQr)+'</a></div>':'')+
+    (donateCfg.danaNumber?'<div class="donate-info"><span>'+esc(dn.danaNumberLbl+': '+donateCfg.danaNumber+(donateCfg.danaAccountName?' ('+donateCfg.danaAccountName+')':''))+'</span><button type="button" class="soft" id="copyDanaNum">'+icon('copy')+esc(dn.copyBtn)+'</button></div>':'')+
+    (safeDanaUrl?'<a class="dana-btn" href="'+esc(safeDanaUrl)+'" target="_blank" rel="noopener noreferrer" data-ext-donate="1">'+icon('heart')+esc(dn.danaOpenBtn)+'</a>':'')+
+    '<small>'+esc(dn.danaScanHint)+'</small>'+
+   '</div>'
+  :'';
  const regionHtml='<div class="donate-region" id="donateRegion">'+
   '<button type="button" data-dreg="local" class="'+(!isGlobal?'on':'')+'">'+esc(dn.regionLocal)+'</button>'+
   '<button type="button" data-dreg="global" class="'+(isGlobal?'on':'')+'">'+esc(dn.regionGlobal)+'</button>'+
@@ -1582,43 +1410,53 @@ async function openDonateDialog(exportMode=false,preVerifiedOrder=null){
   ?'<div class="info">'+dn.summary(pieces.length,uLabel())+'</div>'+
    '<label class="mt">'+dn.fileLbl+'<input id="dxfOutName" maxlength="64" value="'+esc(preVerifiedOrder?.fileName||'pattern-aama.dxf')+'"></label>'
   :'';
- const serverTag=reqServer?'<span class="pay-badge ok">'+esc(dn.serverModeLbl)+'</span>':'<span class="pay-badge wait">'+esc(defaultActiveProv.toUpperCase())+'</span>';
- const altLinksHtml=(isGlobal&&(safeGlobalUrl||safePaypalMe))
+ const serverTag=availableVerified.length?'<span class="pay-badge ok">'+esc(defaultActiveProv.toUpperCase())+'</span>':(hasDana?'<span class="dana-badge">DANA</span>':'');
+ const directSectionHtml='<section class="donation-section">'+
+  '<h2>Support Our Project</h2>'+
+  '<p>Dukung pengembangan proyek digital kami.</p>'+
+  '<div class="donation-links">'+
+   (safeLocalUrl?'<a class="donate-id" href="'+esc(safeLocalUrl)+'" target="_blank" rel="noopener noreferrer" data-ext-donate="1">🇮🇩 Donasi Indonesia</a>':'')+
+   (safePaypalMe?'<a class="donate-global" href="'+esc(safePaypalMe)+'" target="_blank" rel="noopener noreferrer" data-ext-donate="1">🌍 International Donation</a>':'')+
+  '</div>'+
+ '</section>';
+ const altLinksHtml=(isGlobal&&safeGlobalUrl)
   ?'<div class="donate-alt-links">'+
-    (safeGlobalUrl?'<a href="'+esc(safeGlobalUrl)+'" target="_blank" rel="noopener noreferrer" data-ext-donate="1">'+icon('heart')+esc(dn.openGlobalLink)+'</a>':'')+
-    (safePaypalMe?'<a href="'+esc(safePaypalMe)+'" target="_blank" rel="noopener noreferrer" data-ext-donate="1">'+icon('heart')+esc(dn.openPaypalMe)+'</a>':'')+
+    '<a href="'+esc(safeGlobalUrl)+'" target="_blank" rel="noopener noreferrer" data-ext-donate="1">'+icon('heart')+esc(dn.openGlobalLink)+'</a>'+
    '</div>'
   :'';
- const provSelectHtml=(exportMode&&reqServer)
+ const provSelectHtml=(canDirectCheckout&&availableVerified.length>1)
   ?'<label>'+esc(dn.providerSelectLbl)+'<select id="donateProvSel">'+
     provOptions.map(k=>opt(k,k==='auto'?dn.providerAuto+' ('+defaultActiveProv.toUpperCase()+')':k.toUpperCase(),donateProvChoice===k)).join('')+
    '</select></label>'
   :'';
- const payAreaHtml=exportMode&&reqServer
+ const hasAnyCh=Boolean(primaryUrl||activeInfo||hasDana||safeLocalUrl||safePaypalMe);
+ const payAreaHtml=(canDirectCheckout&&(exportMode||!primaryUrl))
   ?(preVerifiedOrder?.downloadToken
     ?'<div class="donate-gate unlocked" id="donateGate">'+esc(dn.serverVerified(verifiedBy||'server'))+'</div>'
     :'<label>'+esc(dn.donorNameLbl)+'<input id="donorNameInput" maxlength="60"></label>'+
      provSelectHtml+
      '<div id="serverOrderBox" class="gap">'+
       '<button type="button" class="primary wide" id="createPayOrder">'+icon('heart')+esc(dn.createOrderBtn)+'</button>'+
+      danaCardHtml+
       (isGlobal?'<small>'+esc(dn.globalFallbackNote)+'</small>':'')+
-      '<div class="donate-gate" id="donateGate">'+esc(dn.providerLbl+': '+(donateProvChoice==='auto'?defaultActiveProv:donateProvChoice).toUpperCase())+'</div>'+
+      (exportMode?'<div class="donate-gate" id="donateGate">'+esc(dn.providerLbl+': '+(donateProvChoice==='auto'?defaultActiveProv:donateProvChoice).toUpperCase())+'</div>':'')+
      '</div>')
-  :((primaryUrl?'<a class="donate-link" id="donateGoLink" href="'+esc(primaryUrl)+'" target="_blank" rel="noopener noreferrer">'+icon('heart')+esc(dn.cta)+'</a>':'<p class="note">'+esc(dn.notConfigured)+'</p>')+
+  :(danaCardHtml+
+    ((primaryUrl&&!(hasDana&&primaryUrl===safeDanaUrl))?'<a class="donate-link" id="donateGoLink" href="'+esc(primaryUrl)+'" target="_blank" rel="noopener noreferrer">'+icon('heart')+esc(primaryUrl===safePaypalMe?dn.openPaypalMe:primaryUrl===safeLocalUrl?dn.cta+' (Saweria / QRIS)':dn.cta)+'</a>':(!hasDana?'<p class="note">'+esc(dn.notConfigured)+'</p>':''))+
     altLinksHtml+
     (activeInfo?'<div class="donate-info"><span>'+esc(activeInfo)+'</span><button type="button" class="soft" id="copyDonateInfo">'+icon('copy')+esc(dn.copyBtn)+'</button></div>':'')+
     (isGlobal&&!primaryUrl&&!activeInfo?'<small>'+esc(dn.globalFallbackNote)+'</small>':'')+
-    (exportMode?'<div class="donate-gate" id="donateGate">'+esc((primaryUrl||activeInfo)?dn.stepLocked:dn.stepConfirm)+'</div><label class="donate-confirm'+((primaryUrl||activeInfo)?' disabled':'')+'" id="donateConfirmWrap"><input type="checkbox" id="donateConfirmChk"'+((primaryUrl||activeInfo)?' disabled':'')+'><span>'+esc((primaryUrl||activeInfo)?dn.confirmLbl:dn.confirmTestLbl)+'</span></label>':''));
+    (exportMode?'<div class="donate-gate" id="donateGate">'+esc(hasAnyCh?dn.stepLocked:dn.stepConfirm)+'</div><label class="donate-confirm'+(hasAnyCh?' disabled':'')+'" id="donateConfirmWrap"><input type="checkbox" id="donateConfirmChk"'+(hasAnyCh?' disabled':'')+'><span>'+esc(hasAnyCh?dn.confirmLbl:dn.confirmTestLbl)+'</span></label>':''));
  const html=fileHtml+
   '<div class="donate-box">'+
    '<div class="donate-head">'+icon('heart')+'<span>'+esc(dn.heading(donateCfg.name))+'</span><div class="grow"></div>'+serverTag+'</div>'+
    '<p class="note">'+esc(donateCfg.msg||dn.desc)+'</p>'+
+   directSectionHtml+
    regionHtml+
    '<div class="donate-amounts" id="donateAmounts">'+amtHtml+'</div>'+
    globalCurrRow+
    '<small id="donateSelNote">'+esc(dn.selectedAmt(fmtAmt(currency,getSelectedAmount())))+'</small>'+
    payAreaHtml+
-   '<div class="donate-foot"><span>'+esc(donateCfg.name)+'</span><button type="button" id="openDonateCfg" style="padding:3px 6px;font-size:11.5px">'+icon('settings')+esc(dn.settingsBtn)+'</button></div>'+
   '</div>';
  modal(exportMode?dn.exportTitle:dn.title,html,exportMode?dn.downloadBtn:dn.closeBtn,exportMode?async()=>{
   if(!unlocked)return;
@@ -1647,7 +1485,7 @@ async function openDonateDialog(exportMode=false,preVerifiedOrder=null){
    if(gate&&unlocked){gate.classList.add('unlocked');gate.textContent=dn.serverVerified(verifiedBy||activeOrder?.provider||'server');}
    return;
   }
-  const hasCh=!!(primaryUrl||activeInfo);
+  const hasCh=hasAnyCh;
   const s1=step1Done||!hasCh;
   if(chk){chk.disabled=!s1;if(chkWrap)chkWrap.classList.toggle('disabled',!s1);}
   unlocked=!!(s1&&chk?.checked);
@@ -1757,22 +1595,23 @@ async function openDonateDialog(exportMode=false,preVerifiedOrder=null){
      altLinksHtml+
      (data.info?'<div class="donate-info"><span>'+esc(data.info)+'</span><button type="button" class="soft" id="copyDonateInfo">'+icon('copy')+esc(dn.copyBtn)+'</button></div>':'')+
      (data.checkoutError?'<p class="note error" style="padding:6px 8px;border-radius:6px">'+esc(data.checkoutError)+'</p>':'')+
-     '<div class="donate-gate" id="donateGate">'+esc(dn.waitingServer)+'</div>'+
-     '<button type="button" class="soft" id="pollNowBtn">'+esc(dn.checkStatusBtn)+'</button>';
+     (exportMode?'<div class="donate-gate" id="donateGate">'+esc(dn.waitingServer)+'</div><button type="button" class="soft" id="pollNowBtn">'+esc(dn.checkStatusBtn)+'</button>':'');
     const cpId=$('copyOrderId');if(cpId)cpId.onclick=()=>copyTextSafe(data.orderId);
     const cpInf=$('copyDonateInfo');if(cpInf)cpInf.onclick=()=>copyTextSafe(data.info);
     const pollBtn=$('pollNowBtn');if(pollBtn)pollBtn.onclick=checkOrderStatus;
    }
-   stopPayPolling();
-   payPollTimer=setInterval(checkOrderStatus,3000);
-   syncGate();
+   if(exportMode){
+    stopPayPolling();
+    payPollTimer=setInterval(checkOrderStatus,3000);
+    syncGate();
+   }
   }catch{createBtn.disabled=false;say(dn.serverConnErr);}
  };
  const goLink=$('donateGoLink');if(goLink)goLink.onclick=()=>{step1Done=true;syncGate();};
  d.querySelectorAll('[data-ext-donate]').forEach(a=>{a.addEventListener('click',()=>{step1Done=true;syncGate();});});
  if(chk)chk.onchange=syncGate;
  const cpBtn=$('copyDonateInfo');if(cpBtn)cpBtn.onclick=()=>{copyTextSafe(activeInfo);step1Done=true;syncGate();};
- const cfgBtn=$('openDonateCfg');if(cfgBtn)cfgBtn.onclick=()=>{stopPayPolling();d.close();openDonateSettingsDialog(exportMode)};
+ const cpDanaBtn=$('copyDanaNum');if(cpDanaBtn)cpDanaBtn.onclick=()=>{copyTextSafe(donateCfg.danaNumber);step1Done=true;syncGate();};
 }
 async function handlePaymentReturn(){
  const sp=new URLSearchParams(location.search);
@@ -3067,6 +2906,14 @@ const oldSetLang=setLang;
 setLang=function(l){oldSetLang(l);renderZoomControls();draw();};
 new ResizeObserver(size).observe(board);setInterval(clock,1000);handlePaymentReturn();
 (function initGuard(){
+ try{
+  const h=(location.hostname||'').toLowerCase();
+  const isLocal=h==='localhost'||h==='127.0.0.1'||h==='[::1]'||h==='::1';
+  if(location.protocol==='http:'&&!isLocal&&h){
+   location.replace('https://'+location.host+location.pathname+location.search+location.hash);
+   return;
+  }
+ }catch{}
  const deepFreeze=o=>{if(!o||typeof o!=='object'||Object.isFrozen(o))return o;Object.freeze(o);Object.values(o).forEach(deepFreeze);return o};
  deepFreeze(T);deepFreeze(groups);deepFreeze(toolKeys);deepFreeze(lessonTools);
  const brandEl=document.querySelector('header .brand');
@@ -3076,7 +2923,7 @@ new ResizeObserver(size).observe(board);setInterval(clock,1000);handlePaymentRet
   new MutationObserver(()=>{
    if(restoring)return;
    const b=brandEl.querySelector('.rainbow-brand');
-   if(!b||b.textContent!=='ESTEHTIAN'||!brandEl.textContent.includes('PDS 2D')){
+   if(!b||b.textContent!=='ESTEHTIAN'||!brandEl.textContent.includes('FASHION STYLE')){
     restoring=true;
     brandEl.innerHTML=brandHtml;
     const subEl=$('brandSub');if(subEl)subEl.textContent=tr().brandSub;

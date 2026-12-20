@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import https from 'node:https';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -9,9 +10,11 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(__dirname, 'data');
 const STORE_PATH = path.resolve(DATA_DIR, 'payments-store.json');
+const PUBLIC_DIR = path.resolve(__dirname, 'public');
+const DANA_QR_FILES = ['dana-qris.png', 'dana-qris.jpg', 'dana-qris.jpeg', 'dana-qris.webp'];
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const ORDER_ID_RE = /^PDS-[A-Z0-9]{6,20}$/;
-const PROVIDERS = new Set(['midtrans', 'stripe', 'paypal', 'saweria', 'kofi', 'manual']);
+const PROVIDERS = new Set(['midtrans', 'stripe', 'paypal', 'saweria', 'kofi', 'dana', 'manual']);
 const CURRENCIES = {
   IDR: { minDefault: 10000, max: 10000000, zeroDecimal: true, toIdr: 1 },
   USD: { minDefault: 2, max: 1000, zeroDecimal: false, toIdr: 15500 },
@@ -23,18 +26,25 @@ const CURRENCIES = {
   MYR: { minDefault: 10, max: 5000, zeroDecimal: false, toIdr: 3500 }
 };
 const ORDER_TTL_MS = 24 * 60 * 60 * 1000;
-const ADMIN_TOKEN_TTL_MS = 4 * 60 * 60 * 1000;
 const DOWNLOAD_TOKEN_TTL_MS = 2 * 60 * 60 * 1000;
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
+
+function isLocalHost(host) {
+  const h = String(host || '').trim().toLowerCase();
+  const hostname = h.startsWith('[') ? h.slice(0, h.indexOf(']') + 1) : h.split(':')[0];
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1';
+}
 
 function safeUrl(raw) {
   const s = String(raw || '').trim();
   if (!s || s.length > 400) return '';
   try {
     const u = new URL(s);
-    return ['https:', 'http:'].includes(u.protocol) ? u.href : '';
+    if (u.protocol === 'https:') return u.href;
+    if (u.protocol === 'http:' && isLocalHost(u.hostname)) return u.href;
+    return '';
   } catch {
     return '';
   }
@@ -45,22 +55,6 @@ function safeEqualHexOrStr(a, b) {
   const bb = Buffer.from(String(b || ''), 'utf8');
   if (ba.length !== bb.length || ba.length === 0) return false;
   return crypto.timingSafeEqual(ba, bb);
-}
-
-function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${derived}`;
-}
-
-function verifyPassword(password, storedHash) {
-  if (!storedHash || !storedHash.includes(':')) return false;
-  const [salt, keyHex] = storedHash.split(':');
-  if (!salt || !keyHex) return false;
-  const expected = Buffer.from(keyHex, 'hex');
-  const actual = crypto.scryptSync(password, salt, 64);
-  if (expected.length !== actual.length) return false;
-  return crypto.timingSafeEqual(expected, actual);
 }
 
 function signToken(payloadObj) {
@@ -86,68 +80,64 @@ function verifyToken(token, expectedType) {
   }
 }
 
-const DEFAULT_SETTINGS = {
-  name: 'ESTEHTIAN',
-  donateUrl: safeUrl(process.env.SAWERIA_DONATE_URL || ''),
-  globalDonateUrl: safeUrl(process.env.GLOBAL_DONATE_URL || ''),
-  paypalMeUrl: safeUrl(process.env.PAYPAL_ME_URL || ''),
-  info: '',
-  globalInfo: '',
-  msg: '',
-  minAmountIdr: 10000,
-  minAmountUsd: 2,
-  defaultProvider: 'auto',
-  defaultGlobalProvider: 'auto',
-  requireServerVerify: true
-};
-
-function loadStore() {
-  try {
-    if (!fs.existsSync(STORE_PATH)) {
-      return { adminHash: null, settings: { ...DEFAULT_SETTINGS }, orders: {} };
+function findLocalDanaQr() {
+  for (const name of DANA_QR_FILES) {
+    const full = path.resolve(PUBLIC_DIR, name);
+    if (full.startsWith(PUBLIC_DIR + path.sep) && fs.existsSync(full)) {
+      return full;
     }
+  }
+  return '';
+}
+
+function envSettings() {
+  const dp = String(process.env.DEFAULT_PROVIDER || 'auto').toLowerCase();
+  const dgp = String(process.env.DEFAULT_GLOBAL_PROVIDER || 'auto').toLowerCase();
+  const name = String(process.env.DONATE_NAME || 'ESTEHTIAN').trim().slice(0, 40) || 'ESTEHTIAN';
+  const localQr = Boolean(findLocalDanaQr());
+  const danaQrUrl = localQr ? '/api/payments/dana-qr' : safeUrl(process.env.DANA_QR_URL || '');
+  return {
+    name,
+    donateUrl: safeUrl(process.env.SAWERIA_DONATE_URL || 'https://saweria.co/aguscad'),
+    danaUrl: safeUrl(process.env.DANA_DONATE_URL || ''),
+    danaNumber: String(process.env.DANA_NUMBER || '').replace(/[^\d+\s-]/g, '').trim().slice(0, 32),
+    danaAccountName: String(process.env.DANA_ACCOUNT_NAME || name).trim().slice(0, 60) || name,
+    danaQrUrl,
+    globalDonateUrl: safeUrl(process.env.GLOBAL_DONATE_URL || ''),
+    paypalMeUrl: safeUrl(process.env.PAYPAL_ME_URL || 'https://www.paypal.com/fefadanayutian'),
+    info: String(process.env.DONATE_INFO || '').trim().slice(0, 160),
+    globalInfo: String(process.env.GLOBAL_DONATE_INFO || '').trim().slice(0, 200),
+    msg: String(process.env.DONATE_MSG || '').trim().slice(0, 240),
+    minAmountIdr: Math.max(1000, Math.min(10000000, Math.round(Number(process.env.MIN_AMOUNT_IDR) || 10000))),
+    minAmountUsd: Math.max(1, Math.min(1000, Math.round(Number(process.env.MIN_AMOUNT_USD) || 2))),
+    defaultProvider: ['auto', 'midtrans', 'stripe', 'paypal', 'saweria', 'kofi', 'dana', 'manual'].includes(dp) ? dp : 'auto',
+    defaultGlobalProvider: ['auto', 'stripe', 'paypal', 'kofi', 'manual'].includes(dgp) ? dgp : 'auto'
+  };
+}
+
+function loadOrders() {
+  try {
+    if (!fs.existsSync(STORE_PATH)) return {};
     const raw = JSON.parse(fs.readFileSync(STORE_PATH, 'utf8'));
-    return {
-      adminHash: typeof raw.adminHash === 'string' ? raw.adminHash : null,
-      settings: {
-        name: String(raw.settings?.name || DEFAULT_SETTINGS.name).slice(0, 40),
-        donateUrl: safeUrl(raw.settings?.donateUrl || DEFAULT_SETTINGS.donateUrl),
-        globalDonateUrl: safeUrl(raw.settings?.globalDonateUrl || DEFAULT_SETTINGS.globalDonateUrl),
-        paypalMeUrl: safeUrl(raw.settings?.paypalMeUrl || DEFAULT_SETTINGS.paypalMeUrl),
-        info: String(raw.settings?.info || '').slice(0, 160),
-        globalInfo: String(raw.settings?.globalInfo || '').slice(0, 200),
-        msg: String(raw.settings?.msg || '').slice(0, 240),
-        minAmountIdr: Math.max(1000, Math.min(10000000, Math.round(Number(raw.settings?.minAmountIdr) || 10000))),
-        minAmountUsd: Math.max(1, Math.min(1000, Math.round(Number(raw.settings?.minAmountUsd) || 2))),
-        defaultProvider: ['auto', 'midtrans', 'stripe', 'paypal', 'saweria', 'kofi', 'manual'].includes(raw.settings?.defaultProvider)
-          ? raw.settings.defaultProvider
-          : 'auto',
-        defaultGlobalProvider: ['auto', 'stripe', 'paypal', 'kofi', 'manual'].includes(raw.settings?.defaultGlobalProvider)
-          ? raw.settings.defaultGlobalProvider
-          : 'auto',
-        requireServerVerify: raw.settings?.requireServerVerify !== false
-      },
-      orders: raw.orders && typeof raw.orders === 'object' ? raw.orders : {}
-    };
+    return raw?.orders && typeof raw.orders === 'object' ? raw.orders : {};
   } catch {
-    return { adminHash: null, settings: { ...DEFAULT_SETTINGS }, orders: {} };
+    return {};
   }
 }
 
-let store = loadStore();
+let orders = loadOrders();
 
-function saveStore() {
+function saveOrders() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  // Prune expired unpaid orders older than 48h and keep max 500 orders
   const now = Date.now();
-  const entries = Object.entries(store.orders).filter(([, o]) => {
+  const entries = Object.entries(orders).filter(([, o]) => {
     if (!o) return false;
     return o.status === 'paid' || now - (o.createdAt || 0) < ORDER_TTL_MS * 2;
   });
   entries.sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
-  store.orders = Object.fromEntries(entries.slice(0, 500));
+  orders = Object.fromEntries(entries.slice(0, 500));
   const tmpPath = `${STORE_PATH}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(store, null, 2), 'utf8');
+  fs.writeFileSync(tmpPath, JSON.stringify({ orders }, null, 2), 'utf8');
   fs.renameSync(tmpPath, STORE_PATH);
 }
 
@@ -176,13 +166,15 @@ async function getPayPalAccessToken() {
 }
 
 function currencyMinAmount(currency) {
-  if (currency === 'IDR') return store.settings.minAmountIdr;
-  if (currency === 'USD') return store.settings.minAmountUsd;
+  const cfg = envSettings();
+  if (currency === 'IDR') return cfg.minAmountIdr;
+  if (currency === 'USD') return cfg.minAmountUsd;
   const spec = CURRENCIES[currency] || CURRENCIES.USD;
   return spec.minDefault;
 }
 
 function providerStatus() {
+  const cfg = envSettings();
   const hasMidtrans = Boolean(process.env.MIDTRANS_SERVER_KEY?.trim());
   const hasStripe = Boolean(process.env.STRIPE_SECRET_KEY?.trim() && process.env.STRIPE_WEBHOOK_SECRET?.trim());
   const hasStripeWebhookOnly = Boolean(process.env.STRIPE_WEBHOOK_SECRET?.trim());
@@ -190,8 +182,8 @@ function providerStatus() {
   const hasPayPalWebhook = Boolean(hasPayPal && process.env.PAYPAL_WEBHOOK_ID?.trim());
   const hasSaweria = Boolean(process.env.SAWERIA_WEBHOOK_SECRET?.trim());
   const hasKofi = Boolean(process.env.KOFI_VERIFICATION_TOKEN?.trim());
-  const hasGlobalUrl = Boolean(safeUrl(store.settings.globalDonateUrl || process.env.GLOBAL_DONATE_URL || ''));
-  const hasPaypalMe = Boolean(safeUrl(store.settings.paypalMeUrl || process.env.PAYPAL_ME_URL || ''));
+  const hasGlobalUrl = Boolean(cfg.globalDonateUrl);
+  const hasPaypalMe = Boolean(cfg.paypalMeUrl);
   return {
     midtrans: {
       configured: hasMidtrans,
@@ -209,36 +201,44 @@ function providerStatus() {
     },
     saweria: {
       configured: hasSaweria,
-      hasDonateUrl: Boolean(safeUrl(store.settings.donateUrl || process.env.SAWERIA_DONATE_URL || ''))
+      hasDonateUrl: Boolean(cfg.donateUrl)
     },
     kofi: {
       configured: hasKofi,
       hasGlobalUrl
     },
+    dana: {
+      configured: Boolean(cfg.danaUrl || cfg.danaNumber || cfg.danaQrUrl),
+      hasLink: Boolean(cfg.danaUrl),
+      hasNumber: Boolean(cfg.danaNumber),
+      hasQr: Boolean(cfg.danaQrUrl)
+    },
     manual: {
-      configured: Boolean(store.settings.info?.trim() || store.settings.donateUrl?.trim()),
-      globalConfigured: Boolean(store.settings.globalInfo?.trim() || hasGlobalUrl || hasPaypalMe)
+      configured: Boolean(cfg.info || cfg.donateUrl || cfg.danaNumber || cfg.danaUrl),
+      globalConfigured: Boolean(cfg.globalInfo || hasGlobalUrl || hasPaypalMe)
     }
   };
 }
 
 function pickActiveProvider(requested, currency = 'IDR') {
+  const cfg = envSettings();
   const ps = providerStatus();
   if (requested && requested !== 'auto' && PROVIDERS.has(requested)) return requested;
   if (currency !== 'IDR') {
-    if (store.settings.defaultGlobalProvider !== 'auto' && PROVIDERS.has(store.settings.defaultGlobalProvider)) {
-      return store.settings.defaultGlobalProvider;
+    if (cfg.defaultGlobalProvider !== 'auto' && PROVIDERS.has(cfg.defaultGlobalProvider)) {
+      return cfg.defaultGlobalProvider;
     }
     if (ps.stripe.configured) return 'stripe';
     if (ps.paypal.configured || ps.paypal.hasPaypalMe) return 'paypal';
     if (ps.kofi.configured || ps.kofi.hasGlobalUrl) return 'kofi';
     return 'manual';
   }
-  if (store.settings.defaultProvider !== 'auto' && PROVIDERS.has(store.settings.defaultProvider)) {
-    return store.settings.defaultProvider;
+  if (cfg.defaultProvider !== 'auto' && PROVIDERS.has(cfg.defaultProvider)) {
+    return cfg.defaultProvider;
   }
   if (ps.midtrans.configured) return 'midtrans';
   if (ps.saweria.configured || ps.saweria.hasDonateUrl) return 'saweria';
+  if (ps.dana.configured) return 'dana';
   if (ps.stripe.configured) return 'stripe';
   if (ps.paypal.configured) return 'paypal';
   return 'manual';
@@ -257,7 +257,7 @@ function issueOrderId() {
 }
 
 function markOrderPaid(orderId, paidAmount, source, reference = '') {
-  const order = store.orders[orderId];
+  const order = orders[orderId];
   if (!order) return null;
   if (order.status === 'paid') return order;
   if (Number.isFinite(paidAmount) && paidAmount < order.amount) return null;
@@ -266,7 +266,7 @@ function markOrderPaid(orderId, paidAmount, source, reference = '') {
   order.paidAmount = Number.isFinite(paidAmount) ? paidAmount : order.amount;
   order.verifiedBy = source;
   order.paymentRef = String(reference || '').slice(0, 120);
-  saveStore();
+  saveOrders();
   return order;
 }
 
@@ -293,25 +293,52 @@ function rateLimit(keyPrefix, maxReqs, windowMs) {
   };
 }
 
-function requireAdmin(req, res, next) {
-  const auth = String(req.headers.authorization || '');
-  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  const payload = verifyToken(token, 'admin');
-  if (!payload) return res.status(401).json({ error: 'Sesi admin tidak valid atau sudah berakhir.' });
-  req.admin = payload;
-  return next();
-}
+// HTTPS enforcement & security headers
+app.use((req, res, next) => {
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  const isHttps = req.secure || forwardedProto === 'https';
+  const rawHost = String(req.get('host') || '');
+  const local = isLocalHost(rawHost);
 
-function hasEnvAdmin() {
-  return Boolean(process.env.ADMIN_PASSCODE && process.env.ADMIN_PASSCODE.length >= 6);
-}
-
-// Security headers
-app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Cache-Control', 'no-store');
-  next();
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(self)');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  res.setHeader('X-DNS-Prefetch-Control', 'off');
+
+  if (!isHttps && !local && !req.path.startsWith('/api/webhooks/')) {
+    const configuredAppUrl = safeUrl(process.env.APP_URL || '');
+    let targetOrigin = '';
+    if (configuredAppUrl && configuredAppUrl.startsWith('https://')) {
+      try { targetOrigin = new URL(configuredAppUrl).origin; } catch {}
+    } else if (/^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(rawHost)) {
+      targetOrigin = `https://${rawHost}`;
+    }
+    if (targetOrigin && (req.method === 'GET' || req.method === 'HEAD')) {
+      const safePath = String(req.originalUrl || '/').startsWith('/') ? req.originalUrl : '/';
+      return res.redirect(301, `${targetOrigin}${safePath}`);
+    }
+    return res.status(426).json({ error: 'Koneksi wajib menggunakan HTTPS.' });
+  }
+
+  const cspDirectives = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data: https:",
+    "connect-src 'self' https:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self' https:"
+  ];
+  if (isHttps && !local) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    cspDirectives.push('upgrade-insecure-requests');
+  }
+  res.setHeader('Content-Security-Policy', cspDirectives.join('; '));
+  return next();
 });
 
 // Stripe webhook MUST read raw body BEFORE express.json()
@@ -342,8 +369,8 @@ app.post('/api/webhooks/stripe', rateLimit('wh-stripe', 120, 60_000), express.ra
     if (['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'payment_intent.succeeded'].includes(event?.type)) {
       const obj = event.data?.object || {};
       const orderId = String(obj.client_reference_id || obj.metadata?.order_id || obj.metadata?.orderId || '').toUpperCase();
-      if (ORDER_ID_RE.test(orderId) && store.orders[orderId]) {
-        const order = store.orders[orderId];
+      if (ORDER_ID_RE.test(orderId) && orders[orderId]) {
+        const order = orders[orderId];
         const spec = CURRENCIES[order.currency] || CURRENCIES.USD;
         const rawPaid = Number(obj.amount_total ?? obj.amount_received ?? 0);
         const normalizedPaid = spec.zeroDecimal ? rawPaid : rawPaid / 100;
@@ -381,7 +408,7 @@ app.post('/api/webhooks/midtrans', rateLimit('wh-midtrans', 120, 60_000), (req, 
 
   const orderId = String(order_id).toUpperCase();
   const isSettled = transaction_status === 'settlement' || (transaction_status === 'capture' && (!fraud_status || fraud_status === 'accept'));
-  if (isSettled && ORDER_ID_RE.test(orderId) && store.orders[orderId]) {
+  if (isSettled && ORDER_ID_RE.test(orderId) && orders[orderId]) {
     markOrderPaid(orderId, Number(gross_amount), 'midtrans', transaction_id || orderId);
   }
   return res.json({ ok: true });
@@ -403,8 +430,8 @@ app.post('/api/webhooks/saweria', rateLimit('wh-saweria', 120, 60_000), (req, re
   const msg = String(body.message || body.donator_name || '').toUpperCase();
   const amount = Number(body.amount_raw ?? body.amount ?? 0);
   const match = msg.match(/PDS-[A-Z0-9]{6,20}/);
-  if (match && store.orders[match[0]]) {
-    const order = store.orders[match[0]];
+  if (match && orders[match[0]]) {
+    const order = orders[match[0]];
     if (order.currency === 'IDR' && amount >= order.amount) {
       markOrderPaid(order.orderId, amount, 'saweria', body.id || match[0]);
     }
@@ -433,8 +460,8 @@ app.post('/api/webhooks/kofi', rateLimit('wh-kofi', 120, 60_000), express.urlenc
   const amount = Number(payload.amount || 0);
   const currency = String(payload.currency || 'USD').toUpperCase();
   const match = msg.match(/PDS-[A-Z0-9]{6,20}/);
-  if (match && store.orders[match[0]]) {
-    const order = store.orders[match[0]];
+  if (match && orders[match[0]]) {
+    const order = orders[match[0]];
     if (currency === order.currency && amount >= order.amount) {
       markOrderPaid(order.orderId, amount, 'kofi', payload.kofi_transaction_id || payload.message_id || match[0]);
     }
@@ -483,8 +510,8 @@ app.post('/api/webhooks/paypal', rateLimit('wh-paypal', 120, 60_000), async (req
     if (event.event_type === 'PAYMENT.CAPTURE.COMPLETED') {
       const resource = event.resource || {};
       const orderId = String(resource.custom_id || resource.invoice_id || '').toUpperCase();
-      if (ORDER_ID_RE.test(orderId) && store.orders[orderId] && resource.status === 'COMPLETED') {
-        const order = store.orders[orderId];
+      if (ORDER_ID_RE.test(orderId) && orders[orderId] && resource.status === 'COMPLETED') {
+        const order = orders[orderId];
         const paidAmt = Number(resource.amount?.value || 0);
         const paidCurr = String(resource.amount?.currency_code || '').toUpperCase();
         if (paidCurr === order.currency && paidAmt >= order.amount) {
@@ -498,28 +525,27 @@ app.post('/api/webhooks/paypal', rateLimit('wh-paypal', 120, 60_000), async (req
   }
 });
 
+// Serve allowlisted local DANA QRIS image file if provided in public/dana-qris.(png|jpg|jpeg|webp)
+app.get('/api/payments/dana-qr', (_req, res) => {
+  const qrPath = findLocalDanaQr();
+  if (!qrPath) return res.status(404).json({ error: 'File QR DANA belum tersedia.' });
+  return res.sendFile(qrPath);
+});
+
 // Public payment configuration (NEVER returns secrets)
 app.get('/api/payments/config', (req, res) => {
+  const cfg = envSettings();
   const ps = providerStatus();
   const appBase = baseUrl(req);
+  const localVerifiedReady = Boolean(ps.midtrans.configured || ps.saweria.configured || ps.stripe.configured || ps.paypal.configured);
+  const globalVerifiedReady = Boolean(ps.stripe.configured || ps.paypal.configured || ps.kofi.configured);
   res.json({
-    settings: {
-      name: store.settings.name,
-      donateUrl: safeUrl(store.settings.donateUrl || process.env.SAWERIA_DONATE_URL || ''),
-      globalDonateUrl: safeUrl(store.settings.globalDonateUrl || process.env.GLOBAL_DONATE_URL || ''),
-      paypalMeUrl: safeUrl(store.settings.paypalMeUrl || process.env.PAYPAL_ME_URL || ''),
-      info: store.settings.info,
-      globalInfo: store.settings.globalInfo,
-      msg: store.settings.msg,
-      minAmountIdr: store.settings.minAmountIdr,
-      minAmountUsd: store.settings.minAmountUsd,
-      defaultProvider: store.settings.defaultProvider,
-      defaultGlobalProvider: store.settings.defaultGlobalProvider,
-      requireServerVerify: store.settings.requireServerVerify
-    },
+    settings: cfg,
     currencies: Object.keys(CURRENCIES),
     activeProvider: pickActiveProvider('auto', 'IDR'),
     activeGlobalProvider: pickActiveProvider('auto', 'USD'),
+    localVerifiedReady,
+    globalVerifiedReady,
     providers: ps,
     webhooks: {
       midtrans: `${appBase}/api/webhooks/midtrans`,
@@ -531,8 +557,9 @@ app.get('/api/payments/config', (req, res) => {
   });
 });
 
-// Create payment order on the server
+// Create payment order directly on the server
 app.post('/api/payments/orders', rateLimit('create-order', 30, 60_000), async (req, res) => {
+  const cfg = envSettings();
   const body = req.body || {};
   const requestedCurr = String(body.currency || 'IDR').toUpperCase();
   const currency = Object.prototype.hasOwnProperty.call(CURRENCIES, requestedCurr) ? requestedCurr : 'IDR';
@@ -627,7 +654,7 @@ app.post('/api/payments/orders', rateLimit('create-order', 30, 60_000), async (r
               }
             }],
             application_context: {
-              brand_name: store.settings.name.slice(0, 40),
+              brand_name: cfg.name.slice(0, 40),
               user_action: 'PAY_NOW',
               return_url: `${appBase}/?paid_order=${encodeURIComponent(orderId)}&provider=paypal`,
               cancel_url: `${appBase}/`
@@ -645,14 +672,16 @@ app.post('/api/payments/orders', rateLimit('create-order', 30, 60_000), async (r
       } else {
         checkoutError = 'Gagal autentikasi dengan PayPal.';
       }
+    } else if (provider === 'dana') {
+      paymentUrl = cfg.danaUrl || cfg.donateUrl;
     } else if (provider === 'paypal') {
-      paymentUrl = safeUrl(store.settings.paypalMeUrl || process.env.PAYPAL_ME_URL || store.settings.globalDonateUrl || process.env.GLOBAL_DONATE_URL || '');
+      paymentUrl = cfg.paypalMeUrl || cfg.globalDonateUrl || cfg.donateUrl;
     } else if (provider === 'kofi') {
-      paymentUrl = safeUrl(store.settings.globalDonateUrl || process.env.GLOBAL_DONATE_URL || store.settings.paypalMeUrl || process.env.PAYPAL_ME_URL || '');
+      paymentUrl = cfg.globalDonateUrl || cfg.paypalMeUrl || cfg.donateUrl;
     } else if (isGlobal) {
-      paymentUrl = safeUrl(store.settings.globalDonateUrl || process.env.GLOBAL_DONATE_URL || store.settings.paypalMeUrl || process.env.PAYPAL_ME_URL || store.settings.donateUrl || process.env.SAWERIA_DONATE_URL || '');
+      paymentUrl = cfg.globalDonateUrl || cfg.paypalMeUrl || cfg.donateUrl;
     } else {
-      paymentUrl = safeUrl(store.settings.donateUrl || process.env.SAWERIA_DONATE_URL || '');
+      paymentUrl = cfg.donateUrl || cfg.danaUrl || cfg.globalDonateUrl || cfg.paypalMeUrl;
     }
   } catch {
     checkoutError = 'Tidak dapat terhubung ke penyedia pembayaran saat ini.';
@@ -676,12 +705,13 @@ app.post('/api/payments/orders', rateLimit('create-order', 30, 60_000), async (r
     verifiedBy: null,
     paymentRef: ''
   };
-  store.orders[orderId] = order;
-  saveStore();
+  orders[orderId] = order;
+  saveOrders();
 
+  const danaText = cfg.danaNumber ? `DANA ${cfg.danaNumber} (${cfg.danaAccountName})` : '';
   const displayInfo = isGlobal
-    ? (store.settings.globalInfo || store.settings.info)
-    : store.settings.info;
+    ? (cfg.globalInfo || cfg.info)
+    : (provider === 'dana' ? (danaText || cfg.info) : (cfg.info || danaText));
 
   return res.status(201).json({
     orderId,
@@ -700,7 +730,7 @@ app.post('/api/payments/orders', rateLimit('create-order', 30, 60_000), async (r
 app.post('/api/payments/orders/:orderId/capture-paypal', rateLimit('pp-capture', 20, 60_000), async (req, res) => {
   const orderId = String(req.params.orderId || '').toUpperCase();
   if (!ORDER_ID_RE.test(orderId)) return res.status(400).json({ error: 'Invalid order ID' });
-  const order = store.orders[orderId];
+  const order = orders[orderId];
   if (!order) return res.status(404).json({ error: 'Order tidak ditemukan.' });
 
   const token = String(req.headers['x-order-token'] || req.body?.statusToken || '');
@@ -754,7 +784,7 @@ app.post('/api/payments/orders/:orderId/capture-paypal', rateLimit('pp-capture',
 app.get('/api/payments/orders/:orderId/status', rateLimit('poll-order', 180, 60_000), (req, res) => {
   const orderId = String(req.params.orderId || '').toUpperCase();
   if (!ORDER_ID_RE.test(orderId)) return res.status(400).json({ error: 'Invalid order ID' });
-  const order = store.orders[orderId];
+  const order = orders[orderId];
   if (!order) return res.status(404).json({ error: 'Order tidak ditemukan.' });
 
   const token = String(req.headers['x-order-token'] || req.query.token || '');
@@ -786,105 +816,11 @@ app.post('/api/payments/verify-download', rateLimit('verify-dl', 60, 60_000), (r
   const token = String(req.body?.downloadToken || '');
   const payload = verifyToken(token, 'download');
   if (!payload) return res.status(403).json({ error: 'Token unduhan tidak valid atau kedaluwarsa.' });
-  const order = store.orders[payload.orderId];
+  const order = orders[payload.orderId];
   if (!order || order.status !== 'paid') {
     return res.status(403).json({ error: 'Pembayaran belum terverifikasi di server.' });
   }
   return res.json({ ok: true, orderId: order.orderId, verifiedBy: order.verifiedBy, paidAt: order.paidAt });
-});
-
-// Admin status & first-run bootstrap
-app.get('/api/admin/status', (_req, res) => {
-  res.json({
-    configured: hasEnvAdmin() || Boolean(store.adminHash),
-    envOverride: hasEnvAdmin()
-  });
-});
-
-app.post('/api/admin/setup', rateLimit('admin-setup', 10, 60_000), (req, res) => {
-  if (hasEnvAdmin() || store.adminHash) {
-    return res.status(403).json({ error: 'Password admin sudah diatur.' });
-  }
-  const passcode = String(req.body?.passcode || '');
-  if (passcode.length < 6 || passcode.length > 100) {
-    return res.status(400).json({ error: 'Password admin minimal 6 karakter.' });
-  }
-  store.adminHash = hashPassword(passcode);
-  saveStore();
-  const token = signToken({ type: 'admin', exp: Date.now() + ADMIN_TOKEN_TTL_MS });
-  return res.status(201).json({ token });
-});
-
-app.post('/api/admin/login', rateLimit('admin-login', 15, 60_000), (req, res) => {
-  const passcode = String(req.body?.passcode || '');
-  let ok = false;
-  if (hasEnvAdmin()) {
-    ok = safeEqualHexOrStr(passcode, process.env.ADMIN_PASSCODE);
-  } else if (store.adminHash) {
-    ok = verifyPassword(passcode, store.adminHash);
-  } else {
-    return res.status(400).json({ error: 'Password admin belum dibuat.' });
-  }
-  if (!ok) return res.status(401).json({ error: 'Password admin salah.' });
-  const token = signToken({ type: 'admin', exp: Date.now() + ADMIN_TOKEN_TTL_MS });
-  return res.json({ token });
-});
-
-app.put('/api/admin/settings', requireAdmin, (req, res) => {
-  const b = req.body || {};
-  const rawUrl = String(b.donateUrl || '').trim();
-  const validUrl = rawUrl ? safeUrl(rawUrl) : '';
-  if (rawUrl && !validUrl) {
-    return res.status(400).json({ error: 'URL donasi lokal harus diawali https:// atau http://.' });
-  }
-  const rawGlobalUrl = String(b.globalDonateUrl || '').trim();
-  const validGlobalUrl = rawGlobalUrl ? safeUrl(rawGlobalUrl) : '';
-  if (rawGlobalUrl && !validGlobalUrl) {
-    return res.status(400).json({ error: 'URL donasi global harus diawali https:// atau http://.' });
-  }
-  const rawPaypalMe = String(b.paypalMeUrl || '').trim();
-  const validPaypalMe = rawPaypalMe ? safeUrl(rawPaypalMe) : '';
-  if (rawPaypalMe && !validPaypalMe) {
-    return res.status(400).json({ error: 'URL PayPal.me harus diawali https:// atau http://.' });
-  }
-  store.settings = {
-    name: String(b.name || 'ESTEHTIAN').trim().slice(0, 40) || 'ESTEHTIAN',
-    donateUrl: validUrl,
-    globalDonateUrl: validGlobalUrl,
-    paypalMeUrl: validPaypalMe,
-    info: String(b.info || '').trim().slice(0, 160),
-    globalInfo: String(b.globalInfo || '').trim().slice(0, 200),
-    msg: String(b.msg || '').trim().slice(0, 240),
-    minAmountIdr: Math.max(1000, Math.min(10000000, Math.round(Number(b.minAmountIdr) || 10000))),
-    minAmountUsd: Math.max(1, Math.min(1000, Math.round(Number(b.minAmountUsd) || 2))),
-    defaultProvider: ['auto', 'midtrans', 'stripe', 'paypal', 'saweria', 'kofi', 'manual'].includes(b.defaultProvider)
-      ? b.defaultProvider
-      : 'auto',
-    defaultGlobalProvider: ['auto', 'stripe', 'paypal', 'kofi', 'manual'].includes(b.defaultGlobalProvider)
-      ? b.defaultGlobalProvider
-      : 'auto',
-    requireServerVerify: Boolean(b.requireServerVerify)
-  };
-  saveStore();
-  return res.json({ ok: true, settings: store.settings });
-});
-
-app.get('/api/admin/orders', requireAdmin, (_req, res) => {
-  const orders = Object.values(store.orders)
-    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-    .slice(0, 100)
-    .map(({ statusToken: _secret, ...pub }) => pub);
-  res.json({ orders });
-});
-
-app.post('/api/admin/orders/:orderId/mark-paid', requireAdmin, (req, res) => {
-  const orderId = String(req.params.orderId || '').toUpperCase();
-  if (!ORDER_ID_RE.test(orderId)) return res.status(400).json({ error: 'Order ID tidak valid.' });
-  const order = store.orders[orderId];
-  if (!order) return res.status(404).json({ error: 'Order tidak ditemukan.' });
-  const updated = markOrderPaid(orderId, order.amount, 'admin-manual', 'manual-approval');
-  const { statusToken: _secret, ...pub } = updated;
-  return res.json({ ok: true, order: pub });
 });
 
 // Block unknown /api routes cleanly
@@ -897,6 +833,18 @@ app.use((_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`PDS 2D server listening on http://0.0.0.0:${PORT}`);
-});
+const sslCertPath = process.env.SSL_CERT_PATH?.trim();
+const sslKeyPath = process.env.SSL_KEY_PATH?.trim();
+if (sslCertPath && sslKeyPath && fs.existsSync(sslCertPath) && fs.existsSync(sslKeyPath)) {
+  const tlsOptions = {
+    cert: fs.readFileSync(sslCertPath),
+    key: fs.readFileSync(sslKeyPath)
+  };
+  https.createServer(tlsOptions, app).listen(PORT, '0.0.0.0', () => {
+    console.log(`FASHION STYLE HTTPS server listening on https://0.0.0.0:${PORT}`);
+  });
+} else {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`FASHION STYLE server listening on http://0.0.0.0:${PORT}`);
+  });
+}

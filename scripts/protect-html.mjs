@@ -65,7 +65,7 @@ const protectedHtml = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PDS 2D ESTEHTIAN · Studio Pola</title>
+<title>FASHION STYLE ESTEHTIAN · Studio Pola</title>
 <style id="__pds_boot_css">
 body{margin:0;background:#0f172a;color:#e2e8f0;font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
 .lock-box{max-width:440px;padding:24px;border-radius:12px;background:#1e293b;border:1px solid #334155;text-align:center;box-shadow:0 12px 40px #00000055}
@@ -73,7 +73,7 @@ body{margin:0;background:#0f172a;color:#e2e8f0;font:14px/1.5 -apple-system,Blink
 </style>
 </head>
 <body>
-<noscript><div class="lock-box"><h1>JavaScript Diperlukan</h1><p>Aktifkan JavaScript untuk membuka PDS 2D ESTEHTIAN.</p></div></noscript>
+<noscript><div class="lock-box"><h1>JavaScript Diperlukan</h1><p>Aktifkan JavaScript untuk membuka FASHION STYLE ESTEHTIAN.</p></div></noscript>
 <script id="pds-vault" type="text/plain">${b64Cipher}</script>
 <script>
 (function(){
