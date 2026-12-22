@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://aguscad.online/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="id" href="https://aguscad.online/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://aguscad.online/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aguscad.online/" />
+    <image:image>
+      <image:loc>https://aguscad.online/assets/og-banner.jpg</image:loc>
+      <image:title>FASHION STYLE ESTEHTIAN – Studio Pola CAD 2D &amp; 3D Garment</image:title>
+      <image:caption>Studio pola pakaian 2D CAD dengan grading ukuran XS–XL, ekspor DXF AAMA, visualisasi 3D garment, dan asisten desain AI.</image:caption>
+    </image:image>
+  </url>
+</urlset>

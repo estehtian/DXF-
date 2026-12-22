@@ -60,20 +60,127 @@ const b64Salt = salt.toString('base64');
 const b64Mask = mask.toString('base64');
 const b64MaskedKey = maskedKey.toString('base64');
 
+const seoSiteUrl = 'https://aguscad.online';
+const seoTitle = 'FASHION STYLE ESTEHTIAN – Studio Pola CAD & 3D Garment';
+const seoDescription = 'Buat pola pakaian 2D CAD, grading ukuran XS–XL Tech Pack, ekspor DXF AAMA, preview 3D garment, dan desain AI langsung di browser dengan mudah.';
+const seoImage = `${seoSiteUrl}/assets/og-banner.jpg`;
+const seoJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      name: 'FASHION STYLE ESTEHTIAN',
+      url: `${seoSiteUrl}/`,
+      logo: `${seoSiteUrl}/assets/favicon.svg`
+    },
+    {
+      '@type': 'WebApplication',
+      name: 'FASHION STYLE ESTEHTIAN',
+      alternateName: 'Studio Pola CAD & 3D Garment ESTEHTIAN',
+      url: `${seoSiteUrl}/`,
+      image: seoImage,
+      applicationCategory: 'DesignApplication',
+      operatingSystem: 'All',
+      browserRequirements: 'Requires JavaScript and WebGL-enabled browser for 3D preview.',
+      inLanguage: ['id', 'en'],
+      description: seoDescription,
+      featureList: [
+        'Pembuatan pola pakaian 2D CAD presisi (cm & inci)',
+        'Tabel grading per ukuran XS–XL sesuai Tech Pack',
+        'Ekspor & impor file DXF (AAMA/ASTM) lengkap dengan rule size grading',
+        'Visualisasi 3D Preview Garment interaktif (Three.js PBR)',
+        'AI Design Assistant, kalkulator HPP, size chart, dan checklist Tech Pack'
+      ],
+      publisher: {
+        '@type': 'Organization',
+        name: 'FASHION STYLE ESTEHTIAN',
+        url: `${seoSiteUrl}/`
+      },
+      offers: {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'IDR',
+        lowPrice: '5000',
+        highPrice: '50000',
+        offerCount: '5'
+      }
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Apakah file DXF yang diekspor menyertakan rule size grading?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Ya. Ekspor DXF AAMA menyertakan layer GRADE_XS, GRADE_S, GRADE_L, dan GRADE_XL serta anotasi titik grading dan aturan delta ukuran (ΔX, ΔY) per ukuran sesuai Tech Pack.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'Apakah bisa melihat hasil pola dalam bentuk 3D garment?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Ya. Halaman 3D Preview Garment menampilkan visualisasi busana interaktif dengan pilihan kain, warna, pencahayaan studio, dan sinkronisasi potongan pola 2D.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'Bagaimana sistem pembayaran untuk menyimpan dan mengunduh file?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Tarif simpan file dihitung otomatis berdasarkan kapasitas ukuran file unduhan mulai dari Rp5.000 (≤ 10 KB) hingga Rp50.000 (> 500 KB) melalui Saweria/QRIS atau PayPal.'
+          }
+        }
+      ]
+    }
+  ]
+});
+
 const protectedHtml = `<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FASHION STYLE ESTEHTIAN · Studio Pola</title>
+<title>${seoTitle}</title>
+<meta name="description" content="${seoDescription}">
+<meta name="keywords" content="pola pakaian CAD, pattern making 2D, DXF AAMA grading, tabel grading XS XL, tech pack fashion, 3D garment preview, desain baju AI, belajar pola baju, studio pola digital, aguscad">
+<meta name="author" content="FASHION STYLE ESTEHTIAN">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="theme-color" content="#142640">
+<link rel="canonical" href="${seoSiteUrl}/">
+<link rel="alternate" hreflang="id" href="${seoSiteUrl}/">
+<link rel="alternate" hreflang="en" href="${seoSiteUrl}/">
+<link rel="alternate" hreflang="x-default" href="${seoSiteUrl}/">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FASHION STYLE ESTEHTIAN">
+<meta property="og:title" content="${seoTitle}">
+<meta property="og:description" content="${seoDescription}">
+<meta property="og:url" content="${seoSiteUrl}/">
+<meta property="og:locale" content="id_ID">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="${seoImage}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1376">
+<meta property="og:image:height" content="768">
+<meta property="og:image:alt" content="Studio pola pakaian 2D CAD dengan grading ukuran XS–XL dan visualisasi 3D garment FASHION STYLE ESTEHTIAN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${seoTitle}">
+<meta name="twitter:description" content="${seoDescription}">
+<meta name="twitter:image" content="${seoImage}">
+<meta name="twitter:image:alt" content="Studio pola pakaian 2D CAD dengan grading ukuran XS–XL dan visualisasi 3D garment FASHION STYLE ESTEHTIAN">
+<script type="application/ld+json">${seoJsonLd}</script>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
 <style id="__pds_boot_css">
 body{margin:0;background:#0f172a;color:#e2e8f0;font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
-.lock-box{max-width:440px;padding:24px;border-radius:12px;background:#1e293b;border:1px solid #334155;text-align:center;box-shadow:0 12px 40px #00000055}
-.lock-box h1{margin:0 0 8px;font-size:18px;color:#f87171}.lock-box p{margin:0;color:#cbd5e1;font-size:13px}
+.lock-box{max-width:520px;padding:26px;border-radius:12px;background:#1e293b;border:1px solid #334155;text-align:center;box-shadow:0 12px 40px #00000055}
+.lock-box h1{margin:0 0 8px;font-size:20px;color:#f8fafc}.lock-box p{margin:0 0 10px;color:#cbd5e1;font-size:13px}.lock-box ul{margin:10px 0 0;padding:0;list-style:none;color:#94a3b8;font-size:12.5px}
 </style>
 </head>
 <body>
-<noscript><div class="lock-box"><h1>JavaScript Diperlukan</h1><p>Aktifkan JavaScript untuk membuka FASHION STYLE ESTEHTIAN.</p></div></noscript>
+<noscript><main class="lock-box"><h1>FASHION STYLE ESTEHTIAN – Studio Pola CAD &amp; 3D Garment</h1><p>${seoDescription}</p><ul><li>Pembuatan pola pakaian 2D CAD presisi (cm &amp; inci)</li><li>Tabel grading ukuran XS–XL sesuai Tech Pack</li><li>Ekspor &amp; impor DXF (AAMA/ASTM) lengkap dengan rule size grading</li><li>Preview 3D Garment interaktif &amp; Asisten Desain AI</li></ul><p><small>Aktifkan JavaScript di peramban untuk menggunakan studio interaktif.</small></p></main></noscript>
 <script id="pds-vault" type="text/plain">${b64Cipher}</script>
 <script>
 (function(){

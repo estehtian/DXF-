@@ -1,0 +1,972 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Optitex to LightBurn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a two-column workbench — files and settings on the left, the cut preview on the right; one column on phones. */
+:root {
+  --bg: #f3f4f1;
+  --surface: #ffffff;
+  --ink: #1c2320;
+  --muted: #5b6660;
+  --line: #d6dbd5;
+  --accent: #1f5c47;
+  --accent-ink: #ffffff;
+  --cut: #d42a2a;
+  --mark: #2756cc;
+  --grid: #e8ebe6;
+  --warn: #9a5b00;
+  --display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131815; --surface: #1b211e; --ink: #e6ebe7; --muted: #9aa69f; --line: #2f3833;
+    --accent: #5fbf98; --accent-ink: #0f1a15; --cut: #ff6e6e; --mark: #7da2ff; --grid: #232b27; --warn: #f0b45a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131815; --surface: #1b211e; --ink: #e6ebe7; --muted: #9aa69f; --line: #2f3833;
+  --accent: #5fbf98; --accent-ink: #0f1a15; --cut: #ff6e6e; --mark: #7da2ff; --grid: #232b27; --warn: #f0b45a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 40px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 22px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+h1 { font: 700 clamp(24px, 3.4vw, 32px)/1.1 var(--display); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 .to { color: var(--cut); }
+.lede { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+.private { font: 500 12px/1.4 var(--mono); color: var(--muted); letter-spacing: 0.02em; }
+.bench { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 820px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+.col { display: grid; gap: 18px; min-width: 0; }
+.label { font: 600 11px/1 var(--body); text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin: 0 0 10px; }
+
+.drop {
+  border: 1.5px dashed var(--line); border-radius: 10px; background: var(--surface);
+  padding: 22px 18px; text-align: center; display: grid; gap: 10px; justify-items: center; cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.drop:hover, .drop.over { border-color: var(--accent); }
+.drop strong { font: 600 16px/1.3 var(--display); }
+.drop span { color: var(--muted); font-size: 13px; }
+.drop span.btn { color: var(--accent-ink); font-size: 14px; }
+.btn {
+  font: 600 14px/1 var(--body); border-radius: 7px; padding: 10px 14px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+}
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:focus-visible, .seg button:focus-visible, input:focus-visible, .drop:focus-visible, .file:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.settings { display: grid; gap: 12px; }
+.seg { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font: 600 13px/1 var(--body); padding: 9px 16px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row label { color: var(--ink); font-size: 14px; }
+.num { display: inline-flex; align-items: center; gap: 6px; font: 400 13px var(--mono); color: var(--muted); }
+.num input { width: 74px; font: 500 14px var(--mono); text-align: right; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font-variant-numeric: tabular-nums; }
+.row.dim { opacity: .45; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.check input { margin-top: 3px; accent-color: var(--accent); }
+.hint { font-size: 12.5px; color: var(--muted); margin: 0; }
+
+.files { display: grid; gap: 8px; }
+.file {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center;
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; cursor: pointer;
+}
+.file[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.file .name { font-weight: 600; overflow-wrap: anywhere; }
+.file .said { grid-column: 1 / -1; font: 400 12.5px/1.45 var(--mono); color: var(--muted); }
+.file .said.err { color: var(--warn); }
+.file .tag { font: 600 10.5px/1 var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; margin-left: 6px; vertical-align: 2px; }
+.file .btn { padding: 8px 11px; font-size: 13px; }
+.all { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.msg { font-size: 13px; color: var(--muted); margin: 0; }
+.msg.err { color: var(--warn); }
+
+.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-width: 0; }
+.stage-head { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.stage-head .title { font: 600 15px/1.3 var(--display); overflow-wrap: anywhere; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font: 400 12px var(--mono); color: var(--muted); }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+.legend .c i { border-color: var(--cut); }
+.legend .m i { border-color: var(--mark); }
+canvas { display: block; width: 100%; height: clamp(320px, 62vh, 640px); touch-action: none; }
+.stage-foot { padding: 9px 16px; border-top: 1px solid var(--line); font: 400 12px var(--mono); color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; }
+@media (prefers-reduced-motion: reduce) { .drop { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Optitex <span class="to">→</span> LightBurn</h1>
+      <p class="lede">Turns an Optitex DXF or Illustrator (.ai) export into a DXF LightBurn cuts as it is: each piece's cut line, its notches cut in, its drill holes as small circles. (An Illustrator export has no notches or drill holes: export DXF, AAMA or ASTM, for those.)</p>
+    </div>
+    <div class="private">Converted in this browser. Nothing is uploaded.</div>
+  </header>
+
+  <div class="bench">
+    <div class="col">
+      <section>
+        <p class="label">Pattern files</p>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose Optitex DXF or Illustrator (.ai) export files">
+          <strong>Drop Optitex DXF or Illustrator (.ai) export files here</strong>
+          <span>or</span>
+          <span class="btn" aria-hidden="true">Choose files…</span>
+          <input type="file" id="pick" accept=".dxf,.DXF,.ai,.AI" multiple hidden>
+        </div>
+      </section>
+
+      <section class="settings" aria-label="Settings">
+        <p class="label" style="margin-bottom:0">Notches</p>
+        <div class="seg" role="group" aria-label="Notch shape" id="notchSeg">
+          <button type="button" data-v="t" id="n-t">T</button>
+          <button type="button" data-v="slit" id="n-slit">Slit</button>
+          <button type="button" data-v="v" id="n-v">V</button>
+        </div>
+        <p class="hint" id="notchHint"></p>
+        <div class="row" id="row-t"><label for="t_width_mm">T bar width, when the file gives none</label><span class="num"><input id="t_width_mm" type="number" step="0.5" min="0.1">mm</span></div>
+        <div class="row" id="row-v"><label for="v_width_mm">V notch width</label><span class="num"><input id="v_width_mm" type="number" step="0.5" min="0.1">mm</span></div>
+        <div class="row"><label for="depth_mm">Depth, when the file gives none</label><span class="num"><input id="depth_mm" type="number" step="0.5" min="0.1">mm</span></div>
+        <div class="row"><label for="drill_mm">Drill hole diameter</label><span class="num"><input id="drill_mm" type="number" step="0.5" min="0.1">mm</span></div>
+        <label class="check"><input type="checkbox" id="marks"> <span>Sew, internal and grain lines on a MARK layer (blue)</span></label>
+        <label class="check"><input type="checkbox" id="unfold"> <span>Unfold pieces drawn on a fold (mirror line) into whole pieces</span></label>
+      </section>
+
+      <section>
+        <p class="label">Converted</p>
+        <div class="files" id="files" role="listbox" aria-label="Converted files"></div>
+        <div class="all" style="margin-top:10px">
+          <p class="msg" id="msg"></p>
+          <button type="button" class="btn ghost" id="dlAll" hidden>Download all</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="stage" aria-label="Cut preview">
+      <div class="stage-head">
+        <div class="title" id="stageTitle">Preview</div>
+        <div class="legend"><span class="c"><i></i>CUT</span><span class="m"><i></i>MARK</span></div>
+      </div>
+      <canvas id="cv" aria-label="Preview of the cut file"></canvas>
+      <div class="stage-foot"><span id="footL">Grid 10 mm</span><span id="footR"></span></div>
+    </section>
+  </div>
+</div>
+
+<script id="core">
+/* The converter: a line-for-line port of "Optitex to LightBurn.pyw". It reads the Optitex DXF, cuts the notches in and
+   writes the DXF LightBurn opens. Pure functions only, so the same code runs in the page and in a test. */
+const OTL = (() => {
+  const DEFAULTS = { notch: "t", v_width_mm: 3.0, t_width_mm: 5.0, depth_mm: 6.0, drill_mm: 1.5, marks: false, unfold: true };
+  const CUT_LAYERS = new Set(["1", "11"]);
+  const NOTCH_LAYERS = new Set(["4", "80", "81", "82", "83"]);
+  const DRILL_LAYERS = new Set(["13"]);
+  const MARK_LAYERS = new Set(["14", "8", "7", "6"]);
+  const UNITS = { 0: 1.0, 1: 25.4, 2: 304.8, 4: 1.0, 5: 10.0, 6: 1000.0 };
+  const RAD = Math.PI / 180;
+
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  function pmod(a, b) {                       // (Python's float %)
+    let r = a % b;
+    if (r !== 0) { if ((b < 0) !== (r < 0)) r += b; } else r = b < 0 ? -0 : 0;
+    return r;
+  }
+  function toFloat(v, def) {
+    if (typeof v === "number") return v;
+    if (v === null || v === undefined) return def;
+    const s = String(v).trim().replace(/_/g, "");
+    if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) return Number(s);
+    if (/^[+-]?(inf|infinity)$/i.test(s)) return s[0] === "-" ? -Infinity : Infinity;
+    if (/^[+-]?nan$/i.test(s)) return NaN;
+    return def;
+  }
+
+  // --- reading the DXF ---
+  function pairs(text) {
+    const lines = text.split(/\r\n|\n|\r/);
+    if (lines.length && lines[lines.length - 1] === "") lines.pop();
+    const out = [];
+    for (let i = 0; i + 1 < lines.length; i += 2) {
+      const c = lines[i].trim();
+      if (!/^[+-]?\d+$/.test(c)) throw new Error("this is not a text DXF (save it from Optitex as DXF - AAMA or ASTM)");
+      out.push([parseInt(c, 10), lines[i + 1].trim()]);
+    }
+    return out;
+  }
+  class Ent {
+    constructor(kind) { this.kind = kind; this.codes = []; this.vertices = []; }
+    get(code, def) { for (const [c, v] of this.codes) if (c === code) return v; return def; }
+    num(code, def = 0.0) { return toFloat(this.get(code, def), def); }
+    get layer() { return String(this.get(8, "0")).trim(); }
+  }
+  function entities(prs) {
+    const header = {}, blocks = new Map(), ents = [];
+    let section = null, cur = null, block = null, poly = null, vr = null, target = ents;
+    for (const [code, val] of prs) {
+      if (code === 0) {
+        cur = new Ent(val);
+        if (val === "SECTION" || val === "ENDSEC") section = null;
+        else if (val === "BLOCK") { block = cur; block.items = []; target = block.items; }
+        else if (val === "ENDBLK") {
+          if (block !== null) blocks.set(block.get(2, ""), [[block.num(10), block.num(20)], block.items]);
+          block = null; target = ents;
+        }
+        else if (val === "VERTEX" && poly !== null) poly.vertices.push(cur);
+        else if (val === "SEQEND") poly = null;
+        else if (section === "ENTITIES" || section === "BLOCKS") { target.push(cur); if (val === "POLYLINE") poly = cur; }
+        continue;
+      }
+      if (cur === null) continue;
+      if (cur.kind === "SECTION" && code === 2) { section = val; continue; }
+      if (section === "HEADER") { if (code === 9) vr = val; else if (vr) header[vr] = val; continue; }
+      cur.codes.push([code, val]);
+    }
+    return [header, blocks, ents];
+  }
+
+  // --- placing what blocks hold ---
+  function compose(outer, inner) {
+    const [a, b, c, d, e, f] = inner, [A, B, C, D, E, F] = outer;
+    return [A * a + C * b, B * a + D * b, A * c + C * d, B * c + D * d, A * e + C * f + E, B * e + D * f + F];
+  }
+  const apply = (m, p) => [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
+  function turn(m, v) {
+    const x = m[0] * v[0] + m[2] * v[1], y = m[1] * v[0] + m[3] * v[1];
+    const n = Math.hypot(x, y) || 1.0;
+    return [x / n, y / n];
+  }
+  function flat(blocks, ents, m = [1, 0, 0, 1, 0, 0], depth = 0, out = []) {
+    for (const e of ents) {
+      if (e.kind === "INSERT" && depth < 16) {
+        const name = e.get(2, "");
+        if (!blocks.has(name)) continue;
+        const [[bx, by], items] = blocks.get(name);
+        const sx = e.num(41, 1.0) || 1.0, sy = e.num(42, 1.0) || 1.0;
+        const r = e.num(50, 0.0) * RAD, cs = Math.cos(r), sn = Math.sin(r);
+        const ix = e.num(10), iy = e.num(20);
+        let l = [cs * sx, sn * sx, -sn * sy, cs * sy, 0.0, 0.0];
+        l = [l[0], l[1], l[2], l[3], ix - (l[0] * bx + l[2] * by), iy - (l[1] * bx + l[3] * by)];
+        flat(blocks, items, compose(m, l), depth + 1, out);
+      } else out.push([e, m]);
+    }
+    return out;
+  }
+  function bulgePts(p, q, b) {
+    const th = 4 * Math.atan(b), c = dist(p, q);
+    if (Math.abs(b) < 1e-9 || c < 1e-12) return [];
+    const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+    const nx = -(q[1] - p[1]) / c, ny = (q[0] - p[0]) / c;
+    const h = c / 2 / Math.tan(th / 2);
+    const cx = mx + nx * h, cy = my + ny * h;
+    const a0 = Math.atan2(p[1] - cy, p[0] - cx), r = Math.hypot(p[0] - cx, p[1] - cy);
+    const n = Math.max(2, Math.ceil(Math.abs(th) / (Math.PI / 36)));
+    const out = [];
+    for (let k = 1; k < n; k++) out.push([cx + r * Math.cos(a0 + th * k / n), cy + r * Math.sin(a0 + th * k / n)]);
+    return out;
+  }
+  function polyPts(e, m) {
+    let pts = [], bul = [], closed;
+    if (e.kind === "POLYLINE") {
+      for (const v of e.vertices) {
+        if (Math.trunc(v.num(70, 0)) & 16) continue;               // (a spline's frame point, not on the line)
+        pts.push([v.num(10), v.num(20)]);
+        bul.push(v.num(42, 0.0));
+      }
+      closed = !!(Math.trunc(e.num(70, 0)) & 1);
+    } else {
+      const xs = [], ys = [];
+      for (const [c, v] of e.codes) { if (c === 10) xs.push(toFloat(v, NaN)); else if (c === 20) ys.push(toFloat(v, NaN)); }
+      const n = Math.min(xs.length, ys.length);
+      for (let i = 0; i < n; i++) pts.push([xs[i], ys[i]]);
+      bul = new Array(pts.length).fill(0.0);
+      let k = -1;
+      for (const [c, v] of e.codes) {
+        if (c === 10) k += 1;
+        else if (c === 42 && k >= 0 && k < bul.length) bul[k] = toFloat(v, NaN);
+      }
+      closed = !!(Math.trunc(e.num(70, 0)) & 1);
+    }
+    if (pts.length > 2 && dist(pts[0], pts[pts.length - 1]) < 1e-9) { pts = pts.slice(0, -1); bul = bul.slice(0, -1); closed = true; }
+    const full = [], n = pts.length;
+    for (let i = 0; i < n; i++) {
+      full.push(pts[i]);
+      if (i + 1 < n || closed) full.push(...bulgePts(pts[i], pts[(i + 1) % n], bul[i]));
+    }
+    return [full.map(p => apply(m, p)), closed];
+  }
+
+  // --- reading an Optitex Illustrator export (.ai: "OptiCad Adobe Export", Illustrator 3/5 PostScript text) ---
+  // Its layers: CUT (each piece's cut line), SEW (its sew line), DRAW (grain and internal lines), all in PostScript
+  // points (1/72 inch: 0.3528 mm; the "Area" each piece is labelled with is its sew line's area at that scale) with y up,
+  // as the DXF. Each path names its piece (%AI3_Note). Optitex writes no notches, drill holes or mirror lines into it.
+  const AI_CURVE_MM = 0.05;                                         // (a curve made lines: within 0.05 mm of it)
+  const AI_NUM = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+  function isAi(text) {                // (an Illustrator 3-8 file: PostScript text with Illustrator's comments)
+    const head = text.slice(0, 6000);
+    return head.replace(/^\s+/, "").startsWith("%!PS-Adobe") && (head.includes("%AI5_") || head.includes("%AI3_") || head.includes("Adobe Illustrator"));
+  }
+  function aiBezier(p0, p1, p2, p3) {  // (as many even steps as keep each within AI_CURVE_MM of the curve)
+    const ax = p0[0] - 2 * p1[0] + p2[0], ay = p0[1] - 2 * p1[1] + p2[1];
+    const bx = p1[0] - 2 * p2[0] + p3[0], by = p1[1] - 2 * p2[1] + p3[1];
+    const dd = Math.max(Math.sqrt(ax * ax + ay * ay), Math.sqrt(bx * bx + by * by));
+    const n = Math.min(200, Math.max(1, Math.ceil(Math.sqrt(0.75 * dd / AI_CURVE_MM))));
+    const out = [];
+    for (let i = 1; i < n; i++) {
+      const t = i / n, u = 1 - t;
+      const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+      out.push([a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]]);
+    }
+    out.push(p3);
+    return out;
+  }
+  function area(poly) {
+    const n = poly.length; let a = 0.0;
+    for (let i = 0; i < n; i++) a += poly[i][0] * poly[(i + 1) % n][1] - poly[(i + 1) % n][0] * poly[i][1];
+    return Math.abs(a) / 2;
+  }
+  function readAi(text) {
+    const pieces = [], marks = [], cutLines = [], pieceGrp = [], pieceLayer = [], markGrp = [];
+    const names = [], groups = new Map(), areas = new Map(), sews = new Map();
+    const layers = [], closedOps = ["s", "f", "F", "b", "B", "n"];
+    let note = "", label = "", path = [], skip = 0;
+    const grp = () => { if (!groups.has(note)) { groups.set(note, names.length); names.push(note); } return groups.get(note); };
+    const inner = line => line.slice(line.indexOf("(") + 1, line.lastIndexOf(")")).trim();
+    for (const raw of text.split(/\r\n|\n|\r/)) {
+      const line = raw.trim();
+      if (line.startsWith("%")) {
+        if (["%%BeginProlog", "%%BeginSetup", "%%BeginResource", "%%BeginProcSet"].some(x => line.startsWith(x))) skip += 1;
+        else if (["%%EndProlog", "%%EndSetup", "%%EndResource", "%%EndProcSet"].some(x => line.startsWith(x))) skip = Math.max(0, skip - 1);
+        else if (line.startsWith("%AI3_Note:")) note = line.slice(10).trim();
+        continue;
+      }
+      const tok = line ? line.split(/\s+/) : [];
+      if (skip || !tok.length) continue;
+      const op = tok[tok.length - 1];
+      if (op === "Lb") layers.push("");
+      else if (op === "LB") { if (layers.length) layers.pop(); }
+      else if (op === "Ln" && line.includes("(") && line.includes(")")) { if (layers.length) layers[layers.length - 1] = inner(line); }
+      else if (op === "Tx" && line.includes("(") && line.includes(")")) {
+        const said = inner(line);
+        if (said.startsWith("Piece Name:")) label = said.slice(11).trim();
+        else if (said.startsWith("Area:") && label) {
+          const v = said.slice(5).split("sq.m").join("").trim();
+          if (AI_NUM.test(v)) areas.set(label, Number(v));
+        }
+      } else if (tok.slice(0, -1).every(t => AI_NUM.test(t))) {
+        const v = tok.slice(0, -1).map(t => Number(t) * 25.4 / 72);
+        const cur = path.length ? path[path.length - 1] : null;
+        if (op === "m" && v.length === 2) path = [[v[0], v[1]]];
+        else if ((op === "l" || op === "L") && v.length === 2 && cur !== null) path.push([v[0], v[1]]);
+        else if ((op === "c" || op === "C") && v.length === 6 && cur !== null) path.push(...aiBezier(cur, [v[0], v[1]], [v[2], v[3]], [v[4], v[5]]));
+        else if ((op === "v" || op === "V") && v.length === 4 && cur !== null) path.push(...aiBezier(cur, cur, [v[0], v[1]], [v[2], v[3]]));
+        else if ((op === "y" || op === "Y") && v.length === 4 && cur !== null) path.push(...aiBezier(cur, [v[0], v[1]], [v[2], v[3]], [v[2], v[3]]));
+        else if (["S", "s", "F", "f", "B", "b", "N", "n"].includes(op) && !v.length) {
+          let pts = [];
+          for (const p of path) if (!pts.length || dist(p, pts[pts.length - 1]) > 1e-9) pts.push(p);
+          let closed = closedOps.includes(op);
+          if (pts.length > 2 && dist(pts[0], pts[pts.length - 1]) < 1e-6) { pts = pts.slice(0, -1); closed = true; }
+          let layer = "";
+          for (let i = layers.length - 1; i >= 0; i--) if (layers[i]) { layer = layers[i]; break; }
+          layer = layer.toUpperCase();
+          if (layer === "CUT") {
+            if (closed && pts.length >= 3) { pieces.push(pts); pieceGrp.push(grp()); pieceLayer.push("1"); }
+            else if (pts.length >= 2) cutLines.push(closed ? pts.concat(pts.slice(0, 1)) : pts);
+          } else if (pts.length >= 2) {
+            marks.push(closed ? pts.concat(pts.slice(0, 1)) : pts); markGrp.push(grp());
+            if (layer === "SEW" && closed && pts.length >= 3) { if (!sews.has(note)) sews.set(note, []); sews.get(note).push(pts); }
+          }
+          path = [];
+        }
+      }
+    }
+    // (halves drawn on a fold, with no mirror line to unfold them by: their labelled area twice their sew line's)
+    const halves = [];
+    for (const n of pieceGrp) {
+      const nm = names[n], short = nm.replace(/_\d+$/, "");
+      if (areas.has(nm) && sews.has(nm) && !halves.includes(short)) {
+        const a = Math.max(...sews.get(nm).map(p => area(p))) / 1e6;
+        if (Math.abs(areas.get(nm) - 2 * a) < 0.05 * areas.get(nm)) halves.push(short);
+      }
+    }
+    return { units: 4, k: 1.0, pieces, notches: [], drills: [], marks, pieceGrp, pieceLayer, drillGrp: [], markGrp, folds: new Map(),
+             cut_lines: cutLines, ai: true, names, halves };
+  }
+
+  // --- the pattern ---
+  function readPattern(text) {
+    if (isAi(text)) return readAi(text);
+    if (text.startsWith("%PDF")) throw new Error("this .ai is a PDF (Illustrator 9 or later) - export it from Optitex again, or as DXF");
+    const [header, blocks, ents] = entities(pairs(text));
+    const code = Math.trunc(toFloat(header["$INSUNITS"] || 0, 0));
+    const k = UNITS[code] !== undefined ? UNITS[code] : 1.0;
+    const pieces = [], notches = [], drills = [], marks = [];
+    // (which top-level entity - in Optitex, which piece - each came from; a piece's mirror lines)
+    const pieceGrp = [], pieceLayer = [], drillGrp = [], markGrp = [], folds = new Map();
+    for (let g = 0; g < ents.length; g++) for (const [e, m] of flat(blocks, [ents[g]])) {
+      const L = e.layer;
+      if (CUT_LAYERS.has(L) && (e.kind === "POLYLINE" || e.kind === "LWPOLYLINE")) {
+        const [pts, closed] = polyPts(e, m);
+        if (closed && pts.length >= 3) { pieces.push(pts); pieceGrp.push(g); pieceLayer.push(L); }
+        else if (pts.length >= 2) { marks.push(pts); markGrp.push(g); }
+      } else if (CUT_LAYERS.has(L) && e.kind === "CIRCLE") {
+        drills.push([apply(m, [e.num(10), e.num(20)]), e.num(40) * Math.hypot(m[0], m[1])]); drillGrp.push(g);
+      } else if (NOTCH_LAYERS.has(L)) {
+        if (e.kind === "POINT") {
+          const z = e.num(30, 0.0) * k;
+          let way = null;
+          if (e.codes.some(([c]) => c === 50)) {
+            const a = e.num(50) * RAD;
+            way = turn(m, [Math.cos(a), Math.sin(a)]);
+          }
+          const wd = e.num(230, 0.0) * k;                          // (Optitex: z the notch's depth, 230 its width - a T's bar)
+          notches.push({ at: apply(m, [e.num(10), e.num(20)]), depth: (z > 0 && z <= 50) ? z : null, way,
+                         width: (wd > 0 && wd <= 50 && Math.abs(wd - 1.0) > 1e-9) ? wd : null, grp: g });
+        } else if (e.kind === "LINE") {
+          notches.push({ line: [apply(m, [e.num(10), e.num(20)]), apply(m, [e.num(11), e.num(21)])], grp: g });
+        }
+      } else if (DRILL_LAYERS.has(L) && (e.kind === "POINT" || e.kind === "CIRCLE")) {
+        drills.push([apply(m, [e.num(10), e.num(20)]), null]); drillGrp.push(g);
+      } else if (MARK_LAYERS.has(L)) {
+        if (e.kind === "POLYLINE" || e.kind === "LWPOLYLINE") {
+          const [pts, closed] = polyPts(e, m);
+          marks.push(closed ? pts.concat(pts.slice(0, 1)) : pts); markGrp.push(g);
+        } else if (e.kind === "LINE") {
+          const a = apply(m, [e.num(10), e.num(20)]), b = apply(m, [e.num(11), e.num(21)]);
+          marks.push([a, b]); markGrp.push(g);
+          if (L === "6" && dist(a, b) > 1e-9) { if (!folds.has(g)) folds.set(g, []); folds.get(g).push([a, b]); }
+        }
+      }
+    }
+    return { units: code, k, pieces, notches, drills, marks, pieceGrp, pieceLayer, drillGrp, markGrp, folds };
+  }
+
+  // --- a half piece drawn on a fold ---
+  function reflect(a, b, p) {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy);
+    const fx = a[0] + t * dx, fy = a[1] + t * dy;
+    return [2 * fx - p[0], 2 * fy - p[1]];
+  }
+  function reflectDir(a, b, v) {
+    const [dx, dy] = unit([b[0] - a[0], b[1] - a[1]]);
+    const d = v[0] * dx + v[1] * dy;
+    return [2 * d * dx - v[0], 2 * d * dy - v[1]];
+  }
+  function offLine(a, b, p) {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    return Math.abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / (Math.hypot(dx, dy) || 1e-18);
+  }
+  function unfoldPoly(poly, a, b, tol) {
+    const n = poly.length;
+    const on = poly.map(p => offLine(a, b, p) < tol);
+    if (n < 3 || on.every(x => x)) return null;
+    let j = null;
+    for (let jj = 0; jj < n; jj++) if (on[jj] && on[(jj + 1) % n]) { j = jj; break; }
+    if (j === null) return null;
+    let s = j, e = (j + 1) % n;
+    while (on[pmod(s - 1, n)] && pmod(s - 1, n) !== e) s = pmod(s - 1, n);
+    while (on[(e + 1) % n] && (e + 1) % n !== s) e = (e + 1) % n;
+    const chain = [poly[e]]; let i = e;
+    while (i !== s) { i = (i + 1) % n; chain.push(poly[i]); }
+    const back = chain.slice().reverse().map(p => reflect(a, b, p));
+    return chain.concat(back.slice(1, -1));
+  }
+  function unfold(pat) {
+    const tol = 0.02 / pat.k;
+    const pieces = pat.pieces.slice(), used = new Map();
+    pat.pieces.forEach((pts, n) => {
+      const g = pat.pieceGrp[n];
+      if (pat.pieceLayer[n] !== "1" || used.has(g)) return;
+      for (const [a, b] of (pat.folds.get(g) || [])) {
+        const full = unfoldPoly(pts, a, b, tol);
+        if (full) { pieces[n] = full; used.set(g, [a, b]); break; }
+      }
+    });
+    pat.pieces.forEach((pts, n) => {                            // (cut-outs inside a piece made whole)
+      const g = pat.pieceGrp[n];
+      if (pat.pieceLayer[n] === "1" || !used.has(g)) return;
+      const [a, b] = used.get(g);
+      const full = unfoldPoly(pts, a, b, tol);
+      if (full) pieces[n] = full;
+      else pieces.push(pts.slice().reverse().map(p => reflect(a, b, p)));
+    });
+    const notches = pat.notches.slice();
+    for (const nt of pat.notches) {
+      if (!used.has(nt.grp)) continue;
+      const [a, b] = used.get(nt.grp);
+      if (nt.line) {
+        if (nt.line.every(p => offLine(a, b, p) < tol)) continue;
+        notches.push({ line: nt.line.map(p => reflect(a, b, p)), grp: null });
+      } else {
+        if (offLine(a, b, nt.at) < tol) continue;               // (on the fold: one notch, not two)
+        notches.push(Object.assign({}, nt, { at: reflect(a, b, nt.at), way: nt.way != null ? reflectDir(a, b, nt.way) : null, grp: null }));
+      }
+    }
+    const drills = pat.drills.slice();
+    pat.drills.forEach(([c, r], n) => {
+      const g = pat.drillGrp[n];
+      if (used.has(g) && offLine(used.get(g)[0], used.get(g)[1], c) >= tol) drills.push([reflect(used.get(g)[0], used.get(g)[1], c), r]);
+    });
+    const marks = pat.marks.slice();
+    pat.marks.forEach((pts, n) => {
+      const g = pat.markGrp[n];
+      if (!used.has(g)) return;
+      const [a, b] = used.get(g);
+      if (pts.every(p => offLine(a, b, p) < tol)) return;       // (the fold line itself, or a line along it)
+      if (pts.length > 3 && dist(pts[0], pts[pts.length - 1]) < 1e-9) {
+        const full = unfoldPoly(pts.slice(0, -1), a, b, tol);
+        if (full) { marks[n] = full.concat(full.slice(0, 1)); return; }
+      }
+      marks.push(pts.slice().reverse().map(p => reflect(a, b, p)));
+    });
+    return Object.assign({}, pat, { pieces, notches, drills, marks, unfolded: used.size });
+  }
+  function inside(poly, p) {
+    const [x, y] = p; let c = false; const n = poly.length;
+    for (let i = 0; i < n; i++) {
+      const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % n];
+      if ((y1 > y) !== (y2 > y) && x < x1 + (y - y1) * (x2 - x1) / (y2 - y1)) c = !c;
+    }
+    return c;
+  }
+  function foot(a, b, q) {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const L2 = (dx * dx + dy * dy) || 1e-18;
+    const t = Math.max(0.0, Math.min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2));
+    const f = [a[0] + t * dx, a[1] + t * dy];
+    return [t, f, dist(f, q)];
+  }
+  function unit(v) {
+    const n = Math.hypot(v[0], v[1]);
+    return n > 1e-12 ? [v[0] / n, v[1] / n] : [0.0, 0.0];
+  }
+  function cmpTuple(A, B) {
+    const a = [A[0], A[1][0], A[1][1], A[2][0], A[2][1]], b = [B[0], B[1][0], B[1][1], B[2][0], B[2][1]];
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
+    return 0;
+  }
+  function notched(poly, cs, half) {
+    const n = poly.length;
+    let cum = [0.0];
+    for (let i = 0; i < n; i++) cum.push(cum[cum.length - 1] + dist(poly[i], poly[(i + 1) % n]));
+    const P = cum[cum.length - 1];
+    if (P <= 0) return poly.slice();
+    let ev = [];
+    for (const [i, t, f, way, depth] of cs) {
+      const sp = cum[i] + t * (cum[i + 1] - cum[i]);
+      ev.push([sp, f, [f[0] + way[0] * depth, f[1] + way[1] * depth]]);
+    }
+    // (start at a corner no V covers)
+    const covered = x => half ? ev.some(([sp]) => Math.min(pmod(x - sp, P), pmod(sp - x, P)) < half - 1e-9) : false;
+    let j = 0;
+    for (let jj = 0; jj < n; jj++) if (!covered(cum[jj])) { j = jj; break; }
+    poly = poly.slice(j).concat(poly.slice(0, j));
+    const shift = cum[j];
+    cum = [0.0];
+    for (let i = 0; i < n; i++) cum.push(cum[cum.length - 1] + dist(poly[i], poly[(i + 1) % n]));
+    ev = ev.map(([sp, f, tip]) => [pmod(sp - shift, P), f, tip]).sort(cmpTuple);
+    const at = x => {
+      x = Math.min(Math.max(x, 0.0), P);
+      let idx = n - 1;
+      for (let i = 0; i < n; i++) if (cum[i + 1] >= x) { idx = i; break; }
+      const i = Math.max(0, Math.min(n - 1, idx));
+      const seg = cum[i + 1] - cum[i];
+      const u = seg > 1e-12 ? (x - cum[i]) / seg : 0.0;
+      const a = poly[i], b = poly[(i + 1) % n];
+      return [a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])];
+    };
+    const cuts = []; let lastEnd = -1.0;
+    for (const [sp, f, tip] of ev) {
+      if (half && sp - half > lastEnd + 1e-9 && sp + half < P) {
+        cuts.push([sp - half, sp + half, [at(sp - half), tip, at(sp + half)]]);
+        lastEnd = sp + half;
+      } else {
+        cuts.push([sp, sp, [f, tip, f]]);                            // (a slit: in and back out along itself)
+        lastEnd = Math.max(lastEnd, sp);
+      }
+    }
+    const out = []; let e = 0, skip = -1.0;
+    for (let i = 0; i < n; i++) {
+      while (e < cuts.length && cuts[e][0] <= cum[i] + 1e-9 && i > 0) {
+        out.push(...cuts[e][2]); skip = Math.max(skip, cuts[e][1]); e += 1;
+      }
+      if (!(cum[i] < skip - 1e-9)) out.push(poly[i]);
+    }
+    while (e < cuts.length) { out.push(...cuts[e][2]); e += 1; }
+    return out;
+  }
+  function convert(pat, s) {
+    if (s.unfold !== false) pat = unfold(pat);
+    const k = pat.k, tol = 0.2 / k, pieces = pat.pieces;
+    const cuts = pieces.map(() => []);
+    const seen = []; let made = 0, twins = 0;
+    for (const nt of pat.notches) {
+      const q = nt.line ? nt.line[0] : nt.at;
+      const ends = nt.line ? nt.line : [q];
+      let best = null;
+      pieces.forEach((poly, n) => {
+        for (let i = 0; i < poly.length; i++) for (const e of ends) {
+          const [t, f, d] = foot(poly[i], poly[(i + 1) % poly.length], e);
+          if (best === null || d < best[0]) best = [d, n, i, t, f, e];
+        }
+      });
+      if (best === null || best[0] > tol) { twins += 1; continue; }   // (the sew line's copy, or on no piece)
+      const [, n, i, t, f, mouth] = best;
+      if (seen.some(g => dist(f, g) < 0.05 / k)) continue;            // (given twice at one place: cut once)
+      seen.push(f);
+      const poly = pieces[n], L = poly.length;
+      const a = poly[i], b = poly[(i + 1) % L];
+      const eps = 0.01 / k;
+      const ins = v => inside(poly, [f[0] + v[0] * eps, f[1] + v[1] * eps]);
+      let way, depth;
+      if (nt.line) {
+        const other = mouth === nt.line[0] ? nt.line[1] : nt.line[0];
+        way = unit([other[0] - f[0], other[1] - f[1]]); depth = dist(other, f) * k;
+        if (!ins(way)) { way = null; depth = null; }
+      } else {
+        way = nt.way; depth = nt.depth;
+        if (way != null && !ins(way)) way = null;
+      }
+      if (way == null) {
+        const [tx, ty] = unit([b[0] - a[0], b[1] - a[1]]);
+        let cands = [[-ty, tx], [ty, -tx]];
+        // (at a corner: halfway between its two sides)
+        const atEnd = dist(f, b) < 1e-6 / k || t >= 1 - 1e-9;
+        const atStart = dist(f, a) < 1e-6 / k || t <= 1e-9;
+        if (atEnd || atStart) {
+          const pPrev = atStart ? poly[pmod(i - 1, L)] : a;
+          const pNext = atStart ? b : poly[(i + 2) % L];
+          const corner = atStart ? a : b;
+          const u = unit([pPrev[0] - corner[0], pPrev[1] - corner[1]]), w = unit([pNext[0] - corner[0], pNext[1] - corner[1]]);
+          const bis = unit([u[0] + w[0], u[1] + w[1]]);
+          if (!(bis[0] === 0 && bis[1] === 0)) cands = [bis, [-bis[0], -bis[1]], ...cands];
+        }
+        way = cands.find(c => ins(c)) || cands[0];
+      }
+      depth = (depth || s.depth_mm) / k;
+      const width = (nt.width || s.t_width_mm) / k;
+      cuts[n].push([i, t, f, way, depth, width]);
+      made += 1;
+    }
+    const outPieces = [], lines = (pat.cut_lines || []).map(p => p.slice());   // (an Illustrator file's open CUT paths)
+    const half = s.notch === "v" ? s.v_width_mm / 2 / k : 0.0;
+    pieces.forEach((poly, idx) => {
+      let cs = cuts[idx];
+      if (s.notch === "t") {
+        // a T: its stem cut in from the edge, its bar across the stem's end - each a line of its own; the outline left whole
+        for (const [, , f, way, depth, width] of cs) {
+          const tip = [f[0] + way[0] * depth, f[1] + way[1] * depth], h = width / 2;
+          lines.push([f, tip]);
+          lines.push([[tip[0] - way[1] * h, tip[1] + way[0] * h], [tip[0] + way[1] * h, tip[1] - way[0] * h]]);
+        }
+        cs = [];
+      }
+      const pts = notched(poly, cs, half);
+      const clean = [];
+      for (const p of pts) if (!clean.length || dist(p, clean[clean.length - 1]) > 1e-7) clean.push(p);
+      if (clean.length > 1 && dist(clean[0], clean[clean.length - 1]) <= 1e-7) clean.pop();
+      outPieces.push(clean);
+    });
+    const drills = pat.drills.map(([c, r]) => [c, r ? r : s.drill_mm / 2 / k]);
+    return { pieces: outPieces, lines, drills, marks: s.marks ? pat.marks : [], made, twins, unfolded: pat.unfolded || 0 };
+  }
+
+  // --- writing the DXF LightBurn opens ---
+  function fmt(x) { const s = x.toFixed(6); return (Object.is(x, -0) ? "-" : "") + s; }
+  function writeDxf(res, units) {
+    const L = [];
+    const w = (c, v) => { L.push(String(c), String(v)); };
+    w(0, "SECTION"); w(2, "HEADER"); w(9, "$ACADVER"); w(1, "AC1009"); w(9, "$INSUNITS"); w(70, units || 4); w(0, "ENDSEC");
+    w(0, "SECTION"); w(2, "TABLES"); w(0, "TABLE"); w(2, "LAYER"); w(70, 2);
+    for (const [name, colour] of [["CUT", 1], ["MARK", 5]]) { w(0, "LAYER"); w(2, name); w(70, 0); w(62, colour); w(6, "CONTINUOUS"); }
+    w(0, "ENDTAB"); w(0, "ENDSEC");
+    w(0, "SECTION"); w(2, "ENTITIES");
+    const poly = (pts, layer, colour, closed) => {
+      w(0, "POLYLINE"); w(8, layer); w(62, colour); w(66, 1); w(10, fmt(0)); w(20, fmt(0)); w(30, fmt(0)); w(70, closed ? 1 : 0);
+      for (const [x, y] of pts) { w(0, "VERTEX"); w(8, layer); w(10, fmt(x)); w(20, fmt(y)); w(30, fmt(0)); }
+      w(0, "SEQEND"); w(8, layer);
+    };
+    for (const pts of res.pieces) poly(pts, "CUT", 1, true);
+    for (const pts of res.lines || []) poly(pts, "CUT", 1, false);
+    for (const [[x, y], r] of res.drills) { w(0, "CIRCLE"); w(8, "CUT"); w(62, 1); w(10, fmt(x)); w(20, fmt(y)); w(30, fmt(0)); w(40, fmt(r)); }
+    for (const pts of res.marks) poly(pts, "MARK", 5, false);
+    w(0, "ENDSEC"); w(0, "EOF");
+    return L.join("\r\n") + "\r\n";
+  }
+  function run(text, s) {
+    const pat = readPattern(text);
+    if (!pat.pieces.length && pat.ai) throw new Error("no closed cut line on a CUT layer in this Illustrator file");
+    if (!pat.pieces.length) throw new Error("no piece's cut line in it (layer 1) - export it from Optitex as DXF, AAMA or ASTM");
+    const res = convert(pat, s);
+    if (pat.ai) {
+      const said = `${res.pieces.length} pieces` + (res.lines.length ? `, ${res.lines.length} cut lines` : "")
+        + (res.marks.length ? `, ${res.marks.length} marked lines` : "")
+        + " - Illustrator export: no notches (export DXF from Optitex for them)"
+        + (pat.halves.length ? `; halves, not unfolded (no fold line in it): ${pat.halves.join(", ")}` : "");
+      return { dxf: writeDxf(res, pat.units), said, res, pat };
+    }
+    const said =`${res.pieces.length} pieces` + (res.unfolded ? ` (${res.unfolded} unfolded)` : "") + `, ${res.made} notches cut`
+      + (res.drills.length ? `, ${res.drills.length} drill holes` : "")
+      + (res.marks.length ? `, ${res.marks.length} marked lines` : "")
+      + (res.twins ? ` (${res.twins} sew-line notches left out)` : "");
+    return { dxf: writeDxf(res, pat.units), said, res, pat };
+  }
+  const outName = name => name.replace(/\.[^.\\/]*$/, "") + " - LightBurn.dxf";
+  return { DEFAULTS, run, outName };
+})();
+if (typeof module !== "undefined") module.exports = OTL;
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const KEY = "otl-settings";
+  const s = Object.assign({}, OTL.DEFAULTS);
+  try { const saved = JSON.parse(localStorage.getItem(KEY) || "{}"); for (const k in s) if (k in saved) s[k] = saved[k]; } catch (_) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {} };
+
+  // A small example piece, shown until a real file is dropped in: a cut line, three notches and their sew-line twins,
+  // a drill hole and the sew line.
+  const SAMPLE = (() => {
+    const L = [];
+    const w = (...a) => { for (let i = 0; i < a.length; i += 2) L.push(String(a[i]), String(a[i + 1])); };
+    const lw = (layer, pts) => { w(0, "LWPOLYLINE", 8, layer, 90, pts.length, 70, 1); for (const [x, y] of pts) w(10, x, 20, y); };
+    const notch = (x, y, ang) => w(0, "POINT", 8, "4", 10, x, 20, y, 30, 7, 50, ang, 230, 5);
+    w(0, "SECTION", 2, "ENTITIES");
+    lw("1", [[0, 0], [220, 0], [220, 160], [170, 205], [50, 205], [0, 160]]);
+    lw("14", [[10, 10], [210, 10], [210, 156], [166, 195], [54, 195], [10, 156]]);
+    notch(110, 0, 90); notch(220, 80, 180); notch(0, 80, 0); notch(110, 205, 270);
+    notch(110, 10, 90); notch(210, 80, 180);
+    w(0, "POINT", 8, "13", 10, 110, 20, 105);
+    w(0, "LINE", 8, "7", 10, 110, 20, 40, 11, 110, 21, 170);
+    w(0, "ENDSEC", 0, "EOF");
+    return L.join("\n");
+  })();
+
+  const files = [];                      // {name, text, out, said, err, res, example}
+  let selected = 0;
+
+  function convertAll() {
+    for (const f of files) {
+      try { const r = OTL.run(f.text, s); f.out = r.dxf; f.said = r.said; f.res = r.res; f.err = null; }
+      catch (e) { f.out = null; f.res = null; f.err = "Not converted: " + e.message; }
+    }
+    render();
+  }
+
+  // --- saving files: a plain download when opened as a file; through the viewer (as a .zip) when published on claude.ai
+  const inViewer = !!(window.claude && window.claude.use);
+  let downloads = null;
+  if (inViewer) window.claude.use("downloads").then(d => { downloads = d; render(); }).catch(() => {});
+
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function makeZip(list) {
+    const enc = new TextEncoder(), parts = [], central = []; let off = 0, cd = 0;
+    const d = new Date();
+    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    for (const f of list) {
+      const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true);
+      h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), name, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(10, 0, true); c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true);
+      c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true);
+      c.setUint32(42, off, true);
+      central.push(new Uint8Array(c.buffer), name);
+      off += 30 + name.length + data.length; cd += 46 + name.length;
+    }
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, list.length, true); e.setUint16(10, list.length, true);
+    e.setUint32(12, cd, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...central, new Uint8Array(e.buffer)]);
+  }
+  function uniqueNames(list) {
+    const used = new Map();
+    return list.map(f => {
+      let n = f.name; const c = used.get(n) || 0; used.set(n, c + 1);
+      if (c) n = n.replace(/\.dxf$/, ` (${c + 1}).dxf`);
+      return { name: n, data: f.data };
+    });
+  }
+  async function offer(list, zipName) {
+    const msg = $("msg"); msg.classList.remove("err");
+    if (downloads) {
+      try {
+        await downloads.save({ filename: zipName, data: makeZip(uniqueNames(list)) });
+        msg.textContent = "Saved " + zipName + ". Unzip it and open the DXF in LightBurn.";
+      } catch (e) {
+        if (e && e.code === "declined") msg.textContent = "Not saved.";
+        else { msg.classList.add("err"); msg.textContent = "Saving is not available here" + (e && e.code ? " (" + e.code + ")" : "") + "."; }
+      }
+      return;
+    }
+    if (inViewer) { msg.classList.add("err"); msg.textContent = "Saving files is not available in this view. Open the HTML file in a browser instead."; return; }
+    const one = (f) => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([f.data], { type: "application/dxf" }));
+      a.download = f.name; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    };
+    if (list.length === 1) one(list[0]);
+    else { const a = document.createElement("a"); a.href = URL.createObjectURL(makeZip(uniqueNames(list))); a.download = zipName; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+    msg.textContent = list.length === 1 ? "Saved " + list[0].name + " to your downloads." : "Saved " + zipName + " to your downloads.";
+  }
+  const base = name => name.replace(/\.[^.\\/]*$/, "");
+
+  // --- the page ---
+  function render() {
+    for (const b of document.querySelectorAll("#notchSeg button")) b.setAttribute("aria-pressed", String(b.dataset.v === s.notch));
+    $("notchHint").textContent = {
+      t: "A cut in from the edge and a bar across its end, each a line of its own. The outline stays whole.",
+      slit: "A slit cut into the cut line: in and back out.",
+      v: "A V cut into the cut line. Two V's too close together become slits.",
+    }[s.notch];
+    $("row-t").classList.toggle("dim", s.notch !== "t");
+    $("row-v").classList.toggle("dim", s.notch !== "v");
+    for (const k of ["t_width_mm", "v_width_mm", "depth_mm", "drill_mm"]) if (document.activeElement !== $(k)) $(k).value = s[k];
+    $("marks").checked = !!s.marks;
+    $("unfold").checked = s.unfold !== false;
+
+    const zipMode = !!downloads;
+    const box = $("files"); box.textContent = "";
+    files.forEach((f, i) => {
+      const el = document.createElement("div");
+      el.className = "file"; el.setAttribute("role", "option"); el.tabIndex = 0;
+      el.setAttribute("aria-selected", String(i === selected));
+      const nm = document.createElement("div"); nm.className = "name"; nm.textContent = f.name;
+      if (f.example) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "Example"; nm.appendChild(t); }
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn";
+      btn.textContent = zipMode ? "Download .zip" : "Download .dxf"; btn.disabled = !f.out; btn.hidden = !f.out;
+      btn.addEventListener("click", ev => { ev.stopPropagation(); offer([{ name: OTL.outName(f.name), data: f.out }], base(f.name) + " - LightBurn.zip"); });
+      const said = document.createElement("div"); said.className = "said" + (f.err ? " err" : ""); said.textContent = f.err || f.said;
+      el.append(nm, btn, said);
+      const pickThis = () => { selected = i; render(); };
+      el.addEventListener("click", pickThis);
+      el.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pickThis(); } });
+      box.appendChild(el);
+    });
+    const good = files.filter(f => f.out && !f.example);
+    $("dlAll").hidden = good.length < 2;
+    $("dlAll").textContent = `Download all ${good.length} (.zip)`;
+    draw();
+  }
+
+  function draw() {
+    const cv = $("cv"), css = getComputedStyle(document.documentElement);
+    const col = n => css.getPropertyValue(n).trim();
+    const W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = col("--surface"); g.fillRect(0, 0, W, H);
+    const f = files[selected];
+    $("stageTitle").textContent = f ? OTL.outName(f.name) : "Preview";
+    $("footR").textContent = "";
+    if (!f || !f.res) {
+      g.fillStyle = col("--muted"); g.font = "14px " + col("--body"); g.textAlign = "center";
+      g.fillText(f && f.err ? "This file could not be converted." : "Drop a pattern file to see it here.", W / 2, H / 2);
+      return;
+    }
+    const r = f.res;
+    const k = r.pat_k || 1;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const grow = p => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; };
+    r.pieces.forEach(p => p.forEach(grow)); r.lines.forEach(p => p.forEach(grow)); r.marks.forEach(p => p.forEach(grow));
+    r.drills.forEach(([c]) => grow(c));
+    const pad = 28, sw = Math.max(x1 - x0, 1e-6), sh = Math.max(y1 - y0, 1e-6);
+    const sc = Math.min((W - 2 * pad) / sw, (H - 2 * pad) / sh);
+    const ox = (W - sw * sc) / 2 - x0 * sc, oy = (H + sh * sc) / 2 + y0 * sc;
+    const X = x => ox + x * sc, Y = y => oy - y * sc;
+    // the 10 mm grid (drawn only when it is not too fine to read)
+    const step = 10 / k;
+    if (step * sc >= 5) {
+      g.strokeStyle = col("--grid"); g.lineWidth = 1; g.beginPath();
+      for (let x = Math.floor(x0 / step) * step; x <= x1 + step; x += step) { g.moveTo(Math.round(X(x)) + .5, 0); g.lineTo(Math.round(X(x)) + .5, H); }
+      for (let y = Math.floor(y0 / step) * step; y <= y1 + step; y += step) { g.moveTo(0, Math.round(Y(y)) + .5); g.lineTo(W, Math.round(Y(y)) + .5); }
+      g.stroke();
+      $("footL").textContent = "Grid 10 mm";
+    } else $("footL").textContent = "Grid hidden at this scale";
+    const path = (pts, closed) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); if (closed) g.closePath(); g.stroke(); };
+    g.lineJoin = "round"; g.lineCap = "round";
+    g.strokeStyle = col("--mark"); g.lineWidth = 1; g.setLineDash([5, 4]);
+    r.marks.forEach(p => path(p, false));
+    g.setLineDash([]);
+    g.strokeStyle = col("--cut"); g.lineWidth = 1.4;
+    r.pieces.forEach(p => path(p, true));
+    r.lines.forEach(p => path(p, false));
+    r.drills.forEach(([c, rad]) => { g.beginPath(); g.arc(X(c[0]), Y(c[1]), Math.max(rad * sc, 1.5), 0, Math.PI * 2); g.stroke(); });
+    const mm = v => (v * k).toFixed(0);
+    $("footR").textContent = `${mm(sw)} × ${mm(sh)} mm`;
+  }
+
+  async function addFiles(list) {
+    const fresh = [];
+    for (const file of list) {
+      const buf = await file.arrayBuffer();
+      let text;
+      try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (_) { text = new TextDecoder("latin1").decode(buf); }
+      fresh.push({ name: file.name, text });
+    }
+    if (!fresh.length) return;
+    for (let i = files.length - 1; i >= 0; i--) if (files[i].example) files.splice(i, 1);
+    selected = files.length;
+    files.push(...fresh);
+    $("msg").textContent = ""; $("msg").classList.remove("err");
+    convertAll();
+  }
+
+  // the example's units: the preview grid is in mm, the pattern's units are in its header (mm when none)
+  const _run = OTL.run;
+  OTL.run = (text, st) => { const r = _run(text, st); r.res.pat_k = r.pat.k; return r; };
+
+  // --- wiring ---
+  const drop = $("drop"), pick = $("pick");
+  drop.addEventListener("click", () => pick.click());
+  drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick.click(); } });
+  pick.addEventListener("change", () => { addFiles([...pick.files]); pick.value = ""; });
+  for (const t of ["dragenter", "dragover"]) drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); });
+  for (const t of ["dragleave", "drop"]) drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); });
+  drop.addEventListener("drop", e => addFiles([...(e.dataTransfer ? e.dataTransfer.files : [])]));
+  window.addEventListener("dragover", e => e.preventDefault());
+  window.addEventListener("drop", e => { e.preventDefault(); if (e.target !== drop && !drop.contains(e.target)) addFiles([...(e.dataTransfer ? e.dataTransfer.files : [])]); });
+
+  for (const b of document.querySelectorAll("#notchSeg button")) b.addEventListener("click", () => { s.notch = b.dataset.v; save(); convertAll(); });
+  for (const k of ["t_width_mm", "v_width_mm", "depth_mm", "drill_mm"]) {
+    $(k).addEventListener("input", () => { const v = parseFloat($(k).value); if (v > 0 && isFinite(v)) { s[k] = v; save(); convertAll(); } });
+    $(k).addEventListener("blur", () => render());
+  }
+  $("marks").addEventListener("change", () => { s.marks = $("marks").checked; save(); convertAll(); });
+  $("unfold").addEventListener("change", () => { s.unfold = $("unfold").checked; save(); convertAll(); });
+  $("dlAll").addEventListener("click", () => {
+    const good = files.filter(f => f.out && !f.example);
+    offer(good.map(f => ({ name: OTL.outName(f.name), data: f.out })), "LightBurn DXFs.zip");
+  });
+  window.addEventListener("resize", draw);
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw); } catch (_) {}
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+
+  files.push({ name: "Example piece.dxf", text: SAMPLE, example: true });
+  convertAll();
+})();
+</script>
+
+</body></html>
