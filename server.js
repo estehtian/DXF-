@@ -4,6 +4,7 @@ import https from 'node:https';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { createFashionAiRouter } from './src/fashion-ai/http/router.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -826,6 +827,8 @@ app.post('/api/payments/verify-download', rateLimit('verify-dl', 60, 60_000), (r
   }
   return res.json({ ok: true, orderId: order.orderId, verifiedBy: order.verifiedBy, paidAt: order.paidAt });
 });
+
+app.use('/api/fashion-ai', createFashionAiRouter());
 
 // Block unknown /api routes cleanly
 app.use('/api', (_req, res) => {

@@ -1,0 +1,24 @@
+name: Fashion AI integration checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feat/style3d-ai-modular]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
