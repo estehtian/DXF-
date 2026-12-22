@@ -1,0 +1,69 @@
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..7df38d2
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,7 @@
++.env
++.env.*
++!.env.example
++data/
++node_modules/
++*.pem
++*.key
+diff --git a/server.js b/server.js
+index 2f32467..4d137dd 100644
+--- a/server.js
++++ b/server.js
+@@ -27,6 +27,7 @@ const CURRENCIES = {
+ };
+ const ORDER_TTL_MS = 24 * 60 * 60 * 1000;
+ const DOWNLOAD_TOKEN_TTL_MS = 2 * 60 * 60 * 1000;
++const MAX_UNPAID_ORDERS = 5000;
+ 
+ app.disable('x-powered-by');
+ app.set('trust proxy', 1);
+@@ -116,13 +117,11 @@ function envSettings() {
+ }
+ 
+ function loadOrders() {
+-  try {
+-    if (!fs.existsSync(STORE_PATH)) return {};
+-    const raw = JSON.parse(fs.readFileSync(STORE_PATH, 'utf8'));
+-    return raw?.orders && typeof raw.orders === 'object' ? raw.orders : {};
+-  } catch {
+-    return {};
+-  }
++  if (!fs.existsSync(STORE_PATH)) return {};
++  // Berkas rusak: hentikan server, jangan menimpanya dengan data kosong.
++  const raw = JSON.parse(fs.readFileSync(STORE_PATH, 'utf8'));
++  if (!raw?.orders || typeof raw.orders !== 'object') throw new Error(`Format tidak valid: ${STORE_PATH}`);
++  return raw.orders;
+ }
+ 
+ let orders = loadOrders();
+@@ -134,8 +133,8 @@ function saveOrders() {
+     if (!o) return false;
+     return o.status === 'paid' || now - (o.createdAt || 0) < ORDER_TTL_MS * 2;
+   });
+-  entries.sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+-  orders = Object.fromEntries(entries.slice(0, 500));
++  // Order lunas dan order yang masih baru tidak pernah digusur oleh order lain.
++  orders = Object.fromEntries(entries);
+   const tmpPath = `${STORE_PATH}.tmp`;
+   fs.writeFileSync(tmpPath, JSON.stringify({ orders }, null, 2), 'utf8');
+   fs.renameSync(tmpPath, STORE_PATH);
+@@ -558,7 +557,12 @@ app.get('/api/payments/config', (req, res) => {
+ });
+ 
+ // Create payment order directly on the server
+-app.post('/api/payments/orders', rateLimit('create-order', 30, 60_000), async (req, res) => {
++app.post('/api/payments/orders', rateLimit('create-order', 10, 60_000), rateLimit('create-order-hour', 30, 3_600_000), async (req, res) => {
++  const cutoff = Date.now() - ORDER_TTL_MS * 2;
++  const unpaid = Object.values(orders).filter(o => o.status !== 'paid' && (o.createdAt || 0) > cutoff).length;
++  if (unpaid >= MAX_UNPAID_ORDERS) {
++    return res.status(503).json({ error: 'Antrean order sedang penuh. Coba lagi nanti.' });
++  }
+   const cfg = envSettings();
+   const body = req.body || {};
+   const requestedCurr = String(body.currency || 'IDR').toUpperCase();

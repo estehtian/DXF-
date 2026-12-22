@@ -386,6 +386,9 @@ app.post('/api/webhooks/stripe', rateLimit('wh-stripe', 120, 60_000), express.ra
   }
 });
 
+// Fashion AI uses a dedicated bounded parser for optional image payloads.
+app.use('/api/fashion-ai', createFashionAiRouter());
+
 // Standard JSON parser for remaining API routes
 app.use(express.json({ limit: '128kb' }));
 
@@ -827,8 +830,6 @@ app.post('/api/payments/verify-download', rateLimit('verify-dl', 60, 60_000), (r
   }
   return res.json({ ok: true, orderId: order.orderId, verifiedBy: order.verifiedBy, paidAt: order.paidAt });
 });
-
-app.use('/api/fashion-ai', createFashionAiRouter());
 
 // Block unknown /api routes cleanly
 app.use('/api', (_req, res) => {
