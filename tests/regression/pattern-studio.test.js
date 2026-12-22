@@ -18,6 +18,6 @@ test('original Pattern Studio 2D and DXF/SVG workflows remain present',()=>{
 
 test('Fashion AI is added as a separate panel without replacing the editor root',()=>{
   assert.match(studio,/installFashionAiPanel/);
-  assert.match(studio,/id='fashionAiPanel'/);
+  assert.match(studio,/panel\.id='fashionAiPanel'/);
   assert.match(studio,/id="board"/);
 });
