@@ -14,6 +14,14 @@ import {
 } from '../public/assets/engineering-core.js';
 import { analyzeModFile } from '../public/assets/avatar-engine.js';
 import { OTL, SAMPLE } from '../public/assets/lightburn-converter.js';
+import {
+  extractEdgesFromImageData,
+  recolorImageData,
+  renderFlatSvg,
+  hexToRgb,
+  rgbToHsl,
+  hslToRgb
+} from '../public/assets/fashion-studio.js';
 
 test('measurements: 15 fields, blanks stay null, validation & CSV round-trip', () => {
   assert.equal(MEASUREMENT_FIELDS.length, 15);
@@ -186,5 +194,52 @@ test('lightburn converter: SAMPLE DXF converts cleanly for T, slit, and V notche
     assert.ok(out && typeof out.dxf === 'string' && out.dxf.includes('SECTION'));
     assert.ok(out.dxf.includes('CUT'));
     assert.ok(out.res && out.pat);
+    assert.ok(!out.dxf.includes('NaN'));
+  }
+  // UTF-8 BOM & omitted options safety
+  const bomOut = OTL.run('\uFEFF' + SAMPLE);
+  assert.ok(bomOut.dxf.includes('SECTION'));
+  assert.ok(!bomOut.dxf.includes('NaN'));
+  // Invalid bulge value should never leak NaN into output
+  const badBulge = SAMPLE.replace('10\n220\n20\n0', '10\n220\n20\n0\n42\nNaN');
+  const bulgeOut = OTL.run(badBulge, { notch: 'v' });
+  assert.ok(!bulgeOut.dxf.includes('NaN'));
+  assert.equal(OTL.outName(''), 'pattern - LightBurn.dxf');
+  assert.equal(OTL.outName('front.dxf'), 'front - LightBurn.dxf');
+});
+
+test('fashion studio: HSL round-trip, edge extraction, selective color swap & flat SVG', () => {
+  const [r, g, b] = hexToRgb('#1e64b4');
+  const [h, s, l] = rgbToHsl(r, g, b);
+  const [r2, g2, b2] = hslToRgb(h, s, l);
+  assert.ok(Math.abs(r - r2) <= 2 && Math.abs(g - g2) <= 2 && Math.abs(b - b2) <= 2);
+
+  // Create 8x8 white canvas with dark 4x4 square in center -> Sobel finds inner edges
+  const w = 8, ht = 8;
+  const src = new Uint8ClampedArray(w * ht * 4).fill(255);
+  for (let y = 2; y < 6; y++) {
+    for (let x = 2; x < 6; x++) {
+      const o = (y * w + x) * 4;
+      src[o] = 20; src[o + 1] = 80; src[o + 2] = 180; src[o + 3] = 255;
+    }
+  }
+  const edges = extractEdgesFromImageData(src, w, ht, { threshold: 40, inkColor: '#000000', bgColor: '#ffffff' });
+  assert.equal(edges.length, src.length);
+  // Corner stays background white, edge pixel darkens
+  assert.equal(edges[0], 255);
+  const edgeIdx = (2 * w + 2) * 4;
+  assert.ok(edges[edgeIdx] < 120);
+
+  // Selective color swap turns blue square toward red while preserving white background
+  const rec = recolorImageData(src, '#1450b4', '#cc2222', { tolerance: 45, softness: 20, strength: 1 });
+  assert.equal(rec[0], 255);
+  assert.equal(rec[1], 255);
+  const sq = (3 * w + 3) * 4;
+  assert.ok(rec[sq] > rec[sq + 2], 'recolored pixel should shift from blue to red');
+
+  for (const cat of ['dress', 'shirt', 'blazer', 'skirt', 'trousers']) {
+    const svg = renderFlatSvg({ category: cat, color: '#0f4c5c', fabric: 'batik', neck: 'lapel', sleeve: 'long', buttons: 3, darts: true });
+    assert.ok(svg.startsWith('<svg ') && svg.includes('</svg>'));
+    assert.ok(svg.includes('FRONT') && svg.includes('BACK'));
   }
 });

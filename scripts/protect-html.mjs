@@ -97,11 +97,9 @@ const seoJsonLd = JSON.stringify({
         url: `${seoSiteUrl}/`
       },
       offers: {
-        '@type': 'AggregateOffer',
+        '@type': 'Offer',
         priceCurrency: 'IDR',
-        lowPrice: '5000',
-        highPrice: '50000',
-        offerCount: '5'
+        price: '0'
       }
     },
     {
@@ -125,10 +123,10 @@ const seoJsonLd = JSON.stringify({
         },
         {
           '@type': 'Question',
-          name: 'Bagaimana sistem pembayaran untuk menyimpan dan mengunduh file?',
+          name: 'Apakah menyimpan dan mengunduh file dikenakan biaya?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Tarif simpan file dihitung otomatis berdasarkan kapasitas ukuran file unduhan mulai dari Rp5.000 (≤ 10 KB) hingga Rp50.000 (> 500 KB) melalui Saweria/QRIS atau PayPal.'
+            text: 'Tidak. Seluruh fitur simpan dan unduh file dapat digunakan secara gratis dengan dukungan donasi sukarela melalui Saweria/QRIS atau PayPal.'
           }
         }
       ]

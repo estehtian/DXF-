@@ -4,6 +4,7 @@ import https from 'node:https';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { GoogleGenAI } from '@google/genai';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -11,6 +12,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(__dirname, 'data');
 const STORE_PATH = path.resolve(DATA_DIR, 'payments-store.json');
 const PUBLIC_DIR = path.resolve(__dirname, 'public');
+const THREE_DIR = path.resolve(__dirname, 'node_modules', 'three');
 const DANA_QR_FILES = ['dana-qris.png', 'dana-qris.jpg', 'dana-qris.jpeg', 'dana-qris.webp'];
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const ORDER_ID_RE = /^PDS-[A-Z0-9]{6,20}$/;
@@ -825,6 +827,261 @@ app.post('/api/payments/verify-download', rateLimit('verify-dl', 60, 60_000), (r
     return res.status(403).json({ error: 'Pembayaran belum terverifikasi di server.' });
   }
   return res.json({ ok: true, orderId: order.orderId, verifiedBy: order.verifiedBy, paidAt: order.paidAt });
+});
+
+// AI design assistant (server-side Gemini API key only, never exposed to client)
+function getGeminiClient() {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return null;
+  try {
+    return new GoogleGenAI({
+      apiKey,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
+    });
+  } catch { return null; }
+}
+
+app.get('/api/ai/status', (_req, res) => {
+  const configured = Boolean(process.env.GEMINI_API_KEY?.trim());
+  return res.json({
+    configured,
+    imageGenerationEnabled: false
+  });
+});
+
+app.post('/api/ai/design-assistant', rateLimit('ai-design', 20, 60_000), async (req, res) => {
+  const ai = getGeminiClient();
+  const lang = req.body?.language === 'en' ? 'en' : (req.body?.language === 'he' ? 'he' : 'id');
+  const pick = (id, en, he) => (lang === 'en' ? en : (lang === 'he' ? he : id));
+  if (!ai) {
+    return res.status(503).json({
+      error: pick(
+        'Layanan konsultasi otomatis sedang tidak tersedia. Anda tetap dapat menggunakan studio moodboard, palet warna, dan 3D Preview secara langsung.',
+        'The automated consultation service is temporarily unavailable. You can continue using the visual moodboard, palette studio, and 3D preview right away.',
+        'שירות הייעוץ האוטומטי אינו זמין כרגע. ניתן להמשיך להשתמש מיד בלוח ההשראה, פלטות הצבעים ובתצוגת התלת-ממד.'
+      )
+    });
+  }
+  const prompt = String(req.body?.prompt || '').trim().slice(0, 1200);
+  if (!prompt) {
+    return res.status(400).json({
+      error: pick(
+        'Silakan masukkan pertanyaan atau ide desain terlebih dahulu.',
+        'Please enter a design question or brief.',
+        'נא להזין תחילה שאלה או רעיון לעיצוב.'
+      )
+    });
+  }
+  const patternSummary = String(req.body?.patternSummary || '').trim().slice(0, 800);
+  const fabric = ['cotton', 'linen', 'silk', 'denim', 'batik', 'stripe', 'plaid'].includes(req.body?.fabric) ? req.body.fabric : 'cotton';
+  const color = /^#[0-9a-fA-F]{6}$/.test(String(req.body?.color || '')) ? String(req.body.color) : '#2563eb';
+  const silhouette = ['auto', 'tee', 'shirt', 'skirt', 'dress'].includes(req.body?.silhouette) ? req.body.silhouette : 'auto';
+
+  const systemInstruction = pick(
+    'Anda adalah desainer busana senior dan konsultan patronase CAD di FASHION STYLE ESTEHTIAN. Berikan saran praktis dan ringkas tentang karakteristik kain, harmoni warna, kampuh, grading, konstruksi jahit, serta estimasi kebutuhan kain. Jawab dalam Bahasa Indonesia yang jelas dengan poin-poin singkat (tanpa tabel markdown atau blok kode).',
+    'You are a senior fashion designer and CAD pattern-making consultant inside FASHION STYLE ESTEHTIAN. Give crisp, practical advice on fabric drape, color harmony, seam allowances, grading balance, garment construction, and estimated fabric consumption. Answer concisely in clear English with short bullet points (no markdown tables, no code blocks).',
+    'אתה מעצב אופנה בכיר ויועץ תדמיתנות CAD ב-FASHION STYLE ESTEHTIAN. תן עצות מעשיות וקצרות על נפילת בד, הרמוניית צבעים, עודפי תפירה, דירוג מידות, בניית הבגד וצריכת בד משוערת. ענה בעברית ברורה ותמציתית עם נקודות קצרות (ללא טבלאות markdown או בלוקים של קוד).'
+  );
+
+  const fullInput = [
+    `Garment context: silhouette=${silhouette}, fabric=${fabric}, color=${color}.`,
+    patternSummary ? `Active 2D pieces: ${patternSummary}` : 'No active 2D pattern pieces yet.',
+    `User request: ${prompt}`
+  ].join('\n');
+
+  try {
+    const interaction = await ai.interactions.create({
+      model: 'gemini-helium',
+      system_instruction: systemInstruction,
+      input: fullInput,
+      store: false
+    });
+    const reply = String(interaction.output_text || '').trim();
+    if (!reply) {
+      return res.status(502).json({
+        error: pick(
+          'Respon kosong dari layanan AI.',
+          'Empty response from AI service.',
+          'התקבלה תשובה ריקה משירות ה-AI.'
+        )
+      });
+    }
+    return res.json({ ok: true, reply });
+  } catch (err) {
+    const httpStatus = Number(err?.status || err?.statusCode) || 502;
+    let rpcStatus = '';
+    let rpcReason = '';
+    let rpcMsg = '';
+    const errText = String(err?.body || err?.message || '');
+    try {
+      let parsed = typeof err?.body === 'string' ? JSON.parse(err.body) : (err?.body || err?.error || null);
+      if (!parsed) {
+        const jsonStart = errText.indexOf('{');
+        if (jsonStart >= 0) parsed = JSON.parse(errText.slice(jsonStart));
+      }
+      const inner = parsed?.error || parsed;
+      rpcStatus = String(inner?.status || '').slice(0, 64);
+      rpcMsg = String(inner?.message || '').slice(0, 200);
+      const details = Array.isArray(inner?.details) ? inner.details : [];
+      const errInfo = details.find(d => String(d?.['@type'] || '').includes('ErrorInfo'));
+      rpcReason = String(errInfo?.reason || '').slice(0, 64);
+    } catch {
+      rpcMsg = errText.slice(0, 200);
+    }
+    const isKeyErr = /API_KEY_INVALID|API_KEY_SERVICE_BLOCKED|API_KEY_EXPIRED|UNAUTHENTICATED/i.test(rpcReason + ' ' + rpcStatus + ' ' + errText)
+      || /api[_\s-]?key/i.test(rpcMsg)
+      || httpStatus === 401;
+    if (isKeyErr) {
+      return res.status(503).json({
+        code: 'AI_KEY_INVALID',
+        error: pick(
+          'Layanan konsultasi otomatis sedang tidak tersedia. Anda tetap dapat menggunakan studio moodboard, palet warna, dan 3D Preview secara langsung.',
+          'The automated consultation service is temporarily unavailable. You can continue using the visual moodboard, palette studio, and 3D preview right away.',
+          'שירות הייעוץ האוטומטי אינו זמין כרגע. ניתן להמשיך להשתמש מיד בלוח ההשראה, פלטות הצבעים ובתצוגת התלת-ממד.'
+        )
+      });
+    }
+    return res.status(httpStatus >= 400 && httpStatus < 600 ? httpStatus : 502).json({
+      code: 'AI_UPSTREAM_ERROR',
+      error: pick(
+        'Layanan AI sedang tidak dapat dihubungi saat ini.',
+        'AI service is temporarily unavailable.',
+        'שירות ה-AI אינו זמין כרגע.'
+      )
+    });
+  }
+});
+
+// Fashion Studio structured garment concept & tech-spec endpoint (free-tier gemini-helium)
+app.post('/api/studio/concept-sheet', rateLimit('studio-concept', 20, 60_000), async (req, res) => {
+  const ai = getGeminiClient();
+  const lang = req.body?.language === 'en' ? 'en' : (req.body?.language === 'he' ? 'he' : 'id');
+  const pick = (id, en, he) => (lang === 'en' ? en : (lang === 'he' ? he : id));
+  if (!ai) {
+    return res.status(503).json({
+      error: pick(
+        'Layanan generator konsep otomatis sedang tidak tersedia. Semua alat kanvas, flat teknis, motif, colorway, dan try-on tetap dapat digunakan langsung.',
+        'The automated concept generator is temporarily unavailable. All canvas, technical flat, motif, colorway, and try-on tools remain fully usable.',
+        'מחולל הקונספט האוטומטי אינו זמין כרגע. כל כלי הקנבס, השרטוט הטכני, ההדפסים, הצבעים וההלבשה הווירטואלית זמינים לשימוש מלא.'
+      )
+    });
+  }
+  const brief = String(req.body?.brief || '').trim().slice(0, 800);
+  if (!brief) {
+    return res.status(400).json({
+      error: pick(
+        'Silakan tuliskan deskripsi atau brief desain terlebih dahulu.',
+        'Please enter a design brief first.',
+        'נא להזין תחילה תיאור עיצוב.'
+      )
+    });
+  }
+  const category = String(req.body?.category || 'dress').slice(0, 40);
+  const fabric = String(req.body?.fabric || 'linen').slice(0, 40);
+  const season = String(req.body?.season || 'SS27').slice(0, 24);
+  const langName = pick('Bahasa Indonesia', 'English', 'Hebrew');
+
+  const prompt = [
+    `Create a production-ready fashion design concept sheet in ${langName}.`,
+    `Garment category: ${category}. Preferred fabric: ${fabric}. Season: ${season}.`,
+    `Designer brief: ${brief}`,
+    'Provide cohesive hex colors (strictly #RRGGBB) suitable for the brief, realistic GSM weight, construction details, trims/BOM, seam allowance in cm, and garment care.'
+  ].join('\n');
+
+  try {
+    const interaction = await ai.interactions.create({
+      model: 'gemini-helium',
+      system_instruction: `You are a senior fashion designer and technical pattern engineer. Respond strictly with valid JSON matching the schema, with all text written in ${langName}.`,
+      input: prompt,
+      store: false,
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: {
+          type: 'object',
+          properties: {
+            title: { type: 'string' },
+            summary: { type: 'string' },
+            constructionDetails: { type: 'array', items: { type: 'string' } },
+            fabricSpec: {
+              type: 'object',
+              properties: {
+                weightGsm: { type: 'string' },
+                weave: { type: 'string' },
+                drape: { type: 'string' },
+                finish: { type: 'string' }
+              },
+              required: ['weightGsm', 'weave', 'drape', 'finish']
+            },
+            colorway: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  name: { type: 'string' },
+                  hex: { type: 'string' },
+                  role: { type: 'string' }
+                },
+                required: ['name', 'hex', 'role']
+              }
+            },
+            trims: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  item: { type: 'string' },
+                  qty: { type: 'string' },
+                  placement: { type: 'string' }
+                },
+                required: ['item', 'qty', 'placement']
+              }
+            },
+            seamAllowanceCm: { type: 'number' },
+            suggestedCare: { type: 'string' }
+          },
+          required: ['title', 'summary', 'constructionDetails', 'fabricSpec', 'colorway', 'trims', 'seamAllowanceCm', 'suggestedCare']
+        }
+      }
+    });
+    const rawText = String(interaction.output_text || '').trim();
+    if (!rawText) {
+      return res.status(502).json({
+        error: pick('Respon kosong dari layanan desain.', 'Empty response from design service.', 'התקבלה תשובה ריקה משירות העיצוב.')
+      });
+    }
+    const spec = JSON.parse(rawText);
+    if (Array.isArray(spec.colorway)) {
+      spec.colorway = spec.colorway.slice(0, 6).map(c => ({
+        name: String(c?.name || '').slice(0, 40),
+        hex: /^#[0-9a-fA-F]{6}$/.test(String(c?.hex || '')) ? String(c.hex) : '#334155',
+        role: String(c?.role || '').slice(0, 40)
+      }));
+    }
+    return res.json({ ok: true, spec });
+  } catch {
+    return res.status(502).json({
+      error: pick(
+        'Layanan generator konsep sedang tidak dapat dihubungi saat ini.',
+        'The concept generator is temporarily unavailable.',
+        'מחולל הקונספט אינו זמין כרגע.'
+      )
+    });
+  }
+});
+
+// Serve local Three.js ESM bundle & public visual assets (zero CDN dependency)
+app.use('/vendor/three/build', express.static(path.join(THREE_DIR, 'build'), { maxAge: '7d', fallthrough: false }));
+app.use('/vendor/three/examples/jsm', express.static(path.join(THREE_DIR, 'examples', 'jsm'), { maxAge: '7d', fallthrough: false }));
+app.use('/assets', express.static(path.join(PUBLIC_DIR, 'assets'), { maxAge: '1h', fallthrough: false }));
+app.get('/robots.txt', (_req, res) => {
+  res.type('text/plain; charset=utf-8').sendFile(path.join(PUBLIC_DIR, 'robots.txt'));
+});
+app.get('/sitemap.xml', (_req, res) => {
+  res.type('application/xml; charset=utf-8').sendFile(path.join(PUBLIC_DIR, 'sitemap.xml'));
+});
+app.get('/site.webmanifest', (_req, res) => {
+  res.type('application/manifest+json; charset=utf-8').sendFile(path.join(PUBLIC_DIR, 'site.webmanifest'));
 });
 
 // Block unknown /api routes cleanly

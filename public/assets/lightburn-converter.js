@@ -27,13 +27,18 @@ const OTL = (() => {
 
   // --- reading the DXF ---
   function pairs(text) {
-    const lines = text.split(/\r\n|\n|\r/);
-    if (lines.length && lines[lines.length - 1] === "") lines.pop();
+    const clean = String(text ?? "").replace(/^\uFEFF/, "");
+    const lines = clean.split(/\r\n|\n|\r/);
+    while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
     const out = [];
     for (let i = 0; i + 1 < lines.length; i += 2) {
       const c = lines[i].trim();
+      if (c === "") continue;
       if (!/^[+-]?\d+$/.test(c)) throw new Error("this is not a text DXF (save it as DXF - AAMA or ASTM)");
-      out.push([parseInt(c, 10), lines[i + 1].trim()]);
+      const code = parseInt(c, 10);
+      const val = lines[i + 1].trim();
+      out.push([code, val]);
+      if (code === 0 && val === "EOF") break;
     }
     return out;
   }
@@ -96,14 +101,18 @@ const OTL = (() => {
     return out;
   }
   function bulgePts(p, q, b) {
+    if (!Number.isFinite(b) || Math.abs(b) < 1e-9) return [];
     const th = 4 * Math.atan(b), c = dist(p, q);
-    if (Math.abs(b) < 1e-9 || c < 1e-12) return [];
+    if (!Number.isFinite(c) || c < 1e-12) return [];
+    const tn = Math.tan(th / 2);
+    if (!Number.isFinite(tn) || Math.abs(tn) < 1e-9) return [];
     const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
     const nx = -(q[1] - p[1]) / c, ny = (q[0] - p[0]) / c;
-    const h = c / 2 / Math.tan(th / 2);
+    const h = c / 2 / tn;
     const cx = mx + nx * h, cy = my + ny * h;
     const a0 = Math.atan2(p[1] - cy, p[0] - cx), r = Math.hypot(p[0] - cx, p[1] - cy);
-    const n = Math.max(2, Math.ceil(Math.abs(th) / (Math.PI / 36)));
+    if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(r) || r <= 1e-12) return [];
+    const n = Math.min(256, Math.max(2, Math.ceil(Math.abs(th) / (Math.PI / 36))));
     const out = [];
     for (let k = 1; k < n; k++) out.push([cx + r * Math.cos(a0 + th * k / n), cy + r * Math.sin(a0 + th * k / n)]);
     return out;
@@ -113,20 +122,29 @@ const OTL = (() => {
     if (e.kind === "POLYLINE") {
       for (const v of e.vertices) {
         if (Math.trunc(v.num(70, 0)) & 16) continue;               // (a spline's frame point, not on the line)
-        pts.push([v.num(10), v.num(20)]);
-        bul.push(v.num(42, 0.0));
+        const vx = v.num(10, NaN), vy = v.num(20, NaN);
+        if (!Number.isFinite(vx) || !Number.isFinite(vy)) continue;
+        pts.push([vx, vy]);
+        const bv = v.num(42, 0.0);
+        bul.push(Number.isFinite(bv) ? bv : 0.0);
       }
       closed = !!(Math.trunc(e.num(70, 0)) & 1);
     } else {
-      const xs = [], ys = [];
-      for (const [c, v] of e.codes) { if (c === 10) xs.push(toFloat(v, NaN)); else if (c === 20) ys.push(toFloat(v, NaN)); }
-      const n = Math.min(xs.length, ys.length);
-      for (let i = 0; i < n; i++) pts.push([xs[i], ys[i]]);
-      bul = new Array(pts.length).fill(0.0);
+      const xs = [], ys = [], rawBul = [];
       let k = -1;
       for (const [c, v] of e.codes) {
-        if (c === 10) k += 1;
-        else if (c === 42 && k >= 0 && k < bul.length) bul[k] = toFloat(v, NaN);
+        if (c === 10) { xs.push(toFloat(v, NaN)); rawBul.push(0.0); k += 1; }
+        else if (c === 20) ys.push(toFloat(v, NaN));
+        else if (c === 42 && k >= 0 && k < rawBul.length) {
+          const bv = toFloat(v, 0.0);
+          rawBul[k] = Number.isFinite(bv) ? bv : 0.0;
+        }
+      }
+      const n = Math.min(xs.length, ys.length);
+      for (let i = 0; i < n; i++) {
+        if (!Number.isFinite(xs[i]) || !Number.isFinite(ys[i])) continue;
+        pts.push([xs[i], ys[i]]);
+        bul.push(rawBul[i] ?? 0.0);
       }
       closed = !!(Math.trunc(e.num(70, 0)) & 1);
     }
@@ -146,7 +164,7 @@ const OTL = (() => {
   const AI_CURVE_MM = 0.05;                                         // (a curve made lines: within 0.05 mm of it)
   const AI_NUM = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
   function isAi(text) {                // (an Illustrator 3-8 file: PostScript text with Illustrator's comments)
-    const head = text.slice(0, 6000);
+    const head = String(text ?? "").replace(/^\uFEFF/, "").slice(0, 6000);
     return head.replace(/^\s+/, "").startsWith("%!PS-Adobe") && (head.includes("%AI5_") || head.includes("%AI3_") || head.includes("Adobe Illustrator"));
   }
   function aiBezier(p0, p1, p2, p3) {  // (as many even steps as keep each within AI_CURVE_MM of the curve)
@@ -238,9 +256,10 @@ const OTL = (() => {
 
   // --- the pattern ---
   function readPattern(text) {
-    if (isAi(text)) return readAi(text);
-    if (text.startsWith("%PDF")) throw new Error("this .ai is a PDF (Illustrator 9 or later) - export it again as legacy .ai or DXF");
-    const [header, blocks, ents] = entities(pairs(text));
+    const clean = String(text ?? "").replace(/^\uFEFF/, "");
+    if (isAi(clean)) return readAi(clean);
+    if (clean.trimStart().startsWith("%PDF")) throw new Error("this .ai is a PDF (Illustrator 9 or later) - export it again as legacy .ai or DXF");
+    const [header, blocks, ents] = entities(pairs(clean));
     const code = Math.trunc(toFloat(header["$INSUNITS"] || 0, 0));
     const k = UNITS[code] !== undefined ? UNITS[code] : 1.0;
     const pieces = [], notches = [], drills = [], marks = [];
@@ -440,8 +459,9 @@ const OTL = (() => {
     return out;
   }
   function convert(pat, s) {
+    s = Object.assign({}, DEFAULTS, s || {});
     if (s.unfold !== false) pat = unfold(pat);
-    const k = pat.k, tol = 0.2 / k, pieces = pat.pieces;
+    const k = pat.k || 1.0, tol = 0.2 / k, pieces = pat.pieces;
     const cuts = pieces.map(() => []);
     const seen = []; let made = 0, twins = 0;
     for (const nt of pat.notches) {
@@ -456,8 +476,8 @@ const OTL = (() => {
       });
       if (best === null || best[0] > tol) { twins += 1; continue; }   // (the sew line's copy, or on no piece)
       const [, n, i, t, f, mouth] = best;
-      if (seen.some(g => dist(f, g) < 0.05 / k)) continue;            // (given twice at one place: cut once)
-      seen.push(f);
+      if (seen.some(g => g.n === n && dist(f, g.f) < 0.05 / k)) continue; // (given twice on same piece: cut once)
+      seen.push({ n, f });
       const poly = pieces[n], L = poly.length;
       const a = poly[i], b = poly[(i + 1) % L];
       const eps = 0.01 / k;
@@ -487,8 +507,10 @@ const OTL = (() => {
         }
         way = cands.find(c => ins(c)) || cands[0];
       }
-      depth = (depth || s.depth_mm) / k;
-      const width = (nt.width || s.t_width_mm) / k;
+      const safeDepth = Number.isFinite(depth) && depth > 0 ? depth : (Number(s.depth_mm) > 0 ? Number(s.depth_mm) : DEFAULTS.depth_mm);
+      const safeWidth = Number.isFinite(nt.width) && nt.width > 0 ? nt.width : (Number(s.t_width_mm) > 0 ? Number(s.t_width_mm) : DEFAULTS.t_width_mm);
+      depth = safeDepth / k;
+      const width = safeWidth / k;
       cuts[n].push([i, t, f, way, depth, width]);
       made += 1;
     }
@@ -511,12 +533,16 @@ const OTL = (() => {
       if (clean.length > 1 && dist(clean[0], clean[clean.length - 1]) <= 1e-7) clean.pop();
       outPieces.push(clean);
     });
-    const drills = pat.drills.map(([c, r]) => [c, r ? r : s.drill_mm / 2 / k]);
+    const drills = pat.drills.map(([c, r]) => [c, (Number.isFinite(r) && r > 0) ? r : (Number(s.drill_mm) > 0 ? Number(s.drill_mm) : DEFAULTS.drill_mm) / 2 / k]);
     return { pieces: outPieces, lines, drills, marks: s.marks ? pat.marks : [], made, twins, unfolded: pat.unfolded || 0 };
   }
 
   // --- writing the DXF LightBurn opens ---
-  function fmt(x) { const s = x.toFixed(6); return (Object.is(x, -0) ? "-" : "") + s; }
+  function fmt(x) {
+    if (!Number.isFinite(x)) x = 0;
+    const s = x.toFixed(6);
+    return (Object.is(x, -0) ? "-" : "") + s;
+  }
   function writeDxf(res, units) {
     const L = [];
     const w = (c, v) => { L.push(String(c), String(v)); };
@@ -555,7 +581,7 @@ const OTL = (() => {
       + (res.twins ? ` (${res.twins} sew-line notches left out)` : "");
     return { dxf: writeDxf(res, pat.units), said, res, pat };
   }
-  const outName = name => name.replace(/\.[^.\\/]*$/, "") + " - LightBurn.dxf";
+  const outName = name => String(name || "pattern").replace(/\.[^.\\/]*$/, "") + " - LightBurn.dxf";
   return { DEFAULTS, run, outName };
 })();
 export { OTL };
