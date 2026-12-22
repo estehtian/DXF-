@@ -1,4 +1,4 @@
-const DEFAULT_MODEL='gemini-2.0-flash';
+const DEFAULT_MODEL='gemini-3.8-flash';
 export class ProviderError extends Error{constructor(message,status=502){super(message);this.name='ProviderError';this.status=status;}}
 export function createGeminiProvider({apiKey,model=DEFAULT_MODEL,timeoutMs=45000}={}){
  if(!apiKey)throw new ProviderError('AI provider is not configured.',503);

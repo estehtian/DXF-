@@ -7,7 +7,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node scripts/protect-html.mjs",
-    "lint": "node --check server.js && node --check scripts/protect-html.mjs",
+    "lint": "node --check server.js && node --check scripts/protect-html.mjs && node --check src/fashion-ai/modules/registry.js && node --check src/fashion-ai/providers/gemini.js && node --check src/fashion-ai/providers/index.js && node --check src/fashion-ai/http/router.js && node --check tests/fashion-ai/registry.test.js && node --check tests/fashion-ai/provider.test.js && node --check tests/fashion-ai/security.test.js && node --check tests/regression/pattern-studio.test.js",
     "test": "node --test"
   },
   "dependencies": {
