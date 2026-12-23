@@ -12,7 +12,7 @@
  --blue:#2259cd;--blue-strong:#184cbc;--blue-hover:#1848ac;
  --ink:#17283e;--muted:#586b81;--line:#d9e0ea;--line-strong:#cbd4e1;
  --light:#edf3ff;--green:#10755b;
- --bg:#ffffff;--bg-desk:#f5f8fc;--bg-surface:#fafbfd;--bg-soft:#f3f6fa;--bg-hover:#eff3f9;
+ --bg:#ffffff;--bg-desk:#f5f8fc;--bg-canvas:var(--bg-desk);--bg-surface:#fafbfd;--bg-soft:#f3f6fa;--bg-hover:#eff3f9;
  --bg-header:#142640;--bg-header-nav:#0c1c33;--bg-header-hover:#253e5e;--bg-header-on:#344e73;
  --bg-footer:#f5f7fb;--bg-input:#ffffff;--bg-pop:#ffffff;--bg-modal:#ffffff;
  --coach-grad:linear-gradient(#f5f8ff,#fff 85%);
@@ -67,11 +67,12 @@ button.soft:hover{background:var(--bg-hover)}
 header,.bar,.flex,footer,.top,.row,summary{display:flex;align-items:center;gap:8px}
 header{background:var(--bg-header);color:white;min-height:54px;padding:0 16px;justify-content:space-between;gap:10px}
 header .brand{gap:9px;font-size:16.5px;font-weight:650;letter-spacing:-.4px;flex-shrink:0}
-.brand .mark{width:28px;height:28px;color:#a7c9ff}
+.brand .mark{width:32px;height:32px;border-radius:6px;object-fit:cover;flex:none;border:1px solid rgba(56,189,248,.48);box-shadow:0 0 10px rgba(56,189,248,.24);display:block}
 @keyframes rainbowShift{0%{background-position:0% 50%}100%{background-position:200% 50%}}
 .brand .rainbow-brand{font-weight:800;letter-spacing:.6px;background:linear-gradient(90deg,#ff6b6b,#fbbf24,#34d399,#38bdf8,#a78bfa,#f472b6,#ff6b6b);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbowShift 4s linear infinite}
 .brand span{font-size:12.5px;font-weight:400;color:#c9d5e6;border-left:1px solid #546276;margin-left:4px;padding-left:11px;letter-spacing:0}
-header nav{display:flex;gap:3px;padding:3px;background:var(--bg-header-nav);border-radius:8px;flex-shrink:0}
+header nav{display:flex;gap:3px;padding:3px;background:var(--bg-header-nav);border-radius:8px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+header nav::-webkit-scrollbar{display:none}
 header button{color:#cfdaed;padding:6px 11px;border-radius:5px}
 header button:hover{background:var(--bg-header-hover)}
 header .on{background:var(--bg-header-on);color:white;box-shadow:0 1px 4px #08152644}
@@ -274,8 +275,9 @@ dialog .tabs{margin-top:4px;margin-bottom:8px}
 .step.review svg{width:14px}
 @media(min-height:781px) and (max-height:915px){#rail button{padding-block:3px;min-height:clamp(26px,calc(5.55dvh - 18px),32px)}#rail h3{margin-top:8px;margin-bottom:3px}#rail{gap:1px;padding-bottom:6px}}
 @media(max-height:780px){#rail button{min-height:28px;padding-block:3px}#rail h3{margin-top:7px}header{min-height:48px}.section{padding:12px 14px}.gap{gap:8px}.mt{margin-top:7px}.step{padding:4px 6px}}
+@media(max-width:1420px){header{flex-wrap:wrap;padding:6px 12px;row-gap:6px}header nav{order:3;width:100%;flex:1 1 100%;justify-content:flex-start}}
 @media(max-width:1240px){:root{--rail:152px;--panel:302px}#rail button{font-size:12px;gap:6px}#saveStatus span,.bar .optional,.brand span,.top small{display:none}.bar button{padding:5px 7px}.section{padding:13px}}
-@media(max-width:960px){:root{--rail:52px;--panel:284px}#rail{padding:6px;gap:3px}#rail h3{height:1px;margin:3px 2px;background:var(--line)}#rail h3,#rail button{font-size:0}#rail button{justify-content:center;gap:0;padding:5px}#rail kbd,.bar .compact,.flex .compact,.legend .compact,footer .compact{display:none}header{padding:0 10px;gap:6px}header nav button{padding:5px 8px}header .brand{font-size:14px;gap:5px}.legend{gap:5px}footer{gap:6px}#hintbar{display:block}#hintbar span{margin-left:7px}.top{padding:6px;gap:5px}.top select{max-width:63%}}
+@media(max-width:960px){:root{--rail:52px;--panel:284px}#rail{padding:6px;gap:3px}#rail h3{height:1px;margin:3px 2px;background:var(--line)}#rail h3,#rail button{font-size:0}#rail button{justify-content:center;gap:0;padding:5px}#rail kbd,.bar .compact,.flex .compact,.legend .compact,footer .compact{display:none}header{padding:6px 10px;gap:6px}header nav button{padding:5px 8px}header .brand{font-size:14px;gap:5px}.legend{gap:5px}footer{gap:6px}#hintbar{display:block}#hintbar span{margin-left:7px}.top{padding:6px;gap:5px}.top select{max-width:63%}}
 @media(max-width:720px){body{display:block;overflow:auto;height:auto}header{padding:6px 7px;min-height:46px;flex-wrap:wrap}header .brand{font-size:12.5px;letter-spacing:-.3px}.brand .mark{width:22px;height:22px}header nav{gap:1px}header nav button{font-size:11.5px;padding:4px 6px;gap:4px}header nav svg,header #saveStatus,header .mobileHide,.bar .narrow,.bar i,.bar summary svg:last-child,footer #coords{display:none}.bar{padding:4px 5px;gap:0;flex-wrap:wrap;position:relative}.bar button,.bar summary{padding:5px;min-height:30px}.bar summary{font-size:0;gap:0}.bar details{position:static}.bar .pop{left:6px;right:auto;top:96%}.bar .end{left:auto;right:6px}.bar .pop button{padding:7px 9px}.bar #snapSelect{max-width:86px}main{grid-template-columns:46px 1fr;grid-template-rows:clamp(355px,57dvh,560px) auto}#rail{padding:5px 4px}#desk{grid-template-rows:auto 1fr auto}#dock{grid-column:1/-1;border:0;overflow:visible}#hintbar{font-size:11.5px;padding:5px 9px;min-height:40px}.legend span:before{width:8px}.section{padding:14px 16px}footer{font-size:11px}#zoom{right:7px;bottom:6px}#zoom button{padding:4px}#toast{bottom:18px}}
 /* === 3D Preview & AI Design Pages === */
 body.view-3d,body.view-ai,body.view-lb,body.view-eng,body.view-studio{grid-template-rows:auto minmax(0,1fr) auto}
@@ -450,7 +452,7 @@ body.view-3d #bar,body.view-3d main,body.view-ai #bar,body.view-ai main,body.vie
 #lbCanvas{display:block;width:100%;height:clamp(340px,62vh,640px);touch-action:none}
 .lb-stage-foot{padding:8px 15px;border-top:1px solid var(--line);background:var(--bg-surface);font:500 11.5px var(--mono);color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
 /* ── Engineering 3000 Workspace ── */
-#viewEng{position:relative;overflow:auto;padding:18px 20px 28px;background:linear-gradient(180deg,color-mix(in srgb,var(--bg-surface) 94%,#06b6d4 6%),var(--bg-canvas));background-image:radial-gradient(color-mix(in srgb,#06b6d4 16%,transparent) 1px,transparent 1px);background-size:22px 22px}
+#viewEng{position:relative;overflow:auto;padding:18px 20px 28px;background-color:var(--bg-canvas);background-image:radial-gradient(color-mix(in srgb,#06b6d4 16%,transparent) 1px,transparent 1px),linear-gradient(180deg,color-mix(in srgb,var(--bg-surface) 94%,#06b6d4 6%),var(--bg-canvas));background-size:22px 22px,100% 100%}
 .eng-wrap{max-width:1360px;margin:0 auto;display:grid;gap:14px}
 .eng-hero{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:12px;border:1px solid color-mix(in srgb,#06b6d4 35%,var(--line));background:color-mix(in srgb,var(--bg-surface) 92%,transparent);backdrop-filter:blur(8px)}
 .eng-hero h1{margin:0;font-size:18px;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
@@ -585,7 +587,7 @@ html[dir="rtl"] .lb-legend i{margin-right:0;margin-left:5px}
 </head>
 <body>
 <header>
-<div class="brand flex"><svg class="mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8L14 3Q16 11 27 11L28 26 4 29Z" fill="#3567c4" stroke="white"/><path d="M8 11L12 9Q15 15 23 15L24 22 8 24Z" stroke-dasharray="3 2"/><path d="M2 6h4v4H2zM25 9h4v4h-4zM2 27h4v4H2z" fill="white" stroke="none"/></svg>FASHION STYLE <b class="rainbow-brand">ESTEHTIAN</b><span id="brandSub">Studio Pola</span></div>
+<div class="brand flex"><img class="mark" src="/assets/aistudio/aguscad_9a606d1e.png" alt="AGUScad" width="32" height="32">FASHION STYLE <b class="rainbow-brand">ESTEHTIAN</b><span id="brandSub">Studio Pola</span></div>
 <nav id="modes" aria-label="Mode"></nav>
 <div class="hdr-controls">
   <div class="seg" id="unitSwitch" role="group" aria-label="Unit"></div>
@@ -5004,8 +5006,8 @@ function setViewPage(next){
   renderLbPage();
  }else if(next==='engineering'){
   mountEngModules();
-  renderEngPage();
  }
+ document.querySelector('#modes button.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 async function mount3dViewer(){
  const fb=$('fallback3d');
@@ -5917,7 +5919,7 @@ $('viewLb').addEventListener('keydown',e=>{
 window.addEventListener('resize',()=>{if(viewPage==='lightburn')lbDraw();});
 
 /* ── AI FASHION ENGINEERING 3000 CONTROLLER ── */
-let engCore=null, engAvatarMod=null, engLoading=false, engError=null, engActiveAvatar=null;
+let engCore=null, engAvatarMod=null, engLoading=false, engError=null, engAvatarError=null, engActiveAvatar=null;
 const ENG_KEYS={meas:'estehtian:measurements:1',fit:'estehtian:fitting:1',av:'estehtian:avatars:1',qc:'estehtian:qc:1',mk:'estehtian:marker:1'};
 function engRead(k,fallback){try{const raw=localStorage.getItem(k);return raw?JSON.parse(raw):fallback;}catch{return fallback;}}
 function engWrite(k,val){try{localStorage.setItem(k,JSON.stringify(val));}catch{}}
@@ -5929,13 +5931,16 @@ const engState={
  compareId:'',
  msg:'',
  msgErr:false,
- meas:(()=>{const s=engRead(ENG_KEYS.meas,null);if(s&&Array.isArray(s.profiles)&&s.profiles.length)return s;const p=makeBlankProfile('Default');return {activeId:p.id,profiles:[p],history:[]};})(),
- fitHistory:engRead(ENG_KEYS.fit,[]),
- avatarLib:engRead(ENG_KEYS.av,[]),
- qc:engRead(ENG_KEYS.qc,{}),
- marker:Object.assign({fabricWidthCm:150,markerLengthCm:0,autoLength:true,gapCm:1.0,qty:1,snapCm:1,allow180:true,pair:false,manualPositions:{},selectedIdx:-1},engRead(ENG_KEYS.mk,{}))
+ meas:(()=>{const s=engRead(ENG_KEYS.meas,null);if(s&&Array.isArray(s.profiles)&&s.profiles.length)return {activeId:s.activeId||s.profiles[0].id,profiles:s.profiles.map(p=>({id:p?.id||makeBlankProfile().id,name:String(p?.name||'Default'),updatedAt:String(p?.updatedAt||''),values:p?.values&&typeof p.values==='object'?p.values:{}})),history:Array.isArray(s.history)?s.history:[]};const p=makeBlankProfile('Default');return {activeId:p.id,profiles:[p],history:[]};})(),
+ fitHistory:(()=>{const v=engRead(ENG_KEYS.fit,[]);return Array.isArray(v)?v:[];})(),
+ avatarLib:(()=>{const v=engRead(ENG_KEYS.av,[]);return Array.isArray(v)?v:[];})(),
+ qc:(()=>{const v=engRead(ENG_KEYS.qc,{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{};})(),
+ marker:(()=>{const v=engRead(ENG_KEYS.mk,{});return Object.assign({fabricWidthCm:150,markerLengthCm:0,autoLength:true,gapCm:1.0,qty:1,snapCm:1,allow180:true,pair:false,manualPositions:{},selectedIdx:-1},v&&typeof v==='object'&&!Array.isArray(v)?v:{});})()
 };
 function getActiveProfile(){
+ if(!Array.isArray(engState.meas.profiles)||!engState.meas.profiles.length){
+  const p=makeBlankProfile('Default');engState.meas.profiles=[p];engState.meas.activeId=p.id;
+ }
  return engState.meas.profiles.find(p=>p.id===engState.meas.activeId)||engState.meas.profiles[0];
 }
 function getActiveMeasurementsObj(){
@@ -5976,13 +5981,23 @@ function getCadPieceStats(){
   };
  });
 }
+async function importEngModule(fileName){
+ try{return await import('/assets/'+fileName);}
+ catch{return await import('./assets/'+fileName);}
+}
 async function mountEngModules(){
- if(engCore&&engAvatarMod)return;
+ if(engCore&&engAvatarMod){renderEngPage();return;}
  if(engLoading)return;
- engLoading=true;engError=null;renderEngPage();
+ engLoading=true;engError=null;engAvatarError=null;renderEngPage();
  try{
-  const [core,av]=await Promise.all([import('/assets/engineering-core.js'),import('/assets/avatar-engine.js')]);
-  engCore=core;engAvatarMod=av;
+  const [coreRes,avRes]=await Promise.allSettled([
+   engCore?Promise.resolve(engCore):importEngModule('engineering-core.js'),
+   engAvatarMod?Promise.resolve(engAvatarMod):importEngModule('avatar-engine.js')
+  ]);
+  if(coreRes.status==='fulfilled')engCore=coreRes.value;
+  else engError=String(coreRes.reason?.message||coreRes.reason||'Failed');
+  if(avRes.status==='fulfilled')engAvatarMod=avRes.value;
+  else engAvatarError=String(avRes.reason?.message||avRes.reason||'Failed');
  }catch(err){
   engError=String(err?.message||err);
  }finally{
@@ -6092,10 +6107,11 @@ function renderEngAvatar(e){
   '<div class="eng-card">'+
    '<h2>'+esc(av.title)+'</h2>'+
    '<p class="eng-sub">'+esc(av.sub)+'</p>'+
+   (engAvatarError?'<div class="eng-note warn">'+esc(e.errLoad)+'</div><div class="eng-actions"><button type="button" data-eng-act="retryAvatar">'+esc(e.retry)+'</button></div>':'')+
    '<div class="eng-drop">'+
     icon('cpu')+
     '<b>'+esc(av.dropTitle)+'</b>'+
-    '<button type="button" class="eng-btn-cyan" data-eng-act="pickAvatar">'+esc(av.chooseBtn)+'</button>'+
+    '<button type="button" class="eng-btn-cyan" data-eng-act="pickAvatar" '+(engAvatarError&&!engAvatarMod?'disabled':'')+'>'+esc(av.chooseBtn)+'</button>'+
    '</div>'+
    '<div class="eng-actions">'+
     '<button type="button" data-eng-act="toggleSkel" class="'+(engState.showSkeleton?'on':'')+'">'+esc(av.skelBtn)+'</button>'+
@@ -6264,11 +6280,15 @@ function renderEngPage(){
    ?'<div class="eng-card"><div class="eng-note warn">'+esc(e.errLoad)+'</div><button type="button" data-eng-act="retry">'+esc(e.retry)+'</button></div>'
    :'<div class="eng-card"><p class="eng-sub">'+esc(e.loading)+'</p></div>';
  }else{
-  if(engState.tab==='avatar')body=renderEngAvatar(e);
-  else if(engState.tab==='measurements')body=renderEngMeasurements(e);
-  else if(engState.tab==='fitting')body=renderEngFitting(e);
-  else if(engState.tab==='marker')body=renderEngMarker(e);
-  else body=renderEngProduction(e);
+  try{
+   if(engState.tab==='avatar')body=renderEngAvatar(e);
+   else if(engState.tab==='measurements')body=renderEngMeasurements(e);
+   else if(engState.tab==='fitting')body=renderEngFitting(e);
+   else if(engState.tab==='marker')body=renderEngMarker(e);
+   else body=renderEngProduction(e);
+  }catch{
+   body='<div class="eng-card"><div class="eng-note warn">'+esc(e.errLoad)+'</div><button type="button" data-eng-act="retry">'+esc(e.retry)+'</button></div>';
+  }
  }
  root.innerHTML='<div class="eng-wrap">'+
   '<div class="eng-hero"><div><h1>'+icon('cpu')+esc(e.title)+' <span class="eng-accent">'+esc(e.titleSub)+'</span></h1><p>'+esc(e.lede)+'</p></div>'+
@@ -6287,7 +6307,8 @@ $('viewEng').addEventListener('click',e=>{
  const actBtn=e.target.closest('[data-eng-act]');
  if(!actBtn)return;
  const act=actBtn.dataset.engAct, te=tr().eng;
- if(act==='retry'){engCore=null;engAvatarMod=null;engError=null;mountEngModules();return;}
+ if(act==='retry'){engCore=null;engAvatarMod=null;engError=null;engAvatarError=null;mountEngModules();return;}
+ if(act==='retryAvatar'){engAvatarMod=null;engAvatarError=null;mountEngModules();return;}
  if(act==='pickAvatar'){$('avatarFile').click();return;}
  if(act==='pickMeas'){$('measFile').click();return;}
  if(act==='toggleSkel'){engState.showSkeleton=!engState.showSkeleton;viewer3d?.setSkeletonVisible?.(engState.showSkeleton);renderEngPage();return;}

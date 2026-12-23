@@ -71,7 +71,7 @@ const seoJsonLd = JSON.stringify({
       '@type': 'Organization',
       name: 'FASHION STYLE ESTEHTIAN',
       url: `${seoSiteUrl}/`,
-      logo: `${seoSiteUrl}/assets/favicon.svg`
+      logo: `${seoSiteUrl}/assets/aistudio/aguscad_9a606d1e.png`
     },
     {
       '@type': 'WebApplication',
@@ -149,8 +149,8 @@ const protectedHtml = `<!doctype html>
 <link rel="alternate" hreflang="id" href="${seoSiteUrl}/">
 <link rel="alternate" hreflang="en" href="${seoSiteUrl}/">
 <link rel="alternate" hreflang="x-default" href="${seoSiteUrl}/">
-<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="apple-touch-icon" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/aistudio/aguscad_9a606d1e.png">
+<link rel="apple-touch-icon" sizes="512x512" href="/assets/aistudio/aguscad_9a606d1e.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FASHION STYLE ESTEHTIAN">

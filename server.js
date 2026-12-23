@@ -1083,6 +1083,11 @@ app.get('/sitemap.xml', (_req, res) => {
 app.get('/site.webmanifest', (_req, res) => {
   res.type('application/manifest+json; charset=utf-8').sendFile(path.join(PUBLIC_DIR, 'site.webmanifest'));
 });
+app.get('/favicon.ico', (_req, res) => {
+  const icoPath = path.join(PUBLIC_DIR, 'favicon.ico');
+  if (fs.existsSync(icoPath)) return res.type('image/x-icon').sendFile(icoPath);
+  return res.status(404).end();
+});
 
 // Block unknown /api routes cleanly
 app.use('/api', (_req, res) => {
