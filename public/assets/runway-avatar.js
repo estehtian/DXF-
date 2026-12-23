@@ -59,6 +59,7 @@ export function initRunwayAvatar() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Gagal membuat sesi avatar.');
 
+      if (placeholder?.isConnected) placeholder.remove();
       session = await streamTo({
         credentials: {
           sessionId: data.sessionId,
