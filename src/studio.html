@@ -583,6 +583,20 @@ html[dir="rtl"] #spec3d{left:auto;right:14px}
 html[dir="rtl"] #dock3d{right:auto;left:14px}
 html[dir="rtl"] .eng-table th,html[dir="rtl"] .eng-table td{text-align:right}
 html[dir="rtl"] .lb-legend i{margin-right:0;margin-left:5px}
+
+
+.runway-avatar-panel{position:fixed;right:18px;bottom:18px;z-index:12000;width:min(360px,calc(100vw - 28px));padding:14px;border:1px solid #49627f;border-radius:14px;background:#101c2e;color:#e8f1ff;box-shadow:0 16px 48px #0008;font:13px/1.45 system-ui,sans-serif}
+.runway-avatar-panel .runway-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.runway-avatar-panel .runway-state{color:#a9c7ef;font-size:11px}
+.runway-avatar-panel .runway-stage{height:190px;overflow:hidden;display:grid;place-items:center;border-radius:9px;background:#050b14;border:1px solid #30445e}
+.runway-avatar-panel .runway-stage video{width:100%;height:100%;object-fit:cover}
+.runway-avatar-panel .runway-actions{display:flex;gap:7px;margin-top:10px}
+.runway-avatar-panel button{border:1px solid #49627f;border-radius:7px;padding:7px 10px;background:#1d3553;color:#fff;cursor:pointer}
+.runway-avatar-panel button.primary{background:#2563eb;border-color:#3b82f6}
+.runway-avatar-panel button:disabled{opacity:.45;cursor:not-allowed}
+.runway-avatar-panel .runway-note{margin:8px 0 0;color:#9db1ca;font-size:11px}
+@media(max-width:560px){.runway-avatar-panel{right:10px;bottom:10px;width:min(340px,calc(100vw - 20px))}.runway-avatar-panel .runway-stage{height:160px}}
+
 </style>
 </head>
 <body>
@@ -628,6 +642,22 @@ html[dir="rtl"] .lb-legend i{margin-right:0;margin-left:5px}
 <input id="lbFile" type="file" accept=".dxf,.DXF,.ai,.AI" multiple hidden>
 <input id="avatarFile" type="file" accept=".glb,.gltf,.obj,.stl,.mod,.GLB,.GLTF,.OBJ,.STL,.MOD" hidden>
 <input id="measFile" type="file" accept=".json,.csv,.JSON,.CSV" hidden>
+
+<aside id="runway-avatar-panel" class="runway-avatar-panel" aria-label="AI Fashion Assistant">
+  <div class="runway-head">
+    <strong>AI Fashion Assistant</strong>
+    <span id="runway-avatar-status" class="runway-state" role="status">Memeriksa konfigurasi…</span>
+  </div>
+  <div id="runway-avatar-stage" class="runway-stage" aria-label="Video avatar AI">
+    <span id="runway-avatar-placeholder">Avatar belum dimulai</span>
+  </div>
+  <div class="runway-actions">
+    <button id="runway-avatar-start" class="primary" type="button">Mulai percakapan</button>
+    <button id="runway-avatar-mic" type="button" disabled>Matikan mic</button>
+    <button id="runway-avatar-end" type="button" disabled>Akhiri</button>
+  </div>
+  <p class="runway-note">Mikrofon hanya aktif setelah Anda memulai percakapan dan memberi izin browser. Sesi mengikuti batas layanan Runway.</p>
+</aside>
 <script>
 'use strict';
 // Independent 2D pattern lab. Internally +y points down and coordinates are stored in cm.
@@ -636,7 +666,50 @@ const $=id=>document.getElementById(id), board=$('board'), dock=$('dock');
 const CM_PER_IN=2.54;
 const cp=x=>JSON.parse(JSON.stringify(x)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),
  clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), pt=(x,y,curve=false)=>({x,y,curve,gx:0,gy:0}),
- near=(a,b,t=.015)=>Math.abs(a-b)<t, round=x=>Math.round(x*1000)/1000, fmt=x=>{const v=Math.abs(x)<1e-6?0:x;return v.toFixed(2).replace(/\.0+$/,'').replace(/(\.\d*[1-9])0+$/,'$1')},
+ near=(a,b,t=.015)=>Math.abs(a-b)<t, round=x=>Math.round(x*1000)/1000, fmt=x=>{const v=Math.abs(x)<1e-6?0:x;return v.toFixed(2).replace(/\.0+$/,'').replace(/(\.\d*[1-9])0+$/,'
+<header>
+<div class="brand flex"><img class="mark" src="/assets/aistudio/aguscad_9a606d1e.png" alt="AGUScad" width="32" height="32">FASHION STYLE <b class="rainbow-brand">ESTEHTIAN</b><span id="brandSub">Studio Pola</span></div>
+<nav id="modes" aria-label="Mode"></nav>
+<div class="hdr-controls">
+  <div class="seg" id="unitSwitch" role="group" aria-label="Unit"></div>
+  <div class="seg" id="langSwitch" role="group" aria-label="Bahasa / Language"></div>
+  <button type="button" id="themeBtn" class="icon-btn" title="Tema" aria-label="Tema"></button>
+  <div id="saveStatus" class="flex"></div>
+  <button type="button" id="help" title="Bantuan" aria-label="Bantuan"></button>
+</div>
+</header>
+<div id="bar" class="bar"></div>
+<main>
+<aside id="rail" aria-label="Alat"></aside>
+<div id="desk">
+ <div class="top"><select id="pieceList" aria-label="Pola terpilih"></select><small id="count"></small><div class="grow"></div><div class="legend" id="legend"></div></div>
+ <div id="paper">
+ <svg id="board" tabindex="0" role="application" aria-label="Meja pola 2D"></svg>
+ <div id="zoom"></div>
+ </div>
+ <div class="flex" id="hintbar" aria-live="polite"></div>
+</div>
+<aside id="dock"><section class="section" id="coach"></section><section class="section" id="inspector"></section></aside>
+</main>
+<section id="view3d" class="page-view" aria-label="3D Preview" hidden>
+ <div id="viewer3dMount"></div>
+ <div id="spec3d" class="v3d-badge"></div>
+ <div id="fallback3d" class="v3d-fallback" hidden></div>
+ <div id="dock3d" class="dock3d"></div>
+</section>
+<section id="viewAi" class="page-view" aria-label="AI Design" hidden></section>
+<section id="viewLb" class="page-view" aria-label="DXF to LightBurn" hidden></section>
+<section id="viewEng" class="page-view" aria-label="Engineering 3000" hidden></section>
+<section id="viewStudio" class="page-view" aria-label="Fashion Studio" hidden></section>
+<footer><span id="status"></span><div class="grow"></div><span class="compact" id="footerBrand"></span><span id="coords">X 0 · Y 0 cm</span></footer>
+<div id="toast" role="status" hidden></div>
+<dialog id="modal"></dialog>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<input id="dxfFile" type="file" accept=".dxf,text/plain,.txt" hidden>
+<input id="lbFile" type="file" accept=".dxf,.DXF,.ai,.AI" multiple hidden>
+<input id="avatarFile" type="file" accept=".glb,.gltf,.obj,.stl,.mod,.GLB,.GLTF,.OBJ,.STL,.MOD" hidden>
+<input id="measFile" type="file" accept=".json,.csv,.JSON,.CSV" hidden>
+')},
  pad=n=>String(n).padStart(2,'0'), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),
  xy=(x,y)=>({x,y}), indices=a=>a.map((_,i)=>i), mid=(a,b)=>mix(a,b,.5);
 
@@ -648,7 +721,50 @@ function fmtU(cm){
  const v=toUser(cm);
  if(Math.abs(v)<1e-6)return '0';
  const s=unit==='in'?v.toFixed(3):v.toFixed(2);
- return s.replace(/\.0+$/,'').replace(/(\.\d*[1-9])0+$/,'$1');
+ return s.replace(/\.0+$/,'').replace(/(\.\d*[1-9])0+$/,'
+<header>
+<div class="brand flex"><img class="mark" src="/assets/aistudio/aguscad_9a606d1e.png" alt="AGUScad" width="32" height="32">FASHION STYLE <b class="rainbow-brand">ESTEHTIAN</b><span id="brandSub">Studio Pola</span></div>
+<nav id="modes" aria-label="Mode"></nav>
+<div class="hdr-controls">
+  <div class="seg" id="unitSwitch" role="group" aria-label="Unit"></div>
+  <div class="seg" id="langSwitch" role="group" aria-label="Bahasa / Language"></div>
+  <button type="button" id="themeBtn" class="icon-btn" title="Tema" aria-label="Tema"></button>
+  <div id="saveStatus" class="flex"></div>
+  <button type="button" id="help" title="Bantuan" aria-label="Bantuan"></button>
+</div>
+</header>
+<div id="bar" class="bar"></div>
+<main>
+<aside id="rail" aria-label="Alat"></aside>
+<div id="desk">
+ <div class="top"><select id="pieceList" aria-label="Pola terpilih"></select><small id="count"></small><div class="grow"></div><div class="legend" id="legend"></div></div>
+ <div id="paper">
+ <svg id="board" tabindex="0" role="application" aria-label="Meja pola 2D"></svg>
+ <div id="zoom"></div>
+ </div>
+ <div class="flex" id="hintbar" aria-live="polite"></div>
+</div>
+<aside id="dock"><section class="section" id="coach"></section><section class="section" id="inspector"></section></aside>
+</main>
+<section id="view3d" class="page-view" aria-label="3D Preview" hidden>
+ <div id="viewer3dMount"></div>
+ <div id="spec3d" class="v3d-badge"></div>
+ <div id="fallback3d" class="v3d-fallback" hidden></div>
+ <div id="dock3d" class="dock3d"></div>
+</section>
+<section id="viewAi" class="page-view" aria-label="AI Design" hidden></section>
+<section id="viewLb" class="page-view" aria-label="DXF to LightBurn" hidden></section>
+<section id="viewEng" class="page-view" aria-label="Engineering 3000" hidden></section>
+<section id="viewStudio" class="page-view" aria-label="Fashion Studio" hidden></section>
+<footer><span id="status"></span><div class="grow"></div><span class="compact" id="footerBrand"></span><span id="coords">X 0 · Y 0 cm</span></footer>
+<div id="toast" role="status" hidden></div>
+<dialog id="modal"></dialog>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<input id="dxfFile" type="file" accept=".dxf,text/plain,.txt" hidden>
+<input id="lbFile" type="file" accept=".dxf,.DXF,.ai,.AI" multiple hidden>
+<input id="avatarFile" type="file" accept=".glb,.gltf,.obj,.stl,.mod,.GLB,.GLTF,.OBJ,.STL,.MOD" hidden>
+<input id="measFile" type="file" accept=".json,.csv,.JSON,.CSV" hidden>
+');
 }
 
 const T={
@@ -3091,11 +3207,17 @@ function exportDXF(fileName='pattern-aama.dxf'){
 }
 const GLOBAL_CURR_PRESETS={
  IDR:{sym:'Rp',toIdr:1,zeroDecimal:true},
- USD:{sym:'$',toIdr:15500,zeroDecimal:false},
+ USD:{sym:'
+</html>
+,toIdr:15500,zeroDecimal:false},
  EUR:{sym:'€',toIdr:16800,zeroDecimal:false},
  GBP:{sym:'£',toIdr:19600,zeroDecimal:false},
- SGD:{sym:'S$',toIdr:11500,zeroDecimal:false},
- AUD:{sym:'A$',toIdr:10200,zeroDecimal:false},
+ SGD:{sym:'S
+</html>
+,toIdr:11500,zeroDecimal:false},
+ AUD:{sym:'A
+</html>
+,toIdr:10200,zeroDecimal:false},
  JPY:{sym:'¥',toIdr:105,zeroDecimal:true},
  MYR:{sym:'RM',toIdr:3500,zeroDecimal:false}
 };
@@ -5288,7 +5410,9 @@ function calcCosting(st){
  const hpp=sub*(1+Math.max(0,costingState.overheadPct)/100);
  const wholesale=hpp*1.45;
  const retail=hpp*(1+Math.max(0,costingState.marginPct)/100);
- const fmtM=v=>isIdr?'Rp '+Math.round(v).toLocaleString('id-ID'):'$'+v.toFixed(2);
+ const fmtM=v=>isIdr?'Rp '+Math.round(v).toLocaleString('id-ID'):'
+</html>
++v.toFixed(2);
  return {yardage,btnCount,fabPrice,cmt,trims,btnPrice,matCost,hpp,wholesale,retail,fmtM};
 }
 function buildSizeChartRows(sil){
@@ -6545,6 +6669,9 @@ new ResizeObserver(size).observe(board);setInterval(clock,1000);handlePaymentRet
   }
  },true);
 })();
-</script>
-</body>
+
+import('/assets/runway-avatar.js')
+  .then(({ initRunwayAvatar }) => initRunwayAvatar())
+  .catch((error) => console.error('[runway-avatar] client module unavailable:', error));
+</script></body>
 </html>
