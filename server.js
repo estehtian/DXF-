@@ -304,7 +304,7 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Cache-Control', 'no-store');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(self)');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=(self)');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   res.setHeader('X-DNS-Prefetch-Control', 'off');
 
@@ -329,7 +329,7 @@ app.use((req, res, next) => {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data: https:",
-    "connect-src 'self' https:",
+    "connect-src 'self' https: wss:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https:"
@@ -840,6 +840,106 @@ function getGeminiClient() {
     });
   } catch { return null; }
 }
+
+const RUNWAY_API_BASE = 'https://api.dev.runwayml.com';
+const RUNWAY_AVATAR_PRESETS = new Set([
+  'fashion-designer',
+  'influencer',
+  'music-superstar',
+  'game-character',
+  'game-character-man',
+  'cat-character',
+  'tennis-coach',
+  'human-resource',
+  'cooking-teacher'
+]);
+
+app.get('/api/avatar/status', (_req, res) => {
+  const configured = Boolean(process.env.RUNWAYML_API_SECRET?.trim());
+  const requestedPreset = String(process.env.RUNWAY_AVATAR_PRESET || 'fashion-designer').trim();
+  const presetId = RUNWAY_AVATAR_PRESETS.has(requestedPreset) ? requestedPreset : 'fashion-designer';
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ configured, presetId, provider: 'runway' });
+});
+
+app.post('/api/avatar/connect', rateLimit('runway-avatar-connect', 3, 5 * 60_000), async (_req, res) => {
+  const apiKey = process.env.RUNWAYML_API_SECRET?.trim();
+  if (!apiKey) return res.status(503).json({ error: 'Runway Avatar belum dikonfigurasi di server.' });
+
+  const requestedPreset = String(process.env.RUNWAY_AVATAR_PRESET || 'fashion-designer').trim();
+  const presetId = RUNWAY_AVATAR_PRESETS.has(requestedPreset) ? requestedPreset : 'fashion-designer';
+  const headers = {
+    Authorization: `Bearer ${apiKey}`,
+    'Content-Type': 'application/json',
+    'X-Runway-Version': '2024-11-06'
+  };
+
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const createResponse = await fetch(`${RUNWAY_API_BASE}/v1/realtime_sessions`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: 'gwm1_avatars',
+        avatar: { type: 'runway-preset', presetId },
+        personality: 'You are the FASHION STYLE ESTEHTIAN virtual assistant. Help users understand garment pattern engineering, measurements, grading, DXF workflows, marker planning, and 3D garment preview. Be clear about uncertainty. Never claim to have changed or exported a pattern unless the application confirms that action.',
+        startScript: 'Halo! Saya asisten virtual fashion engineering ESTEHTIAN. Saya bisa membantu menjelaskan pola, ukuran, grading, DXF, dan proses produksi. Apa yang sedang ingin Anda kerjakan?'
+      })
+    });
+    const created = await createResponse.json().catch(() => ({}));
+    if (!createResponse.ok || !created.id) {
+      console.error('[runway-avatar] create session failed:', createResponse.status);
+      return res.status(502).json({ error: 'Runway gagal membuat sesi avatar. Periksa konfigurasi dan kuota akun.' });
+    }
+
+    let sessionKey = '';
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      const statusResponse = await fetch(`${RUNWAY_API_BASE}/v1/realtime_sessions/${encodeURIComponent(created.id)}`, {
+        method: 'GET',
+        headers: { Authorization: headers.Authorization, 'X-Runway-Version': headers['X-Runway-Version'] }
+      });
+      const sessionData = await statusResponse.json().catch(() => ({}));
+      if (!statusResponse.ok) {
+        console.error('[runway-avatar] session status failed:', statusResponse.status);
+        return res.status(502).json({ error: 'Status sesi avatar tidak dapat diperiksa.' });
+      }
+      if (sessionData.status === 'READY' && sessionData.sessionKey) {
+        sessionKey = sessionData.sessionKey;
+        break;
+      }
+      if (sessionData.status === 'FAILED' || sessionData.status === 'CANCELLED') {
+        console.error('[runway-avatar] session provisioning failed:', sessionData.status);
+        return res.status(502).json({ error: 'Runway tidak berhasil menyiapkan avatar.' });
+      }
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+
+    if (!sessionKey) return res.status(504).json({ error: 'Persiapan avatar melewati batas waktu. Silakan coba lagi.' });
+
+    const consumeResponse = await fetch(`${RUNWAY_API_BASE}/v1/realtime_sessions/${encodeURIComponent(created.id)}/consume`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${sessionKey}`,
+        'X-Runway-Version': '2024-11-06'
+      }
+    });
+    const credentials = await consumeResponse.json().catch(() => ({}));
+    if (!consumeResponse.ok || !credentials.url || !credentials.token || !credentials.roomName) {
+      console.error('[runway-avatar] consume failed:', consumeResponse.status);
+      return res.status(502).json({ error: 'Kredensial koneksi avatar tidak berhasil dibuat.' });
+    }
+
+    return res.json({
+      sessionId: created.id,
+      serverUrl: credentials.url,
+      token: credentials.token,
+      roomName: credentials.roomName
+    });
+  } catch (error) {
+    console.error('[runway-avatar] session request failed:', error?.message || 'unknown error');
+    return res.status(502).json({ error: 'Tidak dapat terhubung ke layanan Runway saat ini.' });
+  }
+});
 
 app.get('/api/ai/status', (_req, res) => {
   const configured = Boolean(process.env.GEMINI_API_KEY?.trim());
