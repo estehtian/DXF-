@@ -500,6 +500,13 @@ html.dark .eng-pill.info{color:#22d3ee}
 .eng-chk-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg-canvas);font-size:12px}
 .eng-chk-item input{width:15px;height:15px;accent-color:#06b6d4}
 .eng-list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg-canvas);font-size:12px}
+.eng-preset{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:10px;border:1px solid color-mix(in srgb,#06b6d4 40%,var(--line));background:var(--bg-canvas)}
+.eng-preset img{width:116px;height:78px;object-fit:cover;border-radius:7px;border:1px solid var(--line);background:#f7f4ef;display:block}
+.eng-preset-body{display:grid;gap:6px;min-width:0}
+.eng-preset-body b{font-size:12.5px;color:var(--ink)}
+.eng-dl-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;border-radius:6px;border:1px solid var(--line-strong);background:var(--bg-input);color:var(--ink);font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
+.eng-dl-link:hover{background:var(--bg-hover)}
+@media(max-width:520px){.eng-preset{grid-template-columns:1fr}.eng-preset img{width:100%;height:140px}}
 #viewStudio{overflow:auto;padding:18px 20px 30px;background:var(--bg-desk)}
 .fs-wrap{max-width:1320px;margin:0 auto;display:grid;gap:14px}
 .fs-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
@@ -1061,7 +1068,12 @@ const T={
     sent3d:'Avatar berhasil dikirim ke 3D Preview.',
     cleared3d:'Dummy standar dipulihkan di 3D Preview.',
     delBtn:'Hapus',
-    noteMod:''
+    noteMod:'',
+    presetTitle:'Avatar STL Siap Pakai',
+    presetName:'Manekin Wanita (Referensi 3 Sisi)',
+    presetMeta:'Binary STL · 33.808 segitiga · 46,4 × 113,3 × 25,2 cm (mm) · Watertight',
+    downloadStl:'Unduh STL',
+    loadPresetBtn:'Muat ke Inspektor & 3D'
    },
    ms:{
     title:'Manajemen Profil Ukuran Tubuh (15 Parameter)',
@@ -1700,7 +1712,12 @@ const T={
     sent3d:'Avatar loaded into 3D Preview.',
     cleared3d:'Standard dummy restored in 3D Preview.',
     delBtn:'Remove',
-    noteMod:''
+    noteMod:'',
+    presetTitle:'Ready-to-Use STL Avatar',
+    presetName:'Female Dress Form (3-View Reference)',
+    presetMeta:'Binary STL · 33,808 triangles · 46.4 × 113.3 × 25.2 cm (mm) · Watertight',
+    downloadStl:'Download STL',
+    loadPresetBtn:'Load & Inspect 3D'
    },
    ms:{
     title:'Body Measurement Profile Manager (15 Fields)',
@@ -2339,7 +2356,12 @@ const T={
     sent3d:'האווטאר נטען לתצוגת 3D.',
     cleared3d:'הדגם הרגיל שוחזר בתצוגת 3D.',
     delBtn:'הסר',
-    noteMod:''
+    noteMod:'',
+    presetTitle:'אווטאר STL מוכן לשימוש',
+    presetName:'בובת דיגום נשית (3 זוויות ייחוס)',
+    presetMeta:'STL בינארי · 33,808 משולשים · 46.4 × 113.3 × 25.2 ס"מ (מ"מ) · אטום',
+    downloadStl:'הורד STL',
+    loadPresetBtn:'טען ובדוק בתלת-ממד'
    },
    ms:{
     title:'מנהל פרופילי מידות גוף (15 שדות)',
@@ -5017,7 +5039,11 @@ async function mount3dViewer(){
   viewer3d.setFabric(designState.fabric);
   viewer3d.setColor(designState.color);
   viewer3d.setSilhouette(designState.silhouette);
-  viewer3d.setDummy(designState.dummy);
+  if(engActiveAvatar?.supported&&engActiveAvatar.object3d){
+   viewer3d.loadCustomAvatar?.(engActiveAvatar.object3d,{fileName:engActiveAvatar.fileName,format:engActiveAvatar.format});
+  }else{
+   viewer3d.setDummy(designState.dummy);
+  }
   viewer3d.setLighting(designState.lighting);
   viewer3d.setExplode(designState.explode);
   viewer3d.setOptions({seams:designState.seams,mannequin:designState.mannequin,wireframe:designState.wireframe,autoRotate:designState.autoRotate});
@@ -6118,6 +6144,18 @@ function renderEngAvatar(e){
     '<button type="button" data-eng-act="toggleSkel" class="'+(engState.showSkeleton?'on':'')+'">'+esc(av.skelBtn)+'</button>'+
     '<button type="button" data-eng-act="toggleLm" class="'+(engState.showLandmarks?'on':'')+'">'+esc(av.lmBtn)+'</button>'+
    '</div>'+
+   '<h3>'+esc(av.presetTitle)+'</h3>'+
+   '<div class="eng-preset">'+
+    '<img src="/assets/aistudio/avatar_96a4b432.jfif" alt="'+esc(av.presetName)+'" loading="lazy">'+
+    '<div class="eng-preset-body">'+
+     '<b>'+esc(av.presetName)+'</b>'+
+     '<div class="eng-sub">'+esc(av.presetMeta)+'</div>'+
+     '<div class="eng-actions">'+
+      '<a class="eng-dl-link" href="/assets/avatars/female-mannequin-reference.stl" download="female-mannequin-reference.stl">'+icon('down')+esc(av.downloadStl)+'</a>'+
+      '<button type="button" class="eng-btn-cyan" data-eng-act="loadPresetAvatar" '+(engAvatarError&&!engAvatarMod?'disabled':'')+'>'+icon('cube')+esc(av.loadPresetBtn)+'</button>'+
+     '</div>'+
+    '</div>'+
+   '</div>'+
    '<h3>'+esc(av.libTitle)+'</h3>'+
    libRows+
   '</div>'+
@@ -6311,6 +6349,20 @@ $('viewEng').addEventListener('click',e=>{
  if(act==='retry'){engCore=null;engAvatarMod=null;engError=null;engAvatarError=null;mountEngModules();return;}
  if(act==='retryAvatar'){engAvatarMod=null;engAvatarError=null;mountEngModules();return;}
  if(act==='pickAvatar'){$('avatarFile').click();return;}
+ if(act==='loadPresetAvatar'){
+  (async()=>{
+   try{
+    const res=await fetch('/assets/avatars/female-mannequin-reference.stl');
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const blob=await res.blob();
+    const file=new File([blob],'female-mannequin-reference.stl',{type:'model/stl'});
+    await handleAvatarUpload(file);
+   }catch(err){
+    engState.msg=String(err?.message||err);engState.msgErr=true;renderEngPage();
+   }
+  })();
+  return;
+ }
  if(act==='pickMeas'){$('measFile').click();return;}
  if(act==='toggleSkel'){engState.showSkeleton=!engState.showSkeleton;viewer3d?.setSkeletonVisible?.(engState.showSkeleton);renderEngPage();return;}
  if(act==='toggleLm'){engState.showLandmarks=!engState.showLandmarks;viewer3d?.setLandmarksVisible?.(engState.showLandmarks,getActiveMeasurementsObj());renderEngPage();return;}
