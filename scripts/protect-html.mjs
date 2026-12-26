@@ -71,7 +71,7 @@ const seoJsonLd = JSON.stringify({
       '@type': 'Organization',
       name: 'FASHION STYLE ESTEHTIAN',
       url: `${seoSiteUrl}/`,
-      logo: `${seoSiteUrl}/assets/aistudio/aguscad_9a606d1e.png`
+      logo: `${seoSiteUrl}/assets/icons/icon-512.png`
     },
     {
       '@type': 'WebApplication',
@@ -144,13 +144,20 @@ const protectedHtml = `<!doctype html>
 <meta name="keywords" content="pola pakaian CAD, pattern making 2D, DXF AAMA grading, tabel grading XS XL, tech pack fashion, 3D garment preview, desain baju AI, belajar pola baju, studio pola digital, aguscad">
 <meta name="author" content="FASHION STYLE ESTEHTIAN">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="theme-color" content="#142640">
+<meta name="theme-color" content="#0b172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AGUScad">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="canonical" href="${seoSiteUrl}/">
 <link rel="alternate" hreflang="id" href="${seoSiteUrl}/">
 <link rel="alternate" hreflang="en" href="${seoSiteUrl}/">
 <link rel="alternate" hreflang="x-default" href="${seoSiteUrl}/">
-<link rel="icon" type="image/png" sizes="512x512" href="/assets/aistudio/aguscad_9a606d1e.png">
-<link rel="apple-touch-icon" sizes="512x512" href="/assets/aistudio/aguscad_9a606d1e.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/icons/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FASHION STYLE ESTEHTIAN">

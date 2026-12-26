@@ -1177,6 +1177,16 @@ app.get('/favicon.ico', (_req, res) => {
   if (fs.existsSync(icoPath)) return res.type('image/x-icon').sendFile(icoPath);
   return res.status(404).end();
 });
+app.get('/favicon-32x32.png', (_req, res) => {
+  const p = path.join(PUBLIC_DIR, 'favicon-32x32.png');
+  if (fs.existsSync(p)) return res.type('image/png').sendFile(p);
+  return res.status(404).end();
+});
+app.get('/apple-touch-icon.png', (_req, res) => {
+  const p = path.join(PUBLIC_DIR, 'apple-touch-icon.png');
+  if (fs.existsSync(p)) return res.type('image/png').sendFile(p);
+  return res.status(404).end();
+});
 
 // Block unknown /api routes cleanly
 app.use('/api', (_req, res) => {
