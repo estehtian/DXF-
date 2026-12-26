@@ -4,6 +4,7 @@ import https from 'node:https';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { createFashionAiRouter } from './src/fashion-ai/http/router.js';
 import { GoogleGenAI } from '@google/genai';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1069,6 +1070,8 @@ app.post('/api/studio/concept-sheet', rateLimit('studio-concept', 20, 60_000), a
     });
   }
 });
+
+app.use('/api/fashion-ai', createFashionAiRouter({ rateLimitMiddleware: rateLimit('fashion-ai', 12, 60_000) }));
 
 // Serve local Three.js ESM bundle & public visual assets (zero CDN dependency)
 app.use('/vendor/three/build', express.static(path.join(THREE_DIR, 'build'), { maxAge: '7d', fallthrough: false }));
