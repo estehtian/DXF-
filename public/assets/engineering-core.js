@@ -21,9 +21,10 @@ export const MEASUREMENT_FIELDS = [
 
 // Never invent missing measurements: blank or invalid inputs stay null.
 export function sanitizeMeasurements(input = {}) {
+  const src = input && typeof input === 'object' ? input : {};
   const out = {};
   for (const f of MEASUREMENT_FIELDS) {
-    const raw = input[f.key];
+    const raw = src[f.key];
     if (raw === '' || raw === null || raw === undefined) {
       out[f.key] = null;
       continue;
@@ -35,16 +36,21 @@ export function sanitizeMeasurements(input = {}) {
 }
 
 export function validateMeasurements(m = {}) {
+  const src = m && typeof m === 'object' ? m : {};
   const issues = [];
+  const nums = {};
   let filled = 0;
   for (const f of MEASUREMENT_FIELDS) {
-    const val = m[f.key];
+    const val = src[f.key];
     if (val === null || val === undefined || val === '') continue;
     filled++;
     const n = Number(val);
-    if (!Number.isFinite(n)) {
+    if (!Number.isFinite(n) || n <= 0) {
       issues.push({ field: f.key, severity: 'error', msgId: `${f.labelId} tidak valid`, msgEn: `${f.labelEn} is invalid`, msgHe: `${f.labelHe} אינו תקין` });
-    } else if (n < f.min || n > f.max) {
+      continue;
+    }
+    nums[f.key] = n;
+    if (n < f.min || n > f.max) {
       issues.push({
         field: f.key,
         severity: 'warn',
@@ -54,7 +60,7 @@ export function validateMeasurements(m = {}) {
       });
     }
   }
-  if (m.hip != null && m.waist != null && m.hip < m.waist - 20) {
+  if (nums.hip !== undefined && nums.waist !== undefined && nums.hip < nums.waist - 20) {
     issues.push({
       field: 'hip',
       severity: 'warn',
@@ -63,7 +69,7 @@ export function validateMeasurements(m = {}) {
       msgHe: 'היקף הירכיים קטן משמעותית מהמותניים — נא לבדוק שוב.'
     });
   }
-  if (m.outseam != null && m.inseam != null && m.outseam <= m.inseam) {
+  if (nums.outseam !== undefined && nums.inseam !== undefined && nums.outseam <= nums.inseam) {
     issues.push({
       field: 'outseam',
       severity: 'error',
@@ -76,30 +82,66 @@ export function validateMeasurements(m = {}) {
 }
 
 export function compareMeasurements(a = {}, b = {}) {
+  const ma = sanitizeMeasurements(a);
+  const mb = sanitizeMeasurements(b);
   return MEASUREMENT_FIELDS.map(f => {
-    const va = a[f.key] ?? null;
-    const vb = b[f.key] ?? null;
+    const va = ma[f.key];
+    const vb = mb[f.key];
     const diff = va !== null && vb !== null ? Math.round((vb - va) * 100) / 100 : null;
     return { key: f.key, labelId: f.labelId, labelEn: f.labelEn, labelHe: f.labelHe, a: va, b: vb, diff };
   });
 }
 
 export function measurementsToCSV(profileName, m = {}) {
+  const clean = sanitizeMeasurements(m);
   const esc = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
   const lines = ['profile,field,label_en,label_id,value_cm'];
   for (const f of MEASUREMENT_FIELDS) {
-    const v = m[f.key];
-    lines.push([esc(profileName), f.key, esc(f.labelEn), esc(f.labelId), v === null || v === undefined ? '' : v].join(','));
+    const v = clean[f.key];
+    lines.push([esc(profileName), f.key, esc(f.labelEn), esc(f.labelId), v === null ? '' : v].join(','));
   }
   return lines.join('\n');
+}
+
+function splitCsvLine(line, delim = ',') {
+  const cols = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        cur += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === delim) {
+      cols.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  cols.push(cur.trim());
+  return cols;
 }
 
 export function parseMeasurementsCSV(text) {
   const out = {};
   const known = new Set(MEASUREMENT_FIELDS.map(f => f.key));
-  const lines = String(text || '').split(/\r?\n/).filter(Boolean);
+  const rawText = String(text ?? '').replace(/^\uFEFF/, '');
+  const lines = rawText.split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (!lines.length) return sanitizeMeasurements(out);
+  const delim = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
   for (const line of lines) {
-    const cols = line.split(',').map(s => s.trim().replace(/^"|"$/g, ''));
+    const cols = splitCsvLine(line, delim);
     // Support either (profile,field,label_en,label_id,value_cm) or (field,value_cm)
     if (cols.length >= 5 && known.has(cols[1])) out[cols[1]] = cols[4] === '' ? null : Number(cols[4]);
     else if (cols.length >= 2 && known.has(cols[0])) out[cols[0]] = cols[1] === '' ? null : Number(cols[1]);
@@ -110,11 +152,12 @@ export function parseMeasurementsCSV(text) {
 // Virtual Fitting / Ease evaluation: compares actual 2D CAD piece geometry against profile.
 // Does NOT invent missing body measurements or claim physical cloth collision simulation.
 export function evaluateVirtualFit(pieceStats = [], measurements = {}, options = {}) {
+  const list = (Array.isArray(pieceStats) ? pieceStats : []).filter(p => p && Number.isFinite(Number(p.w)) && Number(p.w) > 0 && Number.isFinite(Number(p.h)) && Number(p.h) > 0).map(p => ({ ...p, w: Number(p.w), h: Number(p.h) }));
   const m = sanitizeMeasurements(measurements);
-  const front = pieceStats.find(p => p.kind === 'front' || /depan|front/i.test(p.name || ''));
-  const back = pieceStats.find(p => p.kind === 'back' || /belakang|back/i.test(p.name || ''));
-  const sleeve = pieceStats.find(p => p.kind === 'sleeve' || /tangan|sleeve|manga/i.test(p.name || ''));
-  const skirt = pieceStats.find(p => p.kind === 'skirt' || /rok|skirt|falda/i.test(p.name || ''));
+  const front = list.find(p => p.kind === 'front' || /depan|front/i.test(p.name || ''));
+  const back = list.find(p => p.kind === 'back' || /belakang|back/i.test(p.name || ''));
+  const sleeve = list.find(p => p.kind === 'sleeve' || /tangan|sleeve|manga/i.test(p.name || ''));
+  const skirt = list.find(p => p.kind === 'skirt' || /rok|skirt|falda/i.test(p.name || ''));
 
   const rows = [];
   const classify = (ease, minOpt, maxOpt) => {
@@ -202,7 +245,7 @@ export function evaluateVirtualFit(pieceStats = [], measurements = {}, options =
 
   return {
     rows,
-    hasPieces: pieceStats.length > 0,
+    hasPieces: list.length > 0,
     simulationType: 'parametric-ease',
     noteId: 'Evaluasi ini menggunakan kalkulasi selisih geometris (ease allowance) dari pola 2D terhadap profil tubuh — bukan simulasi tabrakan kain fisika real-time.',
     noteEn: 'This evaluation uses geometric ease-allowance comparison between 2D pattern pieces and body measurements — not real-time physical cloth collision simulation.',
@@ -226,27 +269,40 @@ function rectsOverlap(a, b, tol = 0.05) {
 }
 
 export function computeMarkerLayout(piecesInput = [], options = {}) {
-  const fabricWidth = Math.max(20, Math.min(500, Number(options.fabricWidthCm) || 150));
-  const manualLenRaw = Number(options.markerLengthCm);
+  const opts = options && typeof options === 'object' ? options : {};
+  const list = Array.isArray(piecesInput) ? piecesInput : [];
+  const rawWidth = Number(opts.fabricWidthCm);
+  const fabricWidth = Number.isFinite(rawWidth) && rawWidth > 0 ? Math.max(20, Math.min(500, rawWidth)) : 150;
+  const manualLenRaw = Number(opts.markerLengthCm);
   const manualLengthActive = Number.isFinite(manualLenRaw) && manualLenRaw > 0;
   const manualLength = manualLengthActive ? Math.max(20, Math.min(2000, manualLenRaw)) : 0;
-  const gap = Math.max(0, Math.min(20, Number(options.gapCm) ?? 1.0));
-  const allowFlip = Boolean(options.allow180);
-  const manualPos = (options.manualPositions && typeof options.manualPositions === 'object') ? options.manualPositions : {};
+  const rawGap = opts.gapCm === '' || opts.gapCm === null || opts.gapCm === undefined ? NaN : Number(opts.gapCm);
+  const gap = Number.isFinite(rawGap) ? Math.max(0, Math.min(20, rawGap)) : 1.0;
+  const allowFlip = Boolean(opts.allow180);
+  const manualPos = (opts.manualPositions && typeof opts.manualPositions === 'object') ? opts.manualPositions : {};
 
   // Expand pieces by qty and pair
   const expanded = [];
-  for (const p of piecesInput) {
+  for (const p of list) {
+    if (!p || typeof p !== 'object') continue;
     const rawW = Number(p.w);
     const rawH = Number(p.h);
     if (!Number.isFinite(rawW) || !Number.isFinite(rawH) || rawW <= 0 || rawH <= 0) continue;
-    const count = Math.max(1, Math.min(40, Math.round(Number(p.qty) || 1))) * (p.pair ? 2 : 1);
-    const area = Number.isFinite(Number(p.area)) && Number(p.area) > 0 ? Number(p.area) : rawW * rawH;
+    const qtyNum = Number(p.qty);
+    const count = Math.max(1, Math.min(40, Number.isFinite(qtyNum) && qtyNum > 0 ? Math.round(qtyNum) : 1)) * (p.pair ? 2 : 1);
+    const areaNum = Number(p.area);
+    const area = Number.isFinite(areaNum) && areaNum > 0 ? areaNum : rawW * rawH;
+    const safeName = String(p.name || 'Piece');
+    const cleanPoly = Array.isArray(p.poly)
+      ? p.poly.filter(q => q && Number.isFinite(Number(q.x)) && Number.isFinite(Number(q.y))).map(q => ({ x: Number(q.x), y: Number(q.y) }))
+      : [];
+    const srcMinX = Number(p.minX);
+    const srcMinY = Number(p.minY);
     for (let k = 0; k < count; k++) {
       const autoRot = (allowFlip && rawH > rawW && rawW <= fabricWidth) ? 90 : 0;
       const b = rotatedBounds(rawW, rawH, autoRot);
       expanded.push({
-        name: p.pair && count >= 2 ? `${p.name} (${k % 2 === 0 ? 'L' : 'R'})` : p.name,
+        name: p.pair && count >= 2 ? `${safeName} (${k % 2 === 0 ? 'L' : 'R'})` : safeName,
         rawW,
         rawH,
         w: b.w,
@@ -254,9 +310,9 @@ export function computeMarkerLayout(piecesInput = [], options = {}) {
         rot: b.rot,
         area,
         rotated: b.rot === 90 || b.rot === 270,
-        poly: Array.isArray(p.poly) && p.poly.length >= 3 ? p.poly : null,
-        srcMinX: Number(p.minX) || 0,
-        srcMinY: Number(p.minY) || 0
+        poly: cleanPoly.length >= 3 ? cleanPoly : null,
+        srcMinX: Number.isFinite(srcMinX) ? srcMinX : 0,
+        srcMinY: Number.isFinite(srcMinY) ? srcMinY : 0
       });
     }
   }
@@ -289,12 +345,12 @@ export function computeMarkerLayout(piecesInput = [], options = {}) {
     let rot = item.rot;
     let isManual = false;
 
-    const ov = manualPos[idx];
-    if (ov && Number.isFinite(Number(ov.x)) && Number.isFinite(Number(ov.y))) {
+    const ov = Object.prototype.hasOwnProperty.call(manualPos, idx) ? manualPos[idx] : null;
+    if (ov && typeof ov === 'object' && ov.x !== '' && ov.x !== null && ov.x !== undefined && ov.y !== '' && ov.y !== null && ov.y !== undefined && Number.isFinite(Number(ov.x)) && Number.isFinite(Number(ov.y))) {
       isManual = true;
       px = Math.max(0, Math.round(Number(ov.x) * 100) / 100);
       py = Math.max(0, Math.round(Number(ov.y) * 100) / 100);
-      if (Number.isFinite(Number(ov.rot))) {
+      if (ov.rot !== '' && ov.rot !== null && ov.rot !== undefined && Number.isFinite(Number(ov.rot))) {
         const rb = rotatedBounds(item.rawW, item.rawH, Number(ov.rot));
         pw = rb.w; ph = rb.h; rot = rb.rot;
       }
@@ -364,8 +420,10 @@ export function computeMarkerLayout(piecesInput = [], options = {}) {
 }
 
 function transformPolyPoint(p, q) {
-  const lx = q.x - p.srcMinX;
-  const ly = q.y - p.srcMinY;
+  const minX = Number.isFinite(p.srcMinX) ? p.srcMinX : 0;
+  const minY = Number.isFinite(p.srcMinY) ? p.srcMinY : 0;
+  const lx = q.x - minX;
+  const ly = q.y - minY;
   const r = p.rot || (p.rotated ? 90 : 0);
   if (r === 90) return { x: p.x + ly, y: p.y + (p.rawW - lx) };
   if (r === 180) return { x: p.x + (p.rawW - lx), y: p.y + (p.rawH - ly) };
@@ -375,14 +433,17 @@ function transformPolyPoint(p, q) {
 
 export function renderMarkerSVG(layout, options = {}) {
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const dark = Boolean(options.dark);
-  const interactive = Boolean(options.interactive);
-  const selectedIdx = Number.isInteger(options.selectedIdx) ? options.selectedIdx : -1;
-  const overlapSet = new Set(Array.isArray(layout.overlappingIndices) ? layout.overlappingIndices : []);
+  const lay = layout && typeof layout === 'object' ? layout : {};
+  const opts = options && typeof options === 'object' ? options : {};
+  const placed = Array.isArray(lay.placed) ? lay.placed : [];
+  const dark = Boolean(opts.dark);
+  const interactive = Boolean(opts.interactive);
+  const selectedIdx = Number.isInteger(opts.selectedIdx) ? opts.selectedIdx : -1;
+  const overlapSet = new Set(Array.isArray(lay.overlappingIndices) ? lay.overlappingIndices : []);
 
   const bg = dark ? '#0b1220' : '#f8fafc';
   const gridCol = dark ? '#1e293b' : '#e2e8f0';
-  const edgeCol = layout.manualLengthActive ? (dark ? '#a78bfa' : '#7c3aed') : (dark ? '#38bdf8' : '#0284c7');
+  const edgeCol = lay.manualLengthActive ? (dark ? '#a78bfa' : '#7c3aed') : (dark ? '#38bdf8' : '#0284c7');
   const pieceFill = dark ? 'rgba(56,189,248,0.20)' : 'rgba(2,132,199,0.13)';
   const selFill = dark ? 'rgba(6,182,212,0.34)' : 'rgba(6,182,212,0.24)';
   const pieceStroke = dark ? '#7dd3fc' : '#0369a1';
@@ -392,10 +453,12 @@ export function renderMarkerSVG(layout, options = {}) {
   const textCol = dark ? '#e2e8f0' : '#0f172a';
   const mutedCol = dark ? '#94a3b8' : '#475569';
 
-  const maxPieceRight = (layout.placed || []).reduce((m, p) => Math.max(m, p.x + p.w), 0);
-  const maxPieceBot = (layout.placed || []).reduce((m, p) => Math.max(m, p.y + p.h), 0);
-  const len = Math.max(60, layout.markerLengthCm || 80);
-  const wid = Math.max(40, layout.fabricWidthCm || 150);
+  const maxPieceRight = placed.reduce((m, p) => Math.max(m, (Number(p?.x) || 0) + (Number(p?.w) || 0)), 0);
+  const maxPieceBot = placed.reduce((m, p) => Math.max(m, (Number(p?.y) || 0) + (Number(p?.h) || 0)), 0);
+  const len = Math.max(60, Number.isFinite(Number(lay.markerLengthCm)) && Number(lay.markerLengthCm) > 0 ? Number(lay.markerLengthCm) : 80);
+  const wid = Math.max(40, Number.isFinite(Number(lay.fabricWidthCm)) && Number(lay.fabricWidthCm) > 0 ? Number(lay.fabricWidthCm) : 150);
+  const lenM = Number.isFinite(Number(lay.markerLengthM)) ? Number(lay.markerLengthM) : len / 100;
+  const effPct = Number.isFinite(Number(lay.efficiencyPct)) ? Number(lay.efficiencyPct) : 0;
   const drawW = Math.max(len, maxPieceRight + 4);
   const drawH = Math.max(wid, maxPieceBot + 4);
   const pad = 12;
@@ -406,37 +469,45 @@ export function renderMarkerSVG(layout, options = {}) {
   for (let x = 0; x <= drawW; x += 10) grid += `<line x1="${x}" y1="0" x2="${x}" y2="${drawH}" stroke="${gridCol}" stroke-width="${x % 50 === 0 ? 0.85 : 0.35}"/>`;
   for (let y = 0; y <= drawH; y += 10) grid += `<line x1="0" y1="${y}" x2="${drawW}" y2="${y}" stroke="${gridCol}" stroke-width="${y % 50 === 0 ? 0.85 : 0.35}"/>`;
 
-  const shapes = layout.placed.map((p, i) => {
+  const shapes = placed.map((p, i) => {
+    if (!p || !Number.isFinite(Number(p.w)) || !Number.isFinite(Number(p.h))) return '';
     const idx = Number.isInteger(p.idx) ? p.idx : i;
     const isSel = idx === selectedIdx;
     const isOv = overlapSet.has(idx);
     const stroke = p.oversized ? warnStroke : (isOv ? overlapStroke : (isSel ? selStroke : pieceStroke));
     const fill = isSel ? selFill : pieceFill;
     const sw = isSel ? 1.7 : (p.oversized || isOv ? 1.45 : 0.9);
-    const cx = p.x + p.w / 2;
-    const cy = p.y + p.h / 2;
-    const fs = Math.max(2.6, Math.min(5.2, Math.min(p.w, p.h) * 0.16));
+    const px = Number(p.x) || 0;
+    const py = Number(p.y) || 0;
+    const pw = Number(p.w) || 0;
+    const ph = Number(p.h) || 0;
+    const cx = px + pw / 2;
+    const cy = py + ph / 2;
+    const fs = Math.max(2.6, Math.min(5.2, Math.min(pw, ph) * 0.16));
+    const dash = isOv ? ' stroke-dasharray="3 2"' : '';
+    const validPoly = Array.isArray(p.poly) && p.poly.length >= 3 && p.poly.every(q => q && Number.isFinite(Number(q.x)) && Number.isFinite(Number(q.y)));
     let shape;
-    if (p.poly && Number.isFinite(p.rawW) && Number.isFinite(p.rawH)) {
+    if (validPoly && Number.isFinite(Number(p.rawW)) && Number.isFinite(Number(p.rawH))) {
       const d = 'M' + p.poly.map(q => {
-        const pt = transformPolyPoint(p, q);
+        const pt = transformPolyPoint({ ...p, x: px, y: py, rawW: Number(p.rawW), rawH: Number(p.rawH) }, { x: Number(q.x), y: Number(q.y) });
         return `${pt.x.toFixed(2)},${pt.y.toFixed(2)}`;
       }).join('L') + 'Z';
-      shape = `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+      shape = `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${dash}/>`;
     } else {
-      shape = `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${isOv ? ' stroke-dasharray="3 2"' : ''}/>`;
+      shape = `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${dash}/>`;
     }
     const attr = interactive ? ` data-mk-idx="${idx}" style="cursor:grab"` : '';
     const rotTag = p.rot ? ` (${p.rot}°)` : '';
-    return `<g${attr}>${shape}<text x="${cx.toFixed(2)}" y="${cy.toFixed(2)}" font-size="${fs.toFixed(2)}" font-family="Arial,sans-serif" font-weight="600" fill="${textCol}" text-anchor="middle" dominant-baseline="middle" pointer-events="none">${esc(p.name.slice(0, 14) + rotTag)}</text></g>`;
+    const labelName = String(p.name || 'Piece').slice(0, 14) + rotTag;
+    return `<g${attr}>${shape}<text x="${cx.toFixed(2)}" y="${cy.toFixed(2)}" font-size="${fs.toFixed(2)}" font-family="Arial,sans-serif" font-weight="600" fill="${textCol}" text-anchor="middle" dominant-baseline="middle" pointer-events="none">${esc(labelName)}</text></g>`;
   }).join('');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${vbW} ${vbH}" width="${drawW}cm" height="${drawH}cm" role="img" aria-label="Marker layout">` +
+  return `<svg class="eng-marker-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${vbW} ${vbH}" width="${drawW}cm" height="${drawH}cm" role="img" aria-label="Marker layout">` +
     `<rect x="${-pad}" y="${-pad}" width="${vbW}" height="${vbH}" fill="${bg}"/>` +
     grid +
     `<rect x="0" y="0" width="${len}" height="${wid}" fill="none" stroke="${edgeCol}" stroke-width="1.45" stroke-dasharray="4 2"/>` +
     shapes +
-    `<text x="${len / 2}" y="${Math.max(wid, drawH - 2) + 7.5}" font-size="4.4" font-family="Consolas,monospace" fill="${mutedCol}" text-anchor="middle">Marker ${len.toFixed(1)} cm (${layout.markerLengthM.toFixed(2)} m)${layout.manualLengthActive ? ' [MANUAL]' : ''} × Width ${wid} cm · Efficiency ${layout.efficiencyPct}%</text>` +
+    `<text x="${len / 2}" y="${Math.max(wid, drawH - 2) + 7.5}" font-size="4.4" font-family="Consolas,monospace" fill="${mutedCol}" text-anchor="middle">Marker ${len.toFixed(1)} cm (${lenM.toFixed(2)} m)${lay.manualLengthActive ? ' [MANUAL]' : ''} × Width ${wid} cm · Efficiency ${effPct}%</text>` +
     `</svg>`;
 }
 
@@ -450,31 +521,36 @@ function pdfEsc(str) {
 }
 
 export function buildEngineeringPDF(report = {}) {
+  const rep = report && typeof report === 'object' ? report : {};
   const pageW = 595, pageH = 842; // A4 pt
   const margin = 42;
   const lineH = 14;
+  const maxChars = 94;
   const lines = [];
 
   const push = (txt, size = 10, bold = false, color = '0.09 0.14 0.22') => {
-    lines.push({ txt: pdfEsc(txt), size, bold, color });
+    const clean = String(txt ?? '').replace(/[^\x20-\x7E]/g, ' ');
+    const clipped = clean.length > maxChars ? clean.slice(0, maxChars - 3) + '...' : clean;
+    lines.push({ txt: pdfEsc(clipped), size, bold, color });
   };
   const sep = () => push('--------------------------------------------------------------------------------------', 9, false, '0.72 0.78 0.85');
 
-  push(report.title || 'AI FASHION ENGINEERING 3000 - PRODUCTION REPORT', 15, true, '0.02 0.45 0.65');
-  push(`Brand: ${report.brand || 'FASHION STYLE ESTEHTIAN'}   |   Generated: ${report.generatedAt || new Date().toISOString().slice(0, 19).replace('T', ' ')}`, 9, false, '0.35 0.42 0.52');
-  push(`Style / Silhouette: ${report.silhouette || '-'}   |   Fabric: ${report.fabric || '-'}   |   Color: ${report.color || '-'}`, 9.5, false, '0.20 0.26 0.35');
+  push(rep.title || 'AI FASHION ENGINEERING 3000 - PRODUCTION REPORT', 15, true, '0.02 0.45 0.65');
+  push(`Brand: ${rep.brand || 'FASHION STYLE ESTEHTIAN'}   |   Generated: ${rep.generatedAt || new Date().toISOString().slice(0, 19).replace('T', ' ')}`, 9, false, '0.35 0.42 0.52');
+  push(`Style / Silhouette: ${rep.silhouette || '-'}   |   Fabric: ${rep.fabric || '-'}   |   Color: ${rep.color || '-'}`, 9.5, false, '0.20 0.26 0.35');
   sep();
 
   // Pattern Pieces
   push('1. PATTERN PIECES SUMMARY', 11, true, '0.06 0.25 0.48');
-  const pieces = Array.isArray(report.pieces) ? report.pieces : [];
+  const pieces = Array.isArray(rep.pieces) ? rep.pieces : [];
   if (!pieces.length) {
     push('No pattern pieces on active board.', 9.5, false, '0.45 0.50 0.58');
   } else {
     push('Piece Name                 | Size (W x H cm) | Qty | Pair | Details', 9, true, '0.25 0.32 0.42');
-    for (const p of pieces.slice(0, 32)) {
+    for (const p of pieces.slice(0, 200)) {
+      if (!p || typeof p !== 'object') continue;
       const nm = String(p.name || 'Piece').slice(0, 26).padEnd(26, ' ');
-      const sz = `${Number(p.w || 0).toFixed(1)} x ${Number(p.h || 0).toFixed(1)}`.padEnd(15, ' ');
+      const sz = `${(Number(p.w) || 0).toFixed(1)} x ${(Number(p.h) || 0).toFixed(1)}`.padEnd(15, ' ');
       const qt = String(p.qty || 1).padEnd(3, ' ');
       const pr = (p.pair ? 'Yes' : 'No').padEnd(4, ' ');
       const dt = `${p.darts || 0}D/${p.pleats || 0}P/${p.notches || 0}N/${p.buttons || 0}B`;
@@ -484,22 +560,24 @@ export function buildEngineeringPDF(report = {}) {
   sep();
 
   // Marker & Fabric Consumption
-  if (report.marker) {
-    const mk = report.marker;
+  if (rep.marker && typeof rep.marker === 'object') {
+    const mk = rep.marker;
+    const mkLenCm = Number(mk.markerLengthCm) || 0;
+    const mkLenM = Number.isFinite(Number(mk.markerLengthM)) ? Number(mk.markerLengthM) : mkLenCm / 100;
     push('2. MARKER PLANNING & FABRIC CONSUMPTION', 11, true, '0.06 0.25 0.48');
-    push(`Fabric Width: ${mk.fabricWidthCm} cm   |   Gap: ${mk.gapCm} cm   |   Pieces Placed: ${mk.pieceCount}`, 9.5);
-    push(`Marker Length: ${mk.markerLengthCm} cm (${mk.markerLengthM} m)   |   Efficiency: ${mk.efficiencyPct}%   |   Waste: ${mk.wastePct}%`, 9.5);
+    push(`Fabric Width: ${mk.fabricWidthCm ?? '-'} cm   |   Gap: ${mk.gapCm ?? '-'} cm   |   Pieces Placed: ${mk.pieceCount ?? 0}`, 9.5);
+    push(`Marker Length: ${mkLenCm} cm (${mkLenM.toFixed(2)} m)   |   Efficiency: ${mk.efficiencyPct ?? 0}%   |   Waste: ${mk.wastePct ?? 0}%`, 9.5);
     sep();
   }
 
   // Body Measurements
   push('3. BODY MEASUREMENT PROFILE', 11, true, '0.06 0.25 0.48');
-  const meas = report.measurements || {};
-  const filledPairs = MEASUREMENT_FIELDS.filter(f => meas[f.key] !== null && meas[f.key] !== undefined);
+  const meas = sanitizeMeasurements(rep.measurements);
+  const filledPairs = MEASUREMENT_FIELDS.filter(f => meas[f.key] !== null);
   if (!filledPairs.length) {
     push('No body measurements recorded (missing values are not fabricated).', 9.5, false, '0.45 0.50 0.58');
   } else {
-    push(`Profile: ${report.profileName || 'Default'} (${filledPairs.length}/${MEASUREMENT_FIELDS.length} recorded)`, 9, false, '0.35 0.42 0.52');
+    push(`Profile: ${rep.profileName || 'Default'} (${filledPairs.length}/${MEASUREMENT_FIELDS.length} recorded)`, 9, false, '0.35 0.42 0.52');
     for (let i = 0; i < filledPairs.length; i += 2) {
       const a = filledPairs[i];
       const b = filledPairs[i + 1];
@@ -511,25 +589,29 @@ export function buildEngineeringPDF(report = {}) {
   sep();
 
   // Virtual Fitting / Ease
-  if (report.fitting && Array.isArray(report.fitting.rows) && report.fitting.rows.length) {
+  if (rep.fitting && Array.isArray(rep.fitting.rows) && rep.fitting.rows.length) {
     push('4. VIRTUAL FITTING EASE REPORT (PARAMETRIC)', 11, true, '0.06 0.25 0.48');
-    for (const r of report.fitting.rows) {
-      const easeTxt = r.easeCm === null ? 'N/A (missing)' : `${r.easeCm >= 0 ? '+' : ''}${r.easeCm} cm`;
-      push(`${r.labelEn}: Body ${r.bodyCm ?? '-'} cm | Garment ${r.garmentCm ?? '-'} cm | Ease ${easeTxt} [${r.status.toUpperCase()}]`, 9);
+    for (const r of rep.fitting.rows) {
+      if (!r || typeof r !== 'object') continue;
+      const easeNum = r.easeCm === null || r.easeCm === undefined ? null : Number(r.easeCm);
+      const easeTxt = easeNum === null || !Number.isFinite(easeNum) ? 'N/A (missing)' : `${easeNum >= 0 ? '+' : ''}${easeNum} cm`;
+      const statusTxt = String(r.status || 'unknown').toUpperCase();
+      push(`${r.labelEn || r.metric || 'Metric'}: Body ${r.bodyCm ?? '-'} cm | Garment ${r.garmentCm ?? '-'} cm | Ease ${easeTxt} [${statusTxt}]`, 9);
     }
     sep();
   }
 
   // QC Checklist
-  if (Array.isArray(report.checklist) && report.checklist.length) {
+  if (Array.isArray(rep.checklist) && rep.checklist.length) {
     push('5. QUALITY CONTROL CHECKLIST', 11, true, '0.06 0.25 0.48');
-    for (const c of report.checklist.slice(0, 14)) {
-      push(`[${c.done ? 'X' : ' '}] ${c.item}`, 9);
+    for (const c of rep.checklist.slice(0, 60)) {
+      if (!c || typeof c !== 'object') continue;
+      push(`[${c.done ? 'X' : ' '}] ${c.item || ''}`, 9);
     }
   }
 
-  // Paginate lines into PDF pages
-  const maxLinesPerPage = Math.floor((pageH - margin * 2 - 20) / lineH);
+  // Paginate lines into PDF pages (reserves footer & title spacing)
+  const maxLinesPerPage = Math.max(10, Math.floor((pageH - margin * 2 - 36) / lineH));
   const pages = [];
   for (let i = 0; i < lines.length; i += maxLinesPerPage) pages.push(lines.slice(i, i + maxLinesPerPage));
   if (!pages.length) pages.push([]);
