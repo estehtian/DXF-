@@ -645,7 +645,7 @@ const CM_PER_IN=2.54;
 const cp=x=>JSON.parse(JSON.stringify(x)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),
  clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), pt=(x,y,curve=false)=>({x,y,curve,gx:0,gy:0}),
  near=(a,b,t=.015)=>Math.abs(a-b)<t, round=x=>Math.round(x*1000)/1000, fmt=x=>{const v=Math.abs(x)<1e-6?0:x;return v.toFixed(2).replace(/\.0+$/,'').replace(/(\.\d*[1-9])0+$/,'$1')},
- pad=n=>String(n).padStart(2,'0'), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),
+ pad=n=>String(n).padStart(2,'0'), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),
  xy=(x,y)=>({x,y}), indices=a=>a.map((_,i)=>i), mid=(a,b)=>mix(a,b,.5);
 
 let lang='id', theme='light', unit='cm';

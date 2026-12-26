@@ -94,7 +94,11 @@ export function compareMeasurements(a = {}, b = {}) {
 
 export function measurementsToCSV(profileName, m = {}) {
   const clean = sanitizeMeasurements(m);
-  const esc = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
+  const esc = s => {
+    const raw = String(s ?? '');
+    const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
   const lines = ['profile,field,label_en,label_id,value_cm'];
   for (const f of MEASUREMENT_FIELDS) {
     const v = clean[f.key];

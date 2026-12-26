@@ -32,13 +32,42 @@ const ORDER_TTL_MS = 24 * 60 * 60 * 1000;
 const DOWNLOAD_TOKEN_TTL_MS = 2 * 60 * 60 * 1000;
 const MAX_UNPAID_ORDERS = 5000;
 
+const DEFAULT_ALLOWED_HOSTS = ['aguscad.online', 'www.aguscad.online'];
+const EXTRA_ALLOWED_HOSTS = String(process.env.ALLOWED_HOSTS || '')
+  .split(',')
+  .map(h => h.trim().toLowerCase().replace(/:\d+$/, ''))
+  .filter(Boolean);
+const ALLOWED_HOSTS = new Set([...DEFAULT_ALLOWED_HOSTS, ...EXTRA_ALLOWED_HOSTS]);
+try {
+  const configuredApp = process.env.APP_URL?.trim();
+  if (configuredApp) ALLOWED_HOSTS.add(new URL(configuredApp).hostname.toLowerCase());
+} catch {}
+
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
-function isLocalHost(host) {
+function extractHostname(host) {
   const h = String(host || '').trim().toLowerCase();
-  const hostname = h.startsWith('[') ? h.slice(0, h.indexOf(']') + 1) : h.split(':')[0];
+  return h.startsWith('[') ? h.slice(0, h.indexOf(']') + 1) : h.split(':')[0];
+}
+
+function isLocalHost(host) {
+  const hostname = extractHostname(host);
   return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1';
+}
+
+function isPreviewHost(host) {
+  const hostname = extractHostname(host);
+  return hostname.endsWith('.run.app');
+}
+
+function isProductionDomain(host) {
+  const hostname = extractHostname(host);
+  return ALLOWED_HOSTS.has(hostname);
+}
+
+function isTrustedHost(host) {
+  return isLocalHost(host) || isPreviewHost(host) || isProductionDomain(host);
 }
 
 function safeUrl(raw) {
@@ -130,7 +159,8 @@ function loadOrders() {
 let orders = loadOrders();
 
 function saveOrders() {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
+  try { fs.chmodSync(DATA_DIR, 0o700); } catch {}
   const now = Date.now();
   const entries = Object.entries(orders).filter(([, o]) => {
     if (!o) return false;
@@ -139,8 +169,9 @@ function saveOrders() {
   // Order lunas dan order yang masih baru tidak pernah digusur oleh order lain.
   orders = Object.fromEntries(entries);
   const tmpPath = `${STORE_PATH}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify({ orders }, null, 2), 'utf8');
+  fs.writeFileSync(tmpPath, JSON.stringify({ orders }, null, 2), { encoding: 'utf8', mode: 0o600 });
   fs.renameSync(tmpPath, STORE_PATH);
+  try { fs.chmodSync(STORE_PATH, 0o600); } catch {}
 }
 
 function paypalApiBase() {
@@ -160,7 +191,8 @@ async function getPayPalAccessToken() {
       Authorization: `Basic ${auth}`,
       'Content-Type': 'application/x-www-form-urlencoded'
     },
-    body: 'grant_type=client_credentials'
+    body: 'grant_type=client_credentials',
+    signal: AbortSignal.timeout(15000)
   });
   if (!res.ok) return '';
   const data = await res.json();
@@ -249,9 +281,13 @@ function pickActiveProvider(requested, currency = 'IDR') {
 function baseUrl(req) {
   const configured = safeUrl(process.env.APP_URL || '');
   if (configured) return configured.replace(/\/$/, '');
-  const proto = req.protocol === 'https' ? 'https' : 'http';
-  const host = String(req.get('host') || `127.0.0.1:${PORT}`).replace(/[^A-Za-z0-9.:-]/g, '');
-  return `${proto}://${host}`;
+  const rawHost = String(req.get('host') || '').trim();
+  const safeHost = rawHost.replace(/[^A-Za-z0-9.:[\]-]/g, '');
+  if (safeHost && isTrustedHost(safeHost)) {
+    const proto = isLocalHost(safeHost) ? (req.protocol === 'https' ? 'https' : 'http') : 'https';
+    return `${proto}://${safeHost}`;
+  }
+  return `https://${DEFAULT_ALLOWED_HOSTS[0]}`;
 }
 
 function issueOrderId() {
@@ -295,30 +331,40 @@ function rateLimit(keyPrefix, maxReqs, windowMs) {
   };
 }
 
-// HTTPS enforcement & security headers
+// HTTPS enforcement & hardened security headers
 app.use((req, res, next) => {
   const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
   const isHttps = req.secure || forwardedProto === 'https';
   const rawHost = String(req.get('host') || '');
   const local = isLocalHost(rawHost);
+  const preview = isPreviewHost(rawHost);
 
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(self)');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
   res.setHeader('X-DNS-Prefetch-Control', 'off');
+  if (req.path.startsWith('/api/')) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
 
   if (!isHttps && !local && !req.path.startsWith('/api/webhooks/')) {
     const configuredAppUrl = safeUrl(process.env.APP_URL || '');
     let targetOrigin = '';
     if (configuredAppUrl && configuredAppUrl.startsWith('https://')) {
       try { targetOrigin = new URL(configuredAppUrl).origin; } catch {}
-    } else if (/^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(rawHost)) {
+    } else if (/^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(rawHost) && isTrustedHost(rawHost)) {
       targetOrigin = `https://${rawHost}`;
+    } else {
+      targetOrigin = `https://${DEFAULT_ALLOWED_HOSTS[0]}`;
     }
     if (targetOrigin && (req.method === 'GET' || req.method === 'HEAD')) {
-      const safePath = String(req.originalUrl || '/').startsWith('/') ? req.originalUrl : '/';
+      const safePath = String(req.originalUrl || '/').startsWith('/') && !String(req.originalUrl || '').startsWith('//')
+        ? req.originalUrl
+        : '/';
       return res.redirect(301, `${targetOrigin}${safePath}`);
     }
     return res.status(426).json({ error: 'Koneksi wajib menggunakan HTTPS.' });
@@ -329,17 +375,49 @@ app.use((req, res, next) => {
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
-    "font-src 'self' data: https:",
-    "connect-src 'self' https:",
+    "font-src 'self' data:",
+    "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https:"
   ];
-  if (isHttps && !local) {
+  if (isHttps && !local && !preview) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+    cspDirectives.push("frame-ancestors 'none'");
+    cspDirectives.push('upgrade-insecure-requests');
+  } else if (isHttps && !local) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     cspDirectives.push('upgrade-insecure-requests');
   }
   res.setHeader('Content-Security-Policy', cspDirectives.join('; '));
+  return next();
+});
+
+// Same-origin CSRF protection for browser-facing state-changing API endpoints (webhooks use provider signatures)
+app.use('/api', (req, res, next) => {
+  if (req.path.startsWith('/webhooks/')) return next();
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+  const secFetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+  if (secFetchSite === 'cross-site') {
+    return res.status(403).json({ error: 'Permintaan lintas domain ditolak.' });
+  }
+  const origin = String(req.headers.origin || '').trim();
+  if (origin) {
+    let originHost = '';
+    try {
+      const parsed = new URL(origin);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+        return res.status(403).json({ error: 'Origin tidak valid.' });
+      }
+      originHost = parsed.host.toLowerCase();
+    } catch {
+      return res.status(403).json({ error: 'Origin tidak valid.' });
+    }
+    const reqHost = String(req.get('host') || '').toLowerCase();
+    if (originHost !== reqHost && !isTrustedHost(originHost)) {
+      return res.status(403).json({ error: 'Origin tidak diizinkan.' });
+    }
+  }
   return next();
 });
 
@@ -489,6 +567,14 @@ app.post('/api/webhooks/paypal', rateLimit('wh-paypal', 120, 60_000), async (req
   if (!transmissionId || !transmissionTime || !certUrl || !authAlgo || !transmissionSig) {
     return res.status(401).json({ error: 'Missing PayPal signature headers' });
   }
+  let validCertUrl = false;
+  try {
+    const u = new URL(certUrl);
+    validCertUrl = u.protocol === 'https:' && (u.hostname === 'api.paypal.com' || u.hostname === 'api.sandbox.paypal.com' || u.hostname.endsWith('.paypal.com'));
+  } catch {}
+  if (!validCertUrl) {
+    return res.status(401).json({ error: 'Invalid PayPal certificate URL' });
+  }
 
   try {
     const accessToken = await getPayPalAccessToken();
@@ -504,7 +590,8 @@ app.post('/api/webhooks/paypal', rateLimit('wh-paypal', 120, 60_000), async (req
         transmission_time: transmissionTime,
         webhook_id: webhookId,
         webhook_event: req.body || {}
-      })
+      }),
+      signal: AbortSignal.timeout(15000)
     });
     const verifyData = await verifyRes.json().catch(() => ({}));
     if (!verifyRes.ok || verifyData?.verification_status !== 'SUCCESS') {
@@ -531,17 +618,16 @@ app.post('/api/webhooks/paypal', rateLimit('wh-paypal', 120, 60_000), async (req
 });
 
 // Serve allowlisted local DANA QRIS image file if provided in public/dana-qris.(png|jpg|jpeg|webp)
-app.get('/api/payments/dana-qr', (_req, res) => {
+app.get('/api/payments/dana-qr', rateLimit('dana-qr', 60, 60_000), (_req, res) => {
   const qrPath = findLocalDanaQr();
   if (!qrPath) return res.status(404).json({ error: 'File QR DANA belum tersedia.' });
   return res.sendFile(qrPath);
 });
 
-// Public payment configuration (NEVER returns secrets)
-app.get('/api/payments/config', (req, res) => {
+// Public payment configuration (NEVER returns secrets or internal webhook paths)
+app.get('/api/payments/config', rateLimit('pay-config', 60, 60_000), (_req, res) => {
   const cfg = envSettings();
   const ps = providerStatus();
-  const appBase = baseUrl(req);
   const localVerifiedReady = Boolean(ps.midtrans.configured || ps.saweria.configured || ps.stripe.configured || ps.paypal.configured);
   const globalVerifiedReady = Boolean(ps.stripe.configured || ps.paypal.configured || ps.kofi.configured);
   res.json({
@@ -551,14 +637,7 @@ app.get('/api/payments/config', (req, res) => {
     activeGlobalProvider: pickActiveProvider('auto', 'USD'),
     localVerifiedReady,
     globalVerifiedReady,
-    providers: ps,
-    webhooks: {
-      midtrans: `${appBase}/api/webhooks/midtrans`,
-      stripe: `${appBase}/api/webhooks/stripe`,
-      paypal: `${appBase}/api/webhooks/paypal`,
-      saweria: `${appBase}/api/webhooks/saweria`,
-      kofi: `${appBase}/api/webhooks/kofi`
-    }
+    providers: ps
   });
 });
 
@@ -609,7 +688,8 @@ app.post('/api/payments/orders', rateLimit('create-order', 10, 60_000), rateLimi
           transaction_details: { order_id: orderId, gross_amount: idrAmt },
           customer_details: donorName ? { first_name: donorName } : undefined,
           item_details: [{ id: 'dxf-export', price: idrAmt, quantity: 1, name: `Donasi & DXF (${fileName})`.slice(0, 50) }]
-        })
+        }),
+        signal: AbortSignal.timeout(15000)
       });
       const data = await snapRes.json();
       if (snapRes.ok && data?.redirect_url) {
@@ -631,7 +711,8 @@ app.post('/api/payments/orders', rateLimit('create-order', 10, 60_000), rateLimi
       const stRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
         method: 'POST',
         headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY.trim()}`, 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: form.toString()
+        body: form.toString(),
+        signal: AbortSignal.timeout(15000)
       });
       const data = await stRes.json();
       if (stRes.ok && data?.url) {
@@ -669,7 +750,8 @@ app.post('/api/payments/orders', rateLimit('create-order', 10, 60_000), rateLimi
               return_url: `${appBase}/?paid_order=${encodeURIComponent(orderId)}&provider=paypal`,
               cancel_url: `${appBase}/`
             }
-          })
+          }),
+          signal: AbortSignal.timeout(15000)
         });
         const data = await ppRes.json().catch(() => ({}));
         const approveLink = Array.isArray(data?.links) ? data.links.find((l) => l.rel === 'approve')?.href : '';
@@ -764,7 +846,8 @@ app.post('/api/payments/orders/:orderId/capture-paypal', rateLimit('pp-capture',
     if (!accessToken) return res.status(503).json({ error: 'PayPal API belum dikonfigurasi.' });
     const capRes = await fetch(`${paypalApiBase()}/v2/checkout/orders/${encodeURIComponent(order.externalOrderId)}/capture`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' }
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(15000)
     });
     const capData = await capRes.json().catch(() => ({}));
     const unit = capData?.purchase_units?.[0];
@@ -845,7 +928,7 @@ function getGeminiClient() {
   } catch { return null; }
 }
 
-app.get('/api/ai/status', (_req, res) => {
+app.get('/api/ai/status', rateLimit('ai-status', 60, 60_000), (_req, res) => {
   const configured = Boolean(process.env.GEMINI_API_KEY?.trim());
   return res.json({
     configured,
@@ -1077,9 +1160,9 @@ app.post('/api/studio/concept-sheet', rateLimit('studio-concept', 20, 60_000), a
 app.use('/api/fashion-ai', createFashionAiRouter({ rateLimitMiddleware: [rateLimit('fashion-ai-minute', 5, 60_000), rateLimit('fashion-ai-hour', 30, 3_600_000)] }));
 
 // Serve local Three.js ESM bundle & public visual assets (zero CDN dependency)
-app.use('/vendor/three/build', express.static(path.join(THREE_DIR, 'build'), { maxAge: '7d', fallthrough: false }));
-app.use('/vendor/three/examples/jsm', express.static(path.join(THREE_DIR, 'examples', 'jsm'), { maxAge: '7d', fallthrough: false }));
-app.use('/assets', express.static(path.join(PUBLIC_DIR, 'assets'), { maxAge: '1h', fallthrough: false }));
+app.use('/vendor/three/build', express.static(path.join(THREE_DIR, 'build'), { maxAge: '7d', dotfiles: 'ignore', fallthrough: false }));
+app.use('/vendor/three/examples/jsm', express.static(path.join(THREE_DIR, 'examples', 'jsm'), { maxAge: '7d', dotfiles: 'ignore', fallthrough: false }));
+app.use('/assets', express.static(path.join(PUBLIC_DIR, 'assets'), { maxAge: '1h', dotfiles: 'ignore', fallthrough: false }));
 app.get('/robots.txt', (_req, res) => {
   res.type('text/plain; charset=utf-8').sendFile(path.join(PUBLIC_DIR, 'robots.txt'));
 });
@@ -1105,18 +1188,59 @@ app.use((_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+// Clean error handler: prevent leaking stack traces, internal paths, or HTML error pages
+app.use((err, req, res, _next) => {
+  const status = Number(err?.status || err?.statusCode) || 500;
+  if (req.path.startsWith('/api/')) {
+    if (err?.type === 'entity.parse.failed') {
+      return res.status(400).json({ error: 'Format JSON tidak valid.' });
+    }
+    if (err?.type === 'entity.too.large') {
+      return res.status(413).json({ error: 'Ukuran data terlalu besar.' });
+    }
+    return res.status(status >= 400 && status < 600 ? status : 500).json({
+      error: status === 404 ? 'Resource tidak ditemukan.' : 'Permintaan tidak dapat diproses.'
+    });
+  }
+  return res.status(status >= 400 && status < 600 ? status : 500).type('text/plain; charset=utf-8').send(
+    status === 404 ? 'Not Found' : 'Request Error'
+  );
+});
+
+if (process.env.NODE_ENV === 'production') {
+  if (!process.env.SESSION_SECRET?.trim()) {
+    console.warn('[security] SESSION_SECRET is not set; download tokens will reset on server restart.');
+  }
+  if (!safeUrl(process.env.APP_URL || '')) {
+    console.warn('[security] APP_URL is not set; defaulting canonical payment redirects to https://aguscad.online.');
+  }
+}
+
 const sslCertPath = process.env.SSL_CERT_PATH?.trim();
 const sslKeyPath = process.env.SSL_KEY_PATH?.trim();
+let server;
 if (sslCertPath && sslKeyPath && fs.existsSync(sslCertPath) && fs.existsSync(sslKeyPath)) {
   const tlsOptions = {
     cert: fs.readFileSync(sslCertPath),
-    key: fs.readFileSync(sslKeyPath)
+    key: fs.readFileSync(sslKeyPath),
+    minVersion: 'TLSv1.2'
   };
-  https.createServer(tlsOptions, app).listen(PORT, '0.0.0.0', () => {
+  server = https.createServer(tlsOptions, app).listen(PORT, '0.0.0.0', () => {
     console.log(`FASHION STYLE HTTPS server listening on https://0.0.0.0:${PORT}`);
   });
 } else {
-  app.listen(PORT, '0.0.0.0', () => {
+  server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`FASHION STYLE server listening on http://0.0.0.0:${PORT}`);
+  });
+}
+
+server.keepAliveTimeout = 65_000;
+server.headersTimeout = 66_000;
+server.requestTimeout = 30_000;
+
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.on(sig, () => {
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 5_000).unref();
   });
 }

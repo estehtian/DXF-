@@ -35,12 +35,18 @@ export function createFashionAiRouter({ rateLimitMiddleware = (_req, _res, next)
     });
   });
 
-  router.post('/:moduleId', rateLimitMiddleware, express.json({ limit: '8mb' }), async (req, res) => {
+  const preCheck = (req, res, next) => {
     if (process.env.FASHION_AI_ENABLED !== 'true' || !process.env.GEMINI_API_KEY?.trim()) {
       return res.status(503).json({ error: 'Fashion AI belum diaktifkan pada konfigurasi server.' });
     }
     const module = getFashionAiModule(req.params.moduleId);
     if (!module) return res.status(404).json({ error: 'Modul AI tidak ditemukan.' });
+    req.fashionAiModule = module;
+    return next();
+  };
+
+  router.post('/:moduleId', rateLimitMiddleware, preCheck, express.json({ limit: '8mb' }), async (req, res) => {
+    const module = req.fashionAiModule;
     const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
     if (!prompt || prompt.length > MAX_PROMPT_CHARS) {
       return res.status(400).json({ error: `Brief harus berisi 1-${MAX_PROMPT_CHARS} karakter.` });
