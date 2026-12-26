@@ -1074,7 +1074,7 @@ app.post('/api/studio/concept-sheet', rateLimit('studio-concept', 20, 60_000), a
   }
 });
 
-app.use('/api/fashion-ai', createFashionAiRouter({ rateLimitMiddleware: rateLimit('fashion-ai', 12, 60_000) }));
+app.use('/api/fashion-ai', createFashionAiRouter({ rateLimitMiddleware: [rateLimit('fashion-ai-minute', 5, 60_000), rateLimit('fashion-ai-hour', 30, 3_600_000)] }));
 
 // Serve local Three.js ESM bundle & public visual assets (zero CDN dependency)
 app.use('/vendor/three/build', express.static(path.join(THREE_DIR, 'build'), { maxAge: '7d', fallthrough: false }));
