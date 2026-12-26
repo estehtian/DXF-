@@ -30,12 +30,15 @@ export function createFashionAiRouter({ rateLimitMiddleware = (_req, _res, next)
   router.get('/modules', (_req, res) => {
     res.json({
       provider: process.env.AI_PROVIDER || 'gemini',
-      enabled: Boolean(process.env.GEMINI_API_KEY?.trim()),
+      enabled: process.env.FASHION_AI_ENABLED === 'true' && Boolean(process.env.GEMINI_API_KEY?.trim()),
       modules: Object.values(FASHION_AI_MODULES).map(({ id, label, purpose }) => ({ id, label, purpose }))
     });
   });
 
   router.post('/:moduleId', rateLimitMiddleware, express.json({ limit: '8mb' }), async (req, res) => {
+    if (process.env.FASHION_AI_ENABLED !== 'true' || !process.env.GEMINI_API_KEY?.trim()) {
+      return res.status(503).json({ error: 'Fashion AI belum diaktifkan pada konfigurasi server.' });
+    }
     const module = getFashionAiModule(req.params.moduleId);
     if (!module) return res.status(404).json({ error: 'Modul AI tidak ditemukan.' });
     const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
