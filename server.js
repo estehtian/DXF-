@@ -4,6 +4,7 @@ import https from 'node:https';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { createFashionAiRouter } from './src/fashion-ai/http/router.js';
 import { GoogleGenAI } from '@google/genai';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -388,7 +389,10 @@ app.post('/api/webhooks/stripe', rateLimit('wh-stripe', 120, 60_000), express.ra
 });
 
 // Standard JSON parser for remaining API routes
-app.use(express.json({ limit: '128kb' }));
+app.use(express.json({
+  limit: '128kb',
+  type: req => !req.path.startsWith('/api/fashion-ai/')
+}));
 
 // Midtrans webhook (HTTP Notification)
 app.post('/api/webhooks/midtrans', rateLimit('wh-midtrans', 120, 60_000), (req, res) => {
@@ -1069,6 +1073,8 @@ app.post('/api/studio/concept-sheet', rateLimit('studio-concept', 20, 60_000), a
     });
   }
 });
+
+app.use('/api/fashion-ai', createFashionAiRouter({ rateLimitMiddleware: [rateLimit('fashion-ai-minute', 5, 60_000), rateLimit('fashion-ai-hour', 30, 3_600_000)] }));
 
 // Serve local Three.js ESM bundle & public visual assets (zero CDN dependency)
 app.use('/vendor/three/build', express.static(path.join(THREE_DIR, 'build'), { maxAge: '7d', fallthrough: false }));

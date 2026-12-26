@@ -7,7 +7,8 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node scripts/protect-html.mjs",
-    "lint": "node --check server.js && node --check scripts/protect-html.mjs"
+    "lint": "node --check server.js && node --check scripts/protect-html.mjs && node --check src/fashion-ai/modules/registry.js && node --check src/fashion-ai/providers/gemini.js && node --check src/fashion-ai/http/router.js && node --check public/assets/fashion-ai-studio.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",
