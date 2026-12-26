@@ -389,7 +389,10 @@ app.post('/api/webhooks/stripe', rateLimit('wh-stripe', 120, 60_000), express.ra
 });
 
 // Standard JSON parser for remaining API routes
-app.use(express.json({ limit: '128kb' }));
+app.use(express.json({
+  limit: '128kb',
+  type: req => !req.path.startsWith('/api/fashion-ai/')
+}));
 
 // Midtrans webhook (HTTP Notification)
 app.post('/api/webhooks/midtrans', rateLimit('wh-midtrans', 120, 60_000), (req, res) => {
