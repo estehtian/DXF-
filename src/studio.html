@@ -6008,9 +6008,25 @@ function getCadPieceStats(){
   };
  });
 }
-async function importEngModule(fileName){
- try{return await import('/assets/'+fileName);}
- catch{return await import('./assets/'+fileName);}
+async function importEngModule(fileName,isValid){
+ const candidates=[
+  '/assets/'+fileName,
+  './assets/'+fileName,
+  './public/assets/'+fileName,
+  '/public/assets/'+fileName,
+  '/assets/'+fileName+'?v='+Date.now()
+ ];
+ let lastErr=null;
+ for(const url of candidates){
+  try{
+   const mod=await import(url);
+   if(!isValid||isValid(mod))return mod;
+   lastErr=new Error('Invalid module exports');
+  }catch(err){
+   lastErr=err;
+  }
+ }
+ throw lastErr||new Error('Module load failed');
 }
 async function mountEngModules(){
  if(engCore&&engAvatarMod){renderEngPage();return;}
@@ -6018,8 +6034,8 @@ async function mountEngModules(){
  engLoading=true;engError=null;engAvatarError=null;renderEngPage();
  try{
   const [coreRes,avRes]=await Promise.allSettled([
-   engCore?Promise.resolve(engCore):importEngModule('engineering-core.js'),
-   engAvatarMod?Promise.resolve(engAvatarMod):importEngModule('avatar-engine.js')
+   engCore?Promise.resolve(engCore):importEngModule('engineering-core.js',m=>typeof m?.sanitizeMeasurements==='function'&&typeof m?.computeMarkerLayout==='function'),
+   engAvatarMod?Promise.resolve(engAvatarMod):importEngModule('avatar-engine.js',m=>typeof m?.loadAvatarFile==='function')
   ]);
   if(coreRes.status==='fulfilled')engCore=coreRes.value;
   else engError=String(coreRes.reason?.message||coreRes.reason||'Failed');
@@ -6352,8 +6368,15 @@ $('viewEng').addEventListener('click',e=>{
  if(act==='loadPresetAvatar'){
   (async()=>{
    try{
-    const res=await fetch('/assets/avatars/female-mannequin-reference.stl');
-    if(!res.ok)throw new Error('HTTP '+res.status);
+    const urls=['/assets/avatars/female-mannequin-reference.stl','./assets/avatars/female-mannequin-reference.stl','./public/assets/avatars/female-mannequin-reference.stl'];
+    let res=null;
+    for(const u of urls){
+     try{
+      const r=await fetch(u);
+      if(r.ok){res=r;break;}
+     }catch{}
+    }
+    if(!res)throw new Error('File preset STL belum tersedia.');
     const blob=await res.blob();
     const file=new File([blob],'female-mannequin-reference.stl',{type:'model/stl'});
     await handleAvatarUpload(file);

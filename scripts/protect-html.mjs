@@ -256,3 +256,44 @@ try{
 
 fs.writeFileSync(outPath, protectedHtml, 'utf8');
 console.log(`Protected HTML built: index.html (${protectedHtml.length} bytes, SHA-256 verified & encrypted)`);
+
+// Keep root static folders synced with public/ and minimal Three.js runtime so static hosting (aguscad.online) serves every ENG 3000, 3D, Studio, and LightBurn module cleanly.
+const publicAssetsDir = path.join(root, 'public', 'assets');
+const rootAssetsDir = path.join(root, 'assets');
+if (fs.existsSync(publicAssetsDir)) {
+  fs.cpSync(publicAssetsDir, rootAssetsDir, { recursive: true, force: true });
+}
+for (const file of ['favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', 'site.webmanifest', 'robots.txt', 'sitemap.xml']) {
+  const srcFile = path.join(root, 'public', file);
+  if (fs.existsSync(srcFile)) {
+    fs.copyFileSync(srcFile, path.join(root, file));
+  }
+}
+const threeRuntimeFiles = [
+  'build/three.module.js',
+  'build/three.core.js',
+  'examples/jsm/controls/OrbitControls.js',
+  'examples/jsm/environments/RoomEnvironment.js',
+  'examples/jsm/lights/RectAreaLightUniformsLib.js',
+  'examples/jsm/lights/RectAreaLightTexturesLib.js',
+  'examples/jsm/loaders/OBJLoader.js',
+  'examples/jsm/loaders/STLLoader.js',
+  'examples/jsm/loaders/GLTFLoader.js',
+  'examples/jsm/utils/BufferGeometryUtils.js',
+  'examples/jsm/utils/SkeletonUtils.js'
+];
+const threeSrcRoot = path.join(root, 'node_modules', 'three');
+const threeDstRoot = path.join(root, 'vendor', 'three');
+let syncedThree = 0;
+if (fs.existsSync(threeSrcRoot)) {
+  for (const rel of threeRuntimeFiles) {
+    const from = path.join(threeSrcRoot, rel);
+    const to = path.join(threeDstRoot, rel);
+    if (fs.existsSync(from)) {
+      fs.mkdirSync(path.dirname(to), { recursive: true });
+      fs.copyFileSync(from, to);
+      syncedThree++;
+    }
+  }
+}
+console.log(`Static assets synced: public/assets -> assets/ (Three.js runtime files: ${syncedThree})`);
