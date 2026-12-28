@@ -19,7 +19,33 @@ if (!styleMatch || !bodyMatch) {
 
 const css = styleMatch[1];
 const bodyHtml = bodyMatch[1].trim();
-const js = bodyMatch[2];
+const rawJs = bodyMatch[2];
+
+function bundleEsmAsFactory(filePath, globalKey) {
+  const code = fs.readFileSync(filePath, 'utf8');
+  const exportNames = [];
+  const transformed = code.replace(
+    /^export\s+(?:(async\s+)?function\s+([A-Za-z_$][A-Za-z0-9_$]*)|const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=)/gm,
+    (_m, isAsync, fnName, constName) => {
+      if (fnName) {
+        exportNames.push(fnName);
+        return `${isAsync || ''}function ${fnName}`;
+      }
+      exportNames.push(constName);
+      return `const ${constName} =`;
+    }
+  );
+  if (!exportNames.length) {
+    throw new Error(`No exports found while bundling ${filePath}`);
+  }
+  return `globalThis.__ENG_BUILTIN__=globalThis.__ENG_BUILTIN__||{};globalThis.__ENG_BUILTIN__.${globalKey}=(function(){${transformed}\nreturn {${exportNames.join(',')}};})();\n`;
+}
+
+const engBuiltinJs =
+  bundleEsmAsFactory(path.join(root, 'public', 'assets', 'engineering-core.js'), 'core') +
+  bundleEsmAsFactory(path.join(root, 'public', 'assets', 'avatar-engine.js'), 'avatar');
+
+const js = `${engBuiltinJs}\n${rawJs}`;
 
 // Validate JavaScript syntax before encrypting
 new vm.Script(js);

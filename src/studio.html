@@ -6032,17 +6032,32 @@ async function mountEngModules(){
  if(engCore&&engAvatarMod){renderEngPage();return;}
  if(engLoading)return;
  engLoading=true;engError=null;engAvatarError=null;renderEngPage();
+ const isCoreValid=m=>typeof m?.sanitizeMeasurements==='function'&&typeof m?.computeMarkerLayout==='function';
+ const isAvatarValid=m=>typeof m?.loadAvatarFile==='function';
  try{
   const [coreRes,avRes]=await Promise.allSettled([
-   engCore?Promise.resolve(engCore):importEngModule('engineering-core.js',m=>typeof m?.sanitizeMeasurements==='function'&&typeof m?.computeMarkerLayout==='function'),
-   engAvatarMod?Promise.resolve(engAvatarMod):importEngModule('avatar-engine.js',m=>typeof m?.loadAvatarFile==='function')
+   engCore?Promise.resolve(engCore):importEngModule('engineering-core.js',isCoreValid),
+   engAvatarMod?Promise.resolve(engAvatarMod):importEngModule('avatar-engine.js',isAvatarValid)
   ]);
-  if(coreRes.status==='fulfilled')engCore=coreRes.value;
-  else engError=String(coreRes.reason?.message||coreRes.reason||'Failed');
-  if(avRes.status==='fulfilled')engAvatarMod=avRes.value;
-  else engAvatarError=String(avRes.reason?.message||avRes.reason||'Failed');
- }catch(err){
-  engError=String(err?.message||err);
+  if(coreRes.status==='fulfilled'){
+   engCore=coreRes.value;
+  }else if(isCoreValid(globalThis.__ENG_BUILTIN__?.core)){
+   engCore=globalThis.__ENG_BUILTIN__.core;
+  }else{
+   engError='Failed';
+  }
+  if(avRes.status==='fulfilled'){
+   engAvatarMod=avRes.value;
+  }else if(isAvatarValid(globalThis.__ENG_BUILTIN__?.avatar)){
+   engAvatarMod=globalThis.__ENG_BUILTIN__.avatar;
+  }else{
+   engAvatarError='Failed';
+  }
+ }catch{
+  if(isCoreValid(globalThis.__ENG_BUILTIN__?.core))engCore=globalThis.__ENG_BUILTIN__.core;
+  else engError='Failed';
+  if(isAvatarValid(globalThis.__ENG_BUILTIN__?.avatar))engAvatarMod=globalThis.__ENG_BUILTIN__.avatar;
+  else engAvatarError='Failed';
  }finally{
   engLoading=false;renderEngPage();
  }

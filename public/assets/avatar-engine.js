@@ -87,11 +87,32 @@ export async function analyzeModFile(fileName, arrayBuffer) {
   };
 }
 
+const MAX_AVATAR_BYTES = 50 * 1024 * 1024;
+
+async function importThreeModule(bare, fallbacks) {
+  const candidates = [bare, ...fallbacks];
+  let lastErr = null;
+  for (const spec of candidates) {
+    try {
+      return await import(spec);
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw new Error(`3D loader module is unavailable (${lastErr?.name || 'LoadError'}).`);
+}
+
 // Load and validate OBJ, GLB, GLTF, or STL in browser using locally hosted Three.js loaders.
 export async function loadAvatarFile(file) {
   const name = String(file?.name || 'avatar');
   const ext = getFileExt(name);
+  if (Number(file?.size) > MAX_AVATAR_BYTES) {
+    throw new Error('Avatar file exceeds maximum size limit (50 MB).');
+  }
   const buf = await file.arrayBuffer();
+  if (buf.byteLength > MAX_AVATAR_BYTES) {
+    throw new Error('Avatar file exceeds maximum size limit (50 MB).');
+  }
 
   if (ext === 'mod') {
     return analyzeModFile(name, buf);
@@ -100,23 +121,39 @@ export async function loadAvatarFile(file) {
     throw new Error(`Unsupported avatar format ".${ext || '?'}". Use GLB, GLTF, OBJ, STL, or inspect .mod.`);
   }
 
-  const THREE = await import('three');
+  const THREE = await importThreeModule('three', [
+    '/vendor/three/build/three.module.js',
+    './vendor/three/build/three.module.js',
+    '../vendor/three/build/three.module.js'
+  ]);
   const digest = await sha256Hex(buf);
   let root = null;
   let hasAnimations = false;
 
   if (ext === 'obj') {
-    const { OBJLoader } = await import('three/addons/loaders/OBJLoader.js');
+    const { OBJLoader } = await importThreeModule('three/addons/loaders/OBJLoader.js', [
+      '/vendor/three/examples/jsm/loaders/OBJLoader.js',
+      './vendor/three/examples/jsm/loaders/OBJLoader.js',
+      '../vendor/three/examples/jsm/loaders/OBJLoader.js'
+    ]);
     const text = new TextDecoder('utf-8').decode(buf);
     root = new OBJLoader().parse(text);
   } else if (ext === 'stl') {
-    const { STLLoader } = await import('three/addons/loaders/STLLoader.js');
+    const { STLLoader } = await importThreeModule('three/addons/loaders/STLLoader.js', [
+      '/vendor/three/examples/jsm/loaders/STLLoader.js',
+      './vendor/three/examples/jsm/loaders/STLLoader.js',
+      '../vendor/three/examples/jsm/loaders/STLLoader.js'
+    ]);
     const geo = new STLLoader().parse(buf);
     geo.computeVertexNormals();
     const mat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.55, metalness: 0.08 });
     root = new THREE.Mesh(geo, mat);
   } else if (ext === 'glb' || ext === 'gltf') {
-    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    const { GLTFLoader } = await importThreeModule('three/addons/loaders/GLTFLoader.js', [
+      '/vendor/three/examples/jsm/loaders/GLTFLoader.js',
+      './vendor/three/examples/jsm/loaders/GLTFLoader.js',
+      '../vendor/three/examples/jsm/loaders/GLTFLoader.js'
+    ]);
     const loader = new GLTFLoader();
     const gltf = await new Promise((resolve, reject) => {
       if (ext === 'glb') {
