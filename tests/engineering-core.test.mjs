@@ -243,3 +243,63 @@ test('fashion studio: HSL round-trip, edge extraction, selective color swap & fl
     assert.ok(svg.includes('FRONT') && svg.includes('BACK'));
   }
 });
+
+test('engineering-core hardening: omitted gapCm, null/string inputs, RFC-4180 CSV, SVG & PDF safety', () => {
+  // Omitted / null / empty gapCm must NEVER produce NaN
+  for (const badGap of [undefined, null, '', NaN]) {
+    const lay = computeMarkerLayout([{ name: 'Panel', w: 20, h: 40 }], { gapCm: badGap });
+    assert.equal(lay.gapCm, 1);
+    assert.ok(Number.isFinite(lay.markerLengthCm) && lay.markerLengthCm > 0);
+    assert.ok(Number.isFinite(lay.efficiencyPct));
+  }
+
+  // Null / non-object inputs must never throw
+  assert.equal(sanitizeMeasurements(null).height, null);
+  assert.equal(validateMeasurements(null).valid, true);
+  assert.equal(compareMeasurements(null, null).length, 15);
+  assert.equal(evaluateVirtualFit(null, null).rows.length, 0);
+  assert.equal(computeMarkerLayout(null, null).pieceCount, 0);
+  assert.ok(renderMarkerSVG(null, null).startsWith('<svg '));
+  assert.ok(buildEngineeringPDF(null).startsWith('%PDF-1.4\n'));
+
+  // String numbers compare numerically (not lexicographically '100' <= '80')
+  const strVal = validateMeasurements({ outseam: '100', inseam: '80', hip: '95', waist: '70', bust: -3 });
+  assert.ok(!strVal.issues.some(i => i.field === 'outseam'));
+  assert.ok(strVal.issues.some(i => i.field === 'bust' && i.severity === 'error'));
+
+  // RFC-4180 CSV with UTF-8 BOM, quoted comma in profile name, and semicolon delimiter
+  const quotedCsv = '\uFEFFprofile,field,label_en,label_id,value_cm\n"Studio, Size M",height,"Height","Tinggi",168\n"A ""Pro"" Fit",waist,"Waist","Pinggang",68\n';
+  const parsedQuoted = parseMeasurementsCSV(quotedCsv);
+  assert.equal(parsedQuoted.height, 168);
+  assert.equal(parsedQuoted.waist, 68);
+  const semiCsv = 'field;value_cm\nbust;90\nhip;96\n';
+  const parsedSemi = parseMeasurementsCSV(semiCsv);
+  assert.equal(parsedSemi.bust, 90);
+  assert.equal(parsedSemi.hip, 96);
+
+  // SVG includes eng-marker-svg class, overlap dasharray on paths, and ignores bad poly coords
+  const ovLay = computeMarkerLayout(
+    [
+      { name: undefined, w: 20, h: 30, poly: [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 30 }] },
+      { name: 'B', w: 20, h: 30, poly: [{ x: 0, y: 0 }, { x: NaN, y: 0 }, { x: 20, y: 30 }] }
+    ],
+    { fabricWidthCm: 100, manualPositions: { 0: { x: 0, y: 0 }, 1: { x: 5, y: 5 } } }
+  );
+  const svg = renderMarkerSVG(ovLay);
+  assert.ok(svg.includes('class="eng-marker-svg"'));
+  assert.ok(svg.includes('stroke-dasharray="3 2"'));
+  assert.ok(!svg.includes('NaN'));
+
+  // PDF safely handles missing status, null rows, and very long text
+  const safePdf = buildEngineeringPDF({
+    title: 'X'.repeat(180),
+    pieces: [null, { name: 'Sleeve', w: 25, h: 55 }],
+    marker: { fabricWidthCm: 150, markerLengthCm: 60 },
+    fitting: { rows: [null, { labelEn: 'Ease', easeCm: null }] },
+    checklist: [null, { item: 'Check seam', done: true }]
+  });
+  assert.ok(safePdf.startsWith('%PDF-1.4\n'));
+  assert.ok(safePdf.includes('[UNKNOWN]'));
+  assert.ok(safePdf.trimEnd().endsWith('%%EOF'));
+});
+

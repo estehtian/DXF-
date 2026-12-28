@@ -1587,7 +1587,7 @@ export function createFashionStudio(root, ctx) {
     const id = e.target.id;
     if (id === 'fsFileInput') {
       const f = e.target.files?.[0];
-      if (!f || f.size > 10 * 1024 * 1024) return;
+      if (!f || f.size > 10 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(f.type)) return;
       const reader = new FileReader();
       reader.onload = () => {
         const url = String(reader.result || '');

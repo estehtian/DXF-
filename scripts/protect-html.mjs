@@ -19,7 +19,33 @@ if (!styleMatch || !bodyMatch) {
 
 const css = styleMatch[1];
 const bodyHtml = bodyMatch[1].trim();
-const js = bodyMatch[2];
+const rawJs = bodyMatch[2];
+
+function bundleEsmAsFactory(filePath, globalKey) {
+  const code = fs.readFileSync(filePath, 'utf8');
+  const exportNames = [];
+  const transformed = code.replace(
+    /^export\s+(?:(async\s+)?function\s+([A-Za-z_$][A-Za-z0-9_$]*)|const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=)/gm,
+    (_m, isAsync, fnName, constName) => {
+      if (fnName) {
+        exportNames.push(fnName);
+        return `${isAsync || ''}function ${fnName}`;
+      }
+      exportNames.push(constName);
+      return `const ${constName} =`;
+    }
+  );
+  if (!exportNames.length) {
+    throw new Error(`No exports found while bundling ${filePath}`);
+  }
+  return `globalThis.__ENG_BUILTIN__=globalThis.__ENG_BUILTIN__||{};globalThis.__ENG_BUILTIN__.${globalKey}=(function(){${transformed}\nreturn {${exportNames.join(',')}};})();\n`;
+}
+
+const engBuiltinJs =
+  bundleEsmAsFactory(path.join(root, 'public', 'assets', 'engineering-core.js'), 'core') +
+  bundleEsmAsFactory(path.join(root, 'public', 'assets', 'avatar-engine.js'), 'avatar');
+
+const js = `${engBuiltinJs}\n${rawJs}`;
 
 // Validate JavaScript syntax before encrypting
 new vm.Script(js);
@@ -71,7 +97,7 @@ const seoJsonLd = JSON.stringify({
       '@type': 'Organization',
       name: 'FASHION STYLE ESTEHTIAN',
       url: `${seoSiteUrl}/`,
-      logo: `${seoSiteUrl}/assets/aistudio/aguscad_9a606d1e.png`
+      logo: `${seoSiteUrl}/assets/icons/icon-512.png`
     },
     {
       '@type': 'WebApplication',
@@ -144,13 +170,20 @@ const protectedHtml = `<!doctype html>
 <meta name="keywords" content="pola pakaian CAD, pattern making 2D, DXF AAMA grading, tabel grading XS XL, tech pack fashion, 3D garment preview, desain baju AI, belajar pola baju, studio pola digital, aguscad">
 <meta name="author" content="FASHION STYLE ESTEHTIAN">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="theme-color" content="#142640">
+<meta name="theme-color" content="#0b172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AGUScad">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="canonical" href="${seoSiteUrl}/">
 <link rel="alternate" hreflang="id" href="${seoSiteUrl}/">
 <link rel="alternate" hreflang="en" href="${seoSiteUrl}/">
 <link rel="alternate" hreflang="x-default" href="${seoSiteUrl}/">
-<link rel="icon" type="image/png" sizes="512x512" href="/assets/aistudio/aguscad_9a606d1e.png">
-<link rel="apple-touch-icon" sizes="512x512" href="/assets/aistudio/aguscad_9a606d1e.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/icons/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FASHION STYLE ESTEHTIAN">
@@ -249,3 +282,44 @@ try{
 
 fs.writeFileSync(outPath, protectedHtml, 'utf8');
 console.log(`Protected HTML built: index.html (${protectedHtml.length} bytes, SHA-256 verified & encrypted)`);
+
+// Keep root static folders synced with public/ and minimal Three.js runtime so static hosting (aguscad.online) serves every ENG 3000, 3D, Studio, and LightBurn module cleanly.
+const publicAssetsDir = path.join(root, 'public', 'assets');
+const rootAssetsDir = path.join(root, 'assets');
+if (fs.existsSync(publicAssetsDir)) {
+  fs.cpSync(publicAssetsDir, rootAssetsDir, { recursive: true, force: true });
+}
+for (const file of ['favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', 'site.webmanifest', 'robots.txt', 'sitemap.xml']) {
+  const srcFile = path.join(root, 'public', file);
+  if (fs.existsSync(srcFile)) {
+    fs.copyFileSync(srcFile, path.join(root, file));
+  }
+}
+const threeRuntimeFiles = [
+  'build/three.module.js',
+  'build/three.core.js',
+  'examples/jsm/controls/OrbitControls.js',
+  'examples/jsm/environments/RoomEnvironment.js',
+  'examples/jsm/lights/RectAreaLightUniformsLib.js',
+  'examples/jsm/lights/RectAreaLightTexturesLib.js',
+  'examples/jsm/loaders/OBJLoader.js',
+  'examples/jsm/loaders/STLLoader.js',
+  'examples/jsm/loaders/GLTFLoader.js',
+  'examples/jsm/utils/BufferGeometryUtils.js',
+  'examples/jsm/utils/SkeletonUtils.js'
+];
+const threeSrcRoot = path.join(root, 'node_modules', 'three');
+const threeDstRoot = path.join(root, 'vendor', 'three');
+let syncedThree = 0;
+if (fs.existsSync(threeSrcRoot)) {
+  for (const rel of threeRuntimeFiles) {
+    const from = path.join(threeSrcRoot, rel);
+    const to = path.join(threeDstRoot, rel);
+    if (fs.existsSync(from)) {
+      fs.mkdirSync(path.dirname(to), { recursive: true });
+      fs.copyFileSync(from, to);
+      syncedThree++;
+    }
+  }
+}
+console.log(`Static assets synced: public/assets -> assets/ (Three.js runtime files: ${syncedThree})`);

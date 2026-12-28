@@ -1,18 +1,32 @@
 {
+  "id": "/",
   "name": "FASHION STYLE ESTEHTIAN – Studio Pola CAD & 3D Garment",
-  "short_name": "ESTEHTIAN CAD",
+  "short_name": "AGUScad",
   "description": "Buat pola pakaian 2D CAD, grading ukuran XS–XL Tech Pack, ekspor DXF AAMA, preview 3D garment, dan desain AI langsung di browser dengan mudah.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#142640",
+  "background_color": "#050b14",
+  "theme_color": "#0b172a",
   "lang": "id",
   "icons": [
     {
-      "src": "/assets/aistudio/aguscad_9a606d1e.png",
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
