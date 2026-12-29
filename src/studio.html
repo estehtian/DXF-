@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FASHION STYLE ESTEHTIAN – Studio Pola CAD &amp; 3D Garment</title>
-<meta name="description" content="Buat pola pakaian 2D CAD, grading ukuran XS–XL Tech Pack, ekspor DXF AAMA, preview 3D garment, dan desain AI langsung di browser dengan mudah.">
+<meta name="description" content="Buat pola pakaian 2D CAD, grading ukuran XS–XL Tech Pack, ekspor DXF AAMA, preview 3D garment, dan studio desain langsung di browser dengan mudah.">
 <meta name="referrer" content="no-referrer">
 <style>
 *{box-sizing:border-box}
@@ -595,7 +595,7 @@ html[dir="rtl"] .lb-legend i{margin-right:0;margin-left:5px}
 <body>
 <script type="module" src="/assets/fashion-ai-studio.js"></script>
 <header>
-<div class="brand flex"><img class="mark" src="/assets/aistudio/aguscad_9a606d1e.png" alt="AGUScad" width="32" height="32">FASHION STYLE <b class="rainbow-brand">ESTEHTIAN</b><span id="brandSub">Studio Pola</span></div>
+<div class="brand flex"><img class="mark" src="/assets/aistudio/aguscad_9a606d1e.png" alt="ESTEHTIAN" width="32" height="32">FASHION STYLE <b class="rainbow-brand">ESTEHTIAN</b><span id="brandSub">Studio Pola</span></div>
 <nav id="modes" aria-label="Mode"></nav>
 <div class="hdr-controls">
   <div class="seg" id="unitSwitch" role="group" aria-label="Unit"></div>
@@ -624,7 +624,7 @@ html[dir="rtl"] .lb-legend i{margin-right:0;margin-left:5px}
  <div id="fallback3d" class="v3d-fallback" hidden></div>
  <div id="dock3d" class="dock3d"></div>
 </section>
-<section id="viewAi" class="page-view" aria-label="AI Design" hidden></section>
+<section id="viewAi" class="page-view" aria-label="Design Studio" hidden></section>
 <section id="viewLb" class="page-view" aria-label="DXF to LightBurn" hidden></section>
 <section id="viewEng" class="page-view" aria-label="Engineering 3000" hidden></section>
 <section id="viewStudio" class="page-view" aria-label="Fashion Studio" hidden></section>
@@ -792,73 +792,73 @@ const T={
    parseErr:'Gagal membaca file DXF. Pastikan file berformat ASCII DXF yang valid.'
   },
   donate:{
-   exportTitle:'Donasi & Simpan File',
-   title:'Dukung Pengembangan (Donasi)',
+   exportTitle:'Pembayaran DANA & Simpan File',
+   title:'Pembayaran via DANA',
    fileLbl:'Nama file DXF',
    summary:(n,u)=>'Siap menyimpan <b>'+n+' pola</b> dalam format DXF (AAMA/ASTM) satuan <b>'+u+'</b>.',
-   heading:(name)=>'Donasi Sukarela · '+name,
-   desc:'Seluruh fitur Simpan File bebas digunakan secara gratis. Jika aplikasi ini membantu pekerjaan Anda, Anda dapat memberikan donasi sukarela sesuai kapasitas proyek di bawah ini.',
-   cta:'Kirim Donasi',
+   heading:(name)=>'Pembayaran DANA · '+name,
+   desc:'Selesaikan pembayaran via DANA sesuai ukuran file Anda sebelum menyimpan atau mengekspor file. Setelah terkonfirmasi, akses simpan aktif selama 2 jam.',
+   cta:'Bayar via DANA',
    copyBtn:'Salin',
    downloadBtn:'Simpan / Unduh File',
    closeBtn:'Tutup',
-   notConfigured:'Kanal donasi belum tersedia saat ini.',
-   donorNameLbl:'Nama donatur (opsional)',
-   createOrderBtn:'Lanjutkan Donasi',
-   openPayPage:'Buka Halaman Donasi',
-   regionLocal:'Indonesia (IDR)',
+   notConfigured:'Kanal pembayaran belum tersedia saat ini.',
+   donorNameLbl:'Nama pembayar (opsional)',
+   createOrderBtn:'Buat Order DANA',
+   openPayPage:'Buka Halaman Pembayaran DANA',
+   regionLocal:'Indonesia (DANA / IDR)',
    regionGlobal:'Global (Internasional)',
    currencyLbl:'Mata uang',
-   providerSelectLbl:'Kanal donasi',
-   providerAuto:'Otomatis (rekomendasi)',
-   orderCodeLbl:'Kode donasi',
-   checkStatusBtn:'Cek Status Donasi',
-   waitingServer:'Menunggu konfirmasi otomatis dari layanan donasi…',
-   serverVerified:(by)=>'Terima kasih! Donasi Anda telah diterima ('+by+').',
-   serverVerifyFail:'Donasi belum terkonfirmasi.',
-   serverConnErr:'Gagal terhubung ke layanan donasi.',
+   providerSelectLbl:'Kanal pembayaran',
+   providerAuto:'DANA (rekomendasi)',
+   orderCodeLbl:'Kode order',
+   checkStatusBtn:'Cek Status Pembayaran',
+   waitingServer:'Menunggu konfirmasi otomatis dari layanan pembayaran…',
+   serverVerified:(by)=>'Pembayaran terkonfirmasi ('+by+'). Tombol simpan sekarang aktif.',
+   serverVerifyFail:'Pembayaran belum terkonfirmasi.',
+   serverConnErr:'Gagal terhubung ke server pembayaran.',
    serverModeLbl:'Otomatis',
    providerLbl:'Kanal aktif',
-   stepLocked:'Anda dapat menyimpan file kapan saja. Donasi bersifat sukarela untuk mendukung pengembangan aplikasi.',
-   stepConfirm:'Opsional: masukkan kode referensi donasi untuk mencatat dukungan Anda.',
-   stepUnlocked:'Terima kasih atas donasi dan dukungan Anda!',
-   confirmLbl:'Saya telah mengirimkan donasi sukarela',
-   thanksDownload:'File berhasil disimpan. Terima kasih telah mendukung kami!',
-   openGlobalLink:'Buka Donasi Global',
-   openPaypalMe:'Donasi via PayPal',
-   globalFallbackNote:'Donasi global mendukung Stripe (kartu, Apple Pay, Google Pay), PayPal, dan tautan internasional.',
-   danaTitle:'Donasi via DANA',
-   danaOpenBtn:'Donasi via DANA',
+   stepLocked:'Selesaikan pembayaran DANA dan konfirmasi kode referensi untuk membuka tombol Simpan / Unduh File.',
+   stepConfirm:'Setelah transfer via DANA, masukkan kode referensi transaksi DANA untuk membuka unduhan.',
+   stepUnlocked:'Pembayaran DANA terkonfirmasi! Silakan klik Simpan / Unduh File.',
+   confirmLbl:'Saya telah menyelesaikan pembayaran via DANA',
+   thanksDownload:'File berhasil disimpan. Terima kasih atas pembayaran Anda!',
+   openGlobalLink:'Buka Pembayaran Global',
+   openPaypalMe:'Bayar via PayPal',
+   globalFallbackNote:'Pembayaran global mendukung Stripe (kartu, Apple Pay, Google Pay), PayPal, dan tautan internasional.',
+   danaTitle:'Pembayaran via DANA',
+   danaOpenBtn:'Bayar via DANA',
    danaDownloadQr:'Unduh QR DANA',
-   danaScanHint:'Pindai QR dengan aplikasi DANA / QRIS atau kirim ke nomor DANA di bawah.',
+   danaScanHint:'Pindai QR dengan aplikasi DANA / QRIS atau transfer ke nomor DANA di bawah, lalu masukkan kode referensi transaksi.',
    danaNumberLbl:'Nomor DANA',
-   tierTitle:'Rekomendasi Nominal Donasi (Sukarela)',
+   tierTitle:'Tarif Pembayaran Berdasarkan Ukuran File',
    tierColSize:'Level',
    tierColCap:'Kapasitas File',
-   tierColPrice:'Saran Donasi',
+   tierColPrice:'Tarif',
    fileCapLbl:'Kapasitas File',
    fileTypeLbl:'Format File',
-   selectedTierLbl:'Level Saran',
-   priceLbl:'Saran Donasi',
-   passActive:'Terima Kasih · Donatur',
-   passExpired:'Anda tetap dapat menyimpan file gratis kapan saja.',
-   refInputLbl:'Kode / Referensi Donasi (Opsional)',
-   refPlaceholder:'Contoh: SWR-88291 atau ID transaksi PayPal/DANA',
-   verifyUnlockBtn:'Konfirmasi Donasi',
+   selectedTierLbl:'Paket',
+   priceLbl:'Total Bayar',
+   passActive:'LUNAS · Aktif',
+   passExpired:'Sesi pembayaran berakhir. Silakan konfirmasi pembayaran DANA kembali.',
+   refInputLbl:'Kode / Referensi Transaksi DANA',
+   refPlaceholder:'Contoh: DANA-88291 atau ID transaksi',
+   verifyUnlockBtn:'Konfirmasi Pembayaran & Buka Unduhan',
    verifyingBtn:'Memverifikasi…',
-   directPayHeading:'Pilih Kanal Donasi Sukarela',
-   directPaySub:'Dukung pengembangan aplikasi — rekomendasi sesuai ukuran file Anda:',
-   btnIdPay:'🇮🇩 Donasi Indonesia (Saweria/QRIS)',
-   btnGlobalPay:'🌍 International Donation (PayPal)',
-   upgradeTierMsg:(reqKb,limKb)=>'Ukuran file: '+reqKb+' KB (sebelumnya '+limKb+' KB). File tetap bebas disimpan.',
-   needRefMsg:'Masukkan kode referensi minimal 4 karakter dan centang konfirmasi donasi.',
-   lockHint:'Gratis disimpan · Donasi sukarela tersedia',
-   createManualBtn:'Kirim Donasi (Buat Kode Referensi)',
-   creatingBtn:'Membuat kode…',
-   passCovers:(kb)=>'Status donatur aktif ('+kb+')',
-   activeBadge:'DONATUR',
-   previewCapNote:'Estimasi ukuran file saat ini untuk rekomendasi nominal donasi sukarela.',
-   payConfirmChk:'Saya sudah mengirimkan donasi sukarela'
+   directPayHeading:'Pilih Metode Pembayaran',
+   directPaySub:'Total pembayaran sesuai ukuran file Anda:',
+   btnIdPay:'🇮🇩 Bayar via Saweria / QRIS',
+   btnGlobalPay:'🌍 International Payment (PayPal)',
+   upgradeTierMsg:(reqKb,limKb)=>'Ukuran file '+reqKb+' KB melebihi kapasitas paket aktif ('+limKb+' KB). Silakan selesaikan pembayaran paket lebih tinggi.',
+   needRefMsg:'Masukkan kode referensi DANA minimal 4 karakter dan centang konfirmasi pembayaran.',
+   lockHint:'Konfirmasi pembayaran DANA diperlukan sebelum menyimpan file',
+   createManualBtn:'Buat Kode Order DANA',
+   creatingBtn:'Membuat order…',
+   passCovers:(kb)=>'Akses simpan aktif hingga '+kb,
+   activeBadge:'LUNAS',
+   previewCapNote:'Estimasi ukuran file saat ini untuk menghitung tarif pembayaran.',
+   payConfirmChk:'Saya sudah menyelesaikan pembayaran sesuai nominal di atas'
   },
   toasts:{
    emptyBoard:'Meja masih kosong.',createFirst:'Buat pola terlebih dahulu.',
@@ -940,7 +940,7 @@ const T={
    keepHole:'Sisakan satu lubang per panel',keepHoleH:'Jika perlu, urungkan pemotongan dan pastikan garis potong melewati antara kedua lubang.'
   },
   nav3d:'3D Preview',
-  navAi:'AI Design',
+  navAi:'Design Studio',
   navLb:'LightBurn',
   navEng:'Eng 3000',
   navStudio:'Studio',
@@ -964,7 +964,7 @@ const T={
    rotate:'Putar',
    reset:'Reset',
    png:'PNG',
-   toAi:'AI Design',
+   toAi:'Design Studio',
    dragHint:'Seret untuk putar · Scroll untuk zoom · H sembunyikan dock',
    loading:'Memuat viewer 3D…',
    errTitle:'Preview 3D belum tersedia',
@@ -1031,7 +1031,7 @@ const T={
    statusTxt:'Konverter DXF → LightBurn · DXF / .ai'
   },
   eng:{
-   title:'AI FASHION',
+   title:'FASHION',
    titleSub:'ENGINEERING 3000',
    lede:'Workspace rekayasa mode modular: impor & inspeksi avatar 3D (.glb/.gltf/.obj/.stl & inspeksi jujur .mod), manajemen 15 ukuran tubuh, evaluasi fitting ease parametrik, marker nesting otomatis, dan ekspor laporan produksi PDF.',
    loading:'Memuat modul engineering…',
@@ -1189,7 +1189,7 @@ const T={
    specDetails:'Detail Jahit',
    specPieceCount:(n)=>n+' pola',
    specDetailsVal:(d,pl,b)=>d+' kup · '+pl+' lip · '+b+' knc',
-   panelTitle:'Asisten Desain AI',
+   panelTitle:'Asisten Desain',
    panelSub:'Konsultasi kain, harmoni warna, kampuh, grading & estimasi produksi.',
    statusLoading:'',
    statusReady:()=>'',
@@ -1241,8 +1241,8 @@ const T={
     hpp:'Total HPP / pcs',
     wholesale:'Harga Grosir (+45%)',
     retail:'Saran Harga Jual',
-    note:'Perhitungan dilakukan langsung di browser. Klik tombol di bawah jika ingin meminta evaluasi harga ke Asisten AI.',
-    askAi:'Minta Saran Harga AI'
+    note:'Perhitungan dilakukan langsung di browser. Klik tombol di bawah jika ingin meminta evaluasi harga ke Asisten Desain.',
+    askAi:'Minta Saran Harga'
    },
    size:{
     title:'Panduan Ukuran & Saran Grading',
@@ -1263,7 +1263,7 @@ const T={
     canvasEmpty:'Belum ada pola aktif di kanvas 2D — menampilkan patokan ukuran standar.',
     dlCsv:'Unduh CSV Ukuran',
     csvSaved:'Tabel ukuran CSV berhasil diunduh.',
-    askAi:'Review Grading AI'
+    askAi:'Review Grading'
    },
    fab:{
     title:'Rekomendasi Kain, Jarum & Jahitan',
@@ -1276,7 +1276,7 @@ const T={
     iron:'Suhu Setrika',
     shrink:'Toleransi Susut',
     care:'Catatan Perawatan',
-    askAi:'Tanya Tips Jahit AI'
+    askAi:'Tanya Tips Jahit'
    },
    tp:{
     title:'Tech Pack Ringkas & Checklist Produksi',
@@ -1291,7 +1291,7 @@ const T={
     dlJson:'Unduh JSON',
     htmlSaved:'Tech Pack HTML berhasil diunduh.',
     jsonSaved:'Tech Pack JSON berhasil diunduh.',
-    askAi:'Susun Urutan Jahit AI',
+    askAi:'Susun Urutan Jahit',
     checks:[
      'Validasi ukuran pola & tanda kampuh',
      'Cek kesesuaian arah serat (grainline) & cekris',
@@ -1436,73 +1436,73 @@ const T={
    parseErr:'Could not read DXF file. Please select a valid ASCII DXF file.'
   },
   donate:{
-   exportTitle:'Donate & Save File',
-   title:'Support Development (Donate)',
+   exportTitle:'DANA Payment & Save File',
+   title:'Pay with DANA',
    fileLbl:'DXF file name',
    summary:(n,u)=>'Ready to save <b>'+n+' piece(s)</b> as AAMA/ASTM DXF in <b>'+u+'</b>.',
-   heading:(name)=>'Voluntary Donation · '+name,
-   desc:'All Save File features are free to use. If this tool helps your work, you can make a voluntary donation matching your project size below.',
-   cta:'Send Donation',
+   heading:(name)=>'DANA Payment · '+name,
+   desc:'Complete payment via DANA based on file size before saving or exporting any file. Once confirmed, save access stays active for 2 hours.',
+   cta:'Pay with DANA',
    copyBtn:'Copy',
    downloadBtn:'Save / Download File',
    closeBtn:'Close',
-   notConfigured:'Donation channels are not available right now.',
-   donorNameLbl:'Donor name (optional)',
-   createOrderBtn:'Continue Donation',
-   openPayPage:'Open Donation Page',
-   regionLocal:'Indonesia (IDR)',
+   notConfigured:'Payment channels are not available right now.',
+   donorNameLbl:'Payer name (optional)',
+   createOrderBtn:'Create DANA Order',
+   openPayPage:'Open DANA Payment Page',
+   regionLocal:'Indonesia (DANA / IDR)',
    regionGlobal:'Global (International)',
    currencyLbl:'Currency',
-   providerSelectLbl:'Donation channel',
-   providerAuto:'Automatic (recommended)',
-   orderCodeLbl:'Donation code',
-   checkStatusBtn:'Check Donation Status',
-   waitingServer:'Waiting for automatic confirmation from donation service…',
-   serverVerified:(by)=>'Thank you! Your donation was confirmed ('+by+').',
-   serverVerifyFail:'Donation is not confirmed yet.',
-   serverConnErr:'Could not reach donation service.',
+   providerSelectLbl:'Payment channel',
+   providerAuto:'DANA (recommended)',
+   orderCodeLbl:'Order code',
+   checkStatusBtn:'Check Payment Status',
+   waitingServer:'Waiting for automatic confirmation from payment service…',
+   serverVerified:(by)=>'Payment confirmed ('+by+'). Save button is now unlocked.',
+   serverVerifyFail:'Payment is not confirmed yet.',
+   serverConnErr:'Could not reach payment server.',
    serverModeLbl:'Auto',
    providerLbl:'Active channel',
-   stepLocked:'You can save files anytime. Donations are completely voluntary to support development.',
-   stepConfirm:'Optional: enter your donation reference code to record your support.',
-   stepUnlocked:'Thank you for your donation and support!',
-   confirmLbl:'I have sent a voluntary donation',
-   thanksDownload:'File saved! Thank you for supporting us!',
-   openGlobalLink:'Open Global Donation',
-   openPaypalMe:'Donate with PayPal',
-   globalFallbackNote:'Global donations support Stripe (cards, Apple Pay, Google Pay), PayPal, and international links.',
-   danaTitle:'Donate via DANA',
-   danaOpenBtn:'Donate with DANA',
+   stepLocked:'Complete DANA payment and confirm your reference code to unlock Save / Download File.',
+   stepConfirm:'After paying via DANA, enter your DANA transaction reference code to unlock download.',
+   stepUnlocked:'DANA payment confirmed! Click Save / Download File.',
+   confirmLbl:'I have completed the DANA payment',
+   thanksDownload:'File saved! Thank you for your payment!',
+   openGlobalLink:'Open Global Payment',
+   openPaypalMe:'Pay with PayPal',
+   globalFallbackNote:'Global payments support Stripe (cards, Apple Pay, Google Pay), PayPal, and international links.',
+   danaTitle:'Pay via DANA',
+   danaOpenBtn:'Pay with DANA',
    danaDownloadQr:'Download DANA QR',
-   danaScanHint:'Scan with DANA / QRIS app or send to the DANA number below.',
+   danaScanHint:'Scan with DANA / QRIS app or transfer to the DANA number below, then enter your transaction reference code.',
    danaNumberLbl:'DANA Number',
-   tierTitle:'Suggested Donation Levels (Voluntary)',
-   tierColSize:'Level',
+   tierTitle:'Payment Tiers by File Size',
+   tierColSize:'Tier',
    tierColCap:'File Capacity',
-   tierColPrice:'Suggested',
+   tierColPrice:'Price',
    fileCapLbl:'File Capacity',
    fileTypeLbl:'File Format',
-   selectedTierLbl:'Suggested Level',
-   priceLbl:'Suggested',
-   passActive:'Thank You · Donor',
-   passExpired:'You can still save files freely anytime.',
-   refInputLbl:'Donation Reference / Receipt ID (Optional)',
-   refPlaceholder:'Example: SWR-88291 or PayPal/DANA transaction ID',
-   verifyUnlockBtn:'Confirm Donation',
+   selectedTierLbl:'Tier',
+   priceLbl:'Total Due',
+   passActive:'PAID · Active',
+   passExpired:'Payment session expired. Please confirm DANA payment again.',
+   refInputLbl:'DANA Transaction Reference / Receipt ID',
+   refPlaceholder:'Example: DANA-88291 or transaction ID',
+   verifyUnlockBtn:'Confirm Payment & Unlock Download',
    verifyingBtn:'Verifying…',
-   directPayHeading:'Choose Voluntary Donation Channel',
-   directPaySub:'Support ongoing development — suggested amount based on file size:',
-   btnIdPay:'🇮🇩 Donate Indonesia (Saweria/QRIS)',
-   btnGlobalPay:'🌍 International Donation (PayPal)',
-   upgradeTierMsg:(reqKb,limKb)=>'File size: '+reqKb+' KB (previously '+limKb+' KB). File remains free to save.',
-   needRefMsg:'Enter at least 4 characters for the reference code and check the confirmation box.',
-   lockHint:'Free to save · Voluntary donation available',
-   createManualBtn:'Send Donation (Get Reference Code)',
-   creatingBtn:'Creating code…',
-   passCovers:(kb)=>'Donor status active ('+kb+')',
-   activeBadge:'DONOR',
-   previewCapNote:'Current file size estimate for the suggested voluntary donation.',
-   payConfirmChk:'I have sent a voluntary donation'
+   directPayHeading:'Choose Payment Channel',
+   directPaySub:'Total due based on your file size:',
+   btnIdPay:'🇮🇩 Pay via Saweria / QRIS',
+   btnGlobalPay:'🌍 International Payment (PayPal)',
+   upgradeTierMsg:(reqKb,limKb)=>'File size '+reqKb+' KB exceeds your active pass ('+limKb+' KB). Please complete payment for the higher tier.',
+   needRefMsg:'Enter at least 4 characters for the DANA reference code and check the confirmation box.',
+   lockHint:'DANA payment confirmation required before saving files',
+   createManualBtn:'Create DANA Order Code',
+   creatingBtn:'Creating order…',
+   passCovers:(kb)=>'Save access active up to '+kb,
+   activeBadge:'PAID',
+   previewCapNote:'Current file size estimate used to calculate the payment tier.',
+   payConfirmChk:'I have completed the payment shown above'
   },
   toasts:{
    emptyBoard:'The board is empty.',createFirst:'Create a piece first.',
@@ -1584,7 +1584,7 @@ const T={
    keepHole:'Keep one hole per panel',keepHoleH:'If needed, undo the cut and ensure the cut line passes between the two drill holes.'
   },
   nav3d:'3D Preview',
-  navAi:'AI Design',
+  navAi:'Design Studio',
   navLb:'LightBurn',
   navEng:'Eng 3000',
   navStudio:'Studio',
@@ -1608,7 +1608,7 @@ const T={
    rotate:'Spin',
    reset:'Reset',
    png:'PNG',
-   toAi:'AI Design',
+   toAi:'Design Studio',
    dragHint:'Drag to orbit · Scroll to zoom · H toggle dock',
    loading:'Loading 3D viewer…',
    errTitle:'3D Preview unavailable',
@@ -1675,7 +1675,7 @@ const T={
    statusTxt:'DXF → LightBurn Converter · DXF / .ai'
   },
   eng:{
-   title:'AI FASHION',
+   title:'FASHION',
    titleSub:'ENGINEERING 3000',
    lede:'Modular fashion engineering workstation: validated 3D avatar import & honest .mod binary inspection, 15-field body measurement profiles, parametric ease fitting, deterministic marker nesting, and pure PDF production reports.',
    loading:'Loading engineering modules…',
@@ -1833,7 +1833,7 @@ const T={
    specDetails:'Details',
    specPieceCount:(n)=>n+' pieces',
    specDetailsVal:(d,pl,b)=>d+' dart · '+pl+' plt · '+b+' btn',
-   panelTitle:'AI Design Assistant',
+   panelTitle:'Design Assistant',
    panelSub:'Consult on fabric drape, color harmony, seam allowances, grading & yardage.',
    statusLoading:'',
    statusReady:()=>'',
@@ -1885,8 +1885,8 @@ const T={
     hpp:'Total COGS / unit',
     wholesale:'Wholesale (+45%)',
     retail:'Suggested Retail',
-    note:'Calculated locally in your browser. Click below to request a pricing critique from the AI Assistant.',
-    askAi:'Ask AI Pricing Advice'
+    note:'Calculated locally in your browser. Click below to request a pricing critique from the Design Assistant.',
+    askAi:'Ask Pricing Advice'
    },
    size:{
     title:'Size Chart & Grading Spec Helper',
@@ -1907,7 +1907,7 @@ const T={
     canvasEmpty:'No active 2D pieces yet — showing baseline standard specs.',
     dlCsv:'Download Size CSV',
     csvSaved:'Size chart CSV downloaded.',
-    askAi:'Review Grading with AI'
+    askAi:'Review Grading'
    },
    fab:{
     title:'Fabric, Needle & Seam Advisor',
@@ -1920,7 +1920,7 @@ const T={
     iron:'Pressing Temp',
     shrink:'Shrinkage Allowance',
     care:'Care Notes',
-    askAi:'Ask AI Sewing Tips'
+    askAi:'Ask Sewing Tips'
    },
    tp:{
     title:'Tech Pack Summary & QC Checklist',
@@ -1935,7 +1935,7 @@ const T={
     dlJson:'Download JSON',
     htmlSaved:'Tech Pack HTML downloaded.',
     jsonSaved:'Tech Pack JSON downloaded.',
-    askAi:'Generate Sewing Order (AI)',
+    askAi:'Generate Sewing Order',
     checks:[
      'Validate pattern dimensions & seam allowances',
      'Confirm grainline direction & notch placement',
@@ -2080,73 +2080,73 @@ const T={
    parseErr:'לא ניתן לקרוא את קובץ ה-DXF. בחר קובץ ASCII DXF תקין.'
   },
   donate:{
-   exportTitle:'תרומה ושמירת קובץ',
-   title:'תמיכה בפיתוח (תרומה)',
+   exportTitle:'תשלום DANA ושמירת קובץ',
+   title:'תשלום באמצעות DANA',
    fileLbl:'שם קובץ DXF',
    summary:(n,u)=>'מוכן לשמירת <b>'+n+' חלקים</b> כקובץ AAMA/ASTM DXF ביחידת <b>'+u+'</b>.',
-   heading:(name)=>'תרומה מרצון · '+name,
-   desc:'כל אפשרויות שמירת הקבצים פתוחות בחינם. אם הכלי עוזר לעבודתך, ניתן לתרום מרצון לפי נפח הפרויקט.',
-   cta:'שלח תרומה',
+   heading:(name)=>'תשלום DANA · '+name,
+   desc:'יש להשלים תשלום דרך DANA לפי גודל הקובץ לפני שמירה או ייצוא. לאחר האישור, השמירה פתוחה למשך שעתיים.',
+   cta:'שלם באמצעות DANA',
    copyBtn:'העתק',
    downloadBtn:'שמור / הורד קובץ',
    closeBtn:'סגור',
-   notConfigured:'ערוצי התרומה אינם זמינים כרגע.',
-   donorNameLbl:'שם התורם (אופציונלי)',
-   createOrderBtn:'המשך לתרומה',
-   openPayPage:'פתח עמוד תרומה',
-   regionLocal:'אינדונזיה (IDR)',
+   notConfigured:'ערוצי התשלום אינם זמינים כרגע.',
+   donorNameLbl:'שם המשלם (אופציונלי)',
+   createOrderBtn:'צור הזמנת DANA',
+   openPayPage:'פתח עמוד תשלום DANA',
+   regionLocal:'אינדונזיה (DANA / IDR)',
    regionGlobal:'בינלאומי (גלובלי)',
    currencyLbl:'מטבע',
-   providerSelectLbl:'ערוץ תרומה',
-   providerAuto:'אוטומטי (מומלץ)',
-   orderCodeLbl:'קוד תרומה',
-   checkStatusBtn:'בדוק סטטוס תרומה',
-   waitingServer:'ממתין לאישור אוטומטי משירות התרומות…',
-   serverVerified:(by)=>'תודה! התרומה אושרה ('+by+').',
-   serverVerifyFail:'התרומה טרם אושרה.',
-   serverConnErr:'לא ניתן להתחבר לשירות התרומות.',
+   providerSelectLbl:'ערוץ תשלום',
+   providerAuto:'DANA (מומלץ)',
+   orderCodeLbl:'קוד הזמנה',
+   checkStatusBtn:'בדוק סטטוס תשלום',
+   waitingServer:'ממתין לאישור אוטומטי משירות התשלומים…',
+   serverVerified:(by)=>'התשלום אושר ('+by+'). כפתור השמירה פעיל.',
+   serverVerifyFail:'התשלום טרם אושר.',
+   serverConnErr:'לא ניתן להתחבר לשרת התשלומים.',
    serverModeLbl:'אוטומטי',
    providerLbl:'ערוץ פעיל',
-   stepLocked:'ניתן לשמור קבצים בכל עת. התרומות הן מרצון חופשי לתמיכה בפיתוח.',
-   stepConfirm:'אופציונלי: הזן קוד אסמכתא לתיעוד התרומה.',
-   stepUnlocked:'תודה רבה על תרומתך ותמיכתך!',
-   confirmLbl:'שלחתי תרומה מרצון',
-   thanksDownload:'הקובץ נשמר! תודה על התמיכה!',
-   openGlobalLink:'פתח תרומה בינלאומית',
-   openPaypalMe:'תרום דרך PayPal',
-   globalFallbackNote:'תרומות בינלאומיות תומכות ב-Stripe (כרטיסי אשראי, Apple Pay, Google Pay), PayPal וקישורים בינלאומיים.',
-   danaTitle:'תרומה דרך DANA',
-   danaOpenBtn:'תרום דרך DANA',
+   stepLocked:'השלם תשלום DANA ואשר קוד אסמכתא כדי לפתוח את כפתור השמירה.',
+   stepConfirm:'לאחר התשלום ב-DANA, הזן קוד אסמכתא לפתיחת ההורדה.',
+   stepUnlocked:'תשלום DANA אושר! לחץ על שמור / הורד קובץ.',
+   confirmLbl:'השלמתי את התשלום דרך DANA',
+   thanksDownload:'הקובץ נשמר! תודה על התשלום!',
+   openGlobalLink:'פתח תשלום בינלאומי',
+   openPaypalMe:'שלם דרך PayPal',
+   globalFallbackNote:'תשלומים בינלאומיים תומכים ב-Stripe (כרטיסי אשראי, Apple Pay, Google Pay), PayPal וקישורים בינלאומיים.',
+   danaTitle:'תשלום דרך DANA',
+   danaOpenBtn:'שלם דרך DANA',
    danaDownloadQr:'הורד QR של DANA',
-   danaScanHint:'סרוק באפליקציית DANA / QRIS או שלח למספר המופיע מטה.',
+   danaScanHint:'סרוק באפליקציית DANA / QRIS או העבר למספר מטה והזן קוד אסמכתא.',
    danaNumberLbl:'מספר DANA',
-   tierTitle:'רמות תרומה מומלצות (מרצון)',
+   tierTitle:'מדרגות תשלום לפי גודל קובץ',
    tierColSize:'רמה',
    tierColCap:'נפח קובץ',
-   tierColPrice:'מומלץ',
+   tierColPrice:'מחיר',
    fileCapLbl:'נפח קובץ',
    fileTypeLbl:'פורמט קובץ',
-   selectedTierLbl:'רמה מומלצת',
-   priceLbl:'מומלץ',
-   passActive:'תודה · תורם',
-   passExpired:'עדיין ניתן לשמור קבצים בחינם בכל עת.',
-   refInputLbl:'קוד אסמכתא / אישור תרומה (אופציונלי)',
-   refPlaceholder:'לדוגמה: SWR-88291 או מזהה עסקה PayPal/DANA',
-   verifyUnlockBtn:'אשר תרומה',
+   selectedTierLbl:'רמה',
+   priceLbl:'סה״כ לתשלום',
+   passActive:'שולם · פעיל',
+   passExpired:'פג תוקף התשלום. יש לאשר תשלום DANA מחדש.',
+   refInputLbl:'קוד אסמכתא לעסקת DANA',
+   refPlaceholder:'לדוגמה: DANA-88291 או מזהה עסקה',
+   verifyUnlockBtn:'אשר תשלום ופתח הורדה',
    verifyingBtn:'מאמת…',
-   directPayHeading:'בחר ערוץ תרומה מרצון',
-   directPaySub:'תמיכה בהמשך הפיתוח — סכום מומלץ לפי גודל הקובץ:',
-   btnIdPay:'🇮🇩 תרומה אינדונזיה (Saweria/QRIS)',
-   btnGlobalPay:'🌍 תרומה בינלאומית (PayPal)',
-   upgradeTierMsg:(reqKb,limKb)=>'גודל קובץ: '+reqKb+' KB (קודם '+limKb+' KB). הקובץ נשאר חופשי לשמירה.',
-   needRefMsg:'הזן לפחות 4 תווים בקוד האסמכתא וסמן את תיבת האישור.',
-   lockHint:'שמירה בחינם · תרומה מרצון זמינה',
-   createManualBtn:'שלח תרומה (קבל קוד אסמכתא)',
-   creatingBtn:'יוצר קוד…',
-   passCovers:(kb)=>'סטטוס תורם פעיל ('+kb+')',
-   activeBadge:'תורם',
-   previewCapNote:'הערכת גודל קובץ נוכחית לרמת התרומה המומלצת.',
-   payConfirmChk:'שלחתי תרומה מרצון'
+   directPayHeading:'בחר ערוץ תשלום',
+   directPaySub:'סה״כ לתשלום לפי גודל הקובץ שלך:',
+   btnIdPay:'🇮🇩 תשלום Saweria / QRIS',
+   btnGlobalPay:'🌍 International Payment (PayPal)',
+   upgradeTierMsg:(reqKb,limKb)=>'גודל קובץ '+reqKb+' KB חורג מהחבילה הפעילה ('+limKb+' KB). יש לשדרג תשלום.',
+   needRefMsg:'הזן לפחות 4 תווים בקוד האסמכתא של DANA וסמן את תיבת האישור.',
+   lockHint:'נדרש אישור תשלום DANA לפני שמירת קבצים',
+   createManualBtn:'צור קוד הזמנת DANA',
+   creatingBtn:'יוצר הזמנה…',
+   passCovers:(kb)=>'גישת שמירה פעילה עד '+kb,
+   activeBadge:'שולם',
+   previewCapNote:'הערכת גודל קובץ נוכחית לחישוב מדרגת התשלום.',
+   payConfirmChk:'השלמתי את התשלום המוצג מעלה'
   },
   toasts:{
    emptyBoard:'הלוח ריק.',createFirst:'צור חלק תחילה.',
@@ -2228,7 +2228,7 @@ const T={
    keepHole:'שמור חור אחד בכל חלק',keepHoleH:'במידת הצורך בטל את החיתוך וודא שהקו עובר בין שני החורים.'
   },
   nav3d:'תצוגה 3D',
-  navAi:'עיצוב AI',
+  navAi:'סטודיו עיצוב',
   navLb:'LightBurn',
   navEng:'Eng 3000',
   navStudio:'סטודיו',
@@ -2252,7 +2252,7 @@ const T={
    rotate:'סיבוב',
    reset:'איפוס',
    png:'PNG',
-   toAi:'עיצוב AI',
+   toAi:'סטודיו עיצוב',
    dragHint:'גרור לסיבוב · גלגלת לתקריב · H להצגה/הסתרה',
    loading:'טוען תצוגת תלת-ממד…',
    errTitle:'תצוגת 3D אינה זמינה',
@@ -2319,7 +2319,7 @@ const T={
    statusTxt:'ממיר DXF → LightBurn · DXF / .ai'
   },
   eng:{
-   title:'AI FASHION',
+   title:'FASHION',
    titleSub:'ENGINEERING 3000',
    lede:'תחנת עבודה מודולרית להנדסת אופנה: ייבוא אווטאר תלת-ממד ובדיקה כנה של קבצי .mod, ניהול 15 מידות גוף, התאמת מרווחי נוחות, סידור גזרות על בד (מרקר) ודוחות ייצור PDF.',
    loading:'טוען מודולי הנדסה…',
@@ -2477,7 +2477,7 @@ const T={
    specDetails:'פרטים',
    specPieceCount:(n)=>n+' חלקים',
    specDetailsVal:(d,pl,b)=>d+' מתפר · '+pl+' קפל · '+b+' כפתור',
-   panelTitle:'עוזר עיצוב AI',
+   panelTitle:'עוזר עיצוב',
    panelSub:'התייעץ לגבי נפילת בד, הרמוניית צבעים, עודפי תפירה, דירוג וצריכת בד.',
    statusLoading:'',
    statusReady:()=>'',
@@ -2529,8 +2529,8 @@ const T={
     hpp:'סה"כ עלות / יחידה',
     wholesale:'סיטונאי (+45%)',
     retail:'מחיר מומלץ לצרכן',
-    note:'מחושב מקומית בדפדפן. לחץ למטה לבקשת חוות דעת תמחור מעוזר ה-AI.',
-    askAi:'בקש ייעוץ תמחור AI'
+    note:'מחושב מקומית בדפדפן. לחץ למטה לבקשת חוות דעת תמחור מעוזר העיצוב.',
+    askAi:'בקש ייעוץ תמחור'
    },
    size:{
     title:'טבלת מידות ועוזר דירוג',
@@ -2551,7 +2551,7 @@ const T={
     canvasEmpty:'אין חלקי 2D פעילים עדיין — מוצגות מידות בסיס תקניות.',
     dlCsv:'הורד CSV מידות',
     csvSaved:'טבלת המידות CSV הורדה.',
-    askAi:'בדוק דירוג עם AI'
+    askAi:'בדוק דירוג'
    },
    fab:{
     title:'יועץ בד, מחט ותפר',
@@ -2564,7 +2564,7 @@ const T={
     iron:'טמפ׳ גיהוץ',
     shrink:'אחוז כיווץ',
     care:'הוראות כביסה וטיפול',
-    askAi:'בקש טיפי תפירה AI'
+    askAi:'בקש טיפי תפירה'
    },
    tp:{
     title:'סיכום תיק טכני ורשימת QC',
@@ -2579,7 +2579,7 @@ const T={
     dlJson:'הורד JSON',
     htmlSaved:'התיק הטכני HTML הורד.',
     jsonSaved:'התיק הטכני JSON הורד.',
-    askAi:'הכן סדר תפירה (AI)',
+    askAi:'הכן סדר תפירה',
     checks:[
      'אמת מידות גזרה ועודפי תפירה',
      'אשר כיוון חוט ומיקום סימונים',
@@ -3205,10 +3205,26 @@ function hasActiveSavePass(reqBytes=0){
 }
 async function guardSaveExport(exportType,fileName,getBytesFn,executeFn){
  const dn=tr().donate;
- // Voluntary donation mode: allow saving immediately without blocking downloads.
- if(typeof executeFn==='function')executeFn();
- say(dn.thanksDownload);
- return true;
+ let sizeBytes=0;
+ try{sizeBytes=Math.max(1,Math.floor(Number(typeof getBytesFn==='function'?getBytesFn():getBytesFn)||0));}catch{sizeBytes=1024;}
+ if(hasActiveSavePass(sizeBytes)){
+  try{
+   const vr=await fetch('/api/payments/verify-download',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({downloadToken:saveUnlockPass.downloadToken,fileSizeBytes:sizeBytes}),
+    cache:'no-store'
+   });
+   if(vr.ok){
+    if(typeof executeFn==='function')executeFn();
+    say(dn.thanksDownload);
+    return true;
+   }
+   if(vr.status===403)clearSavePass();
+  }catch{}
+ }
+ await openDonateDialog(true,null,{exportType,fileName,fileSizeBytes:sizeBytes,onUnlocked:executeFn});
+ return false;
 }
 function safeDonateUrl(raw){
  const s=String(raw||'').trim();
@@ -3303,23 +3319,23 @@ async function openDonateDialog(exportMode=false,preVerifiedOrder=null,opts=null
  const safeLocalUrl=safeDonateUrl(donateCfg.donateUrl||DEFAULT_SAWERIA_URL);
  const safeDanaUrl=safeDonateUrl(donateCfg.danaUrl);
  const safeDanaQr=safeDonateUrl(donateCfg.danaQrUrl);
- const hasDana=!isGlobal&&Boolean(safeDanaUrl||donateCfg.danaNumber||safeDanaQr);
+ const hasDana=!isGlobal;
  const safeGlobalUrl=safeDonateUrl(donateCfg.globalDonateUrl);
  const safePaypalMe=safeDonateUrl(donateCfg.paypalMeUrl||DEFAULT_PAYPAL_URL);
  const activeInfo=isGlobal?(donateCfg.globalInfo||donateCfg.info):donateCfg.info;
- const defaultActiveProv=isGlobal?serverPayMeta.activeGlobalProvider:serverPayMeta.activeProvider;
+ const defaultActiveProv=isGlobal?serverPayMeta.activeGlobalProvider:(serverPayMeta.activeProvider||'dana');
  const availableVerified=isGlobal
   ?['stripe','paypal','kofi'].filter(k=>ps[k]?.configured)
-  :['midtrans','saweria','stripe','paypal'].filter(k=>ps[k]?.configured);
+  :['dana',...['midtrans','saweria','stripe','paypal'].filter(k=>ps[k]?.configured)];
  const canGatewayCheckout=availableVerified.length>0;
- const provOptions=availableVerified.length?['auto',...availableVerified]:['auto'];
- if(!provOptions.includes(donateProvChoice))donateProvChoice='auto';
+ const provOptions=isGlobal?(availableVerified.length?['auto',...availableVerified]:['auto']):availableVerified;
+ if(!provOptions.includes(donateProvChoice))donateProvChoice=isGlobal?'auto':'dana';
  let activeOrder=preVerifiedOrder||null;
  let passActiveForFile=Boolean(preVerifiedOrder?.downloadToken)||hasActiveSavePass(fileSizeBytes);
  if(preVerifiedOrder?.downloadToken){
   saveSavePass({orderId:preVerifiedOrder.orderId,downloadToken:preVerifiedOrder.downloadToken,tierId:preVerifiedOrder.tierId||quote.tierId,maxBytes:preVerifiedOrder.maxBytes||quote.maxBytes,expiresAt:preVerifiedOrder.expiresAt||(Date.now()+2*60*60*1000),verifiedBy:preVerifiedOrder.verifiedBy||'server'});
  }
- let unlocked=true;
+ let unlocked=Boolean(passActiveForFile);
  let verifiedBy=preVerifiedOrder?.verifiedBy||(passActiveForFile?saveUnlockPass?.verifiedBy:'')||'';
  const activeTierLabel=lang==='id'?(quote.labelId||quote.tierId):(quote.labelEn||quote.tierId);
  const tierTableHtml='<div style="display:grid;gap:4px"><small style="font-weight:650;color:var(--ink)">'+esc(dn.tierTitle)+'</small>'+
@@ -3350,7 +3366,7 @@ async function openDonateDialog(exportMode=false,preVerifiedOrder=null,opts=null
     (safeDanaQr?'<div class="dana-qr-wrap"><img src="'+esc(safeDanaQr)+'" alt="DANA QRIS"><a class="soft" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px;border:1px solid var(--line-strong);text-decoration:none;font-size:12px" href="'+esc(safeDanaQr)+'" download="donasi-dana-estehtian.png" data-ext-pay="1">'+icon('save')+esc(dn.danaDownloadQr)+'</a></div>':'')+
     (donateCfg.danaNumber?'<div class="donate-info"><span>'+esc(dn.danaNumberLbl+': '+donateCfg.danaNumber+(donateCfg.danaAccountName?' ('+donateCfg.danaAccountName+')':''))+'</span><button type="button" class="soft" id="copyDanaNum">'+icon('copy')+esc(dn.copyBtn)+'</button></div>':'')+
     (safeDanaUrl?'<a class="dana-btn" href="'+esc(safeDanaUrl)+'" target="_blank" rel="noopener noreferrer" data-ext-pay="1">'+icon('heart')+esc(dn.danaOpenBtn)+'</a>':'')+
-    '<small>'+esc(dn.danaScanHint)+'</small>'+
+    (!safeDanaQr&&!donateCfg.danaNumber&&!safeDanaUrl?'<small>'+esc(lang==='id'?'Buat kode order DANA di bawah, lalu masukkan kode referensi setelah transfer.':lang==='he'?'צור קוד הזמנת DANA למטה והזן את מספר האסמכתא לאחר התשלום.':'Create a DANA order code below, then enter your reference code after paying.')+'</small>':'<small>'+esc(dn.danaScanHint)+'</small>')+
    '</div>'
   :'';
  const regionHtml='<div class="donate-region" id="donateRegion">'+
@@ -3390,7 +3406,7 @@ async function openDonateDialog(exportMode=false,preVerifiedOrder=null,opts=null
     (isGlobal?'<small>'+esc(dn.globalFallbackNote)+'</small>':'')+
     '<div id="serverOrderBox" class="gap">'+
      '<button type="button" class="primary wide" id="createPayOrder">'+icon('heart')+esc((canGatewayCheckout?dn.createOrderBtn:dn.createManualBtn)+' · '+fmtAmt(currency,quote.amount))+'</button>'+
-     '<div class="donate-gate unlocked" id="donateGate">'+esc(dn.stepLocked)+'</div>'+
+     '<div class="donate-gate" id="donateGate">'+esc(dn.stepLocked)+'</div>'+
     '</div>');
  const html=fileHtml+
   '<div class="donate-box">'+
@@ -3417,11 +3433,15 @@ async function openDonateDialog(exportMode=false,preVerifiedOrder=null,opts=null
  const syncGate=()=>{
   if(exportMode&&submitBtn)submitBtn.disabled=!unlocked;
   const gate=$('donateGate');
-  if(gate&&unlocked){
+  if(!gate)return;
+  if(unlocked){
    gate.classList.add('unlocked');
    gate.textContent=(passActiveForFile||verifiedBy)
     ?dn.serverVerified(verifiedBy||saveUnlockPass?.verifiedBy||'server')+' · '+dn.passCovers(formatBytes(saveUnlockPass?.maxBytes||quote.maxBytes))
-    :dn.stepLocked;
+    :dn.stepUnlocked;
+  }else{
+   gate.classList.remove('unlocked');
+   gate.textContent=dn.stepLocked;
   }
  };
  if(exportMode){
@@ -3486,7 +3506,7 @@ async function openDonateDialog(exportMode=false,preVerifiedOrder=null,opts=null
    savePendingOrder({...data,fileName:$('dxfOutName')?.value||fileName});
    const box=$('serverOrderBox');
    const payUrl=safeDonateUrl(data.paymentUrl);
-   const isManualProv=!payUrl;
+   const isManualProv=!payUrl||data.provider==='dana'||data.provider==='manual';
    if(box){
     box.innerHTML=
      '<div class="pay-row"><span>'+esc(dn.orderCodeLbl)+': <b>'+esc(data.orderId)+'</b> · <b>'+esc(fmtAmt(data.currency,data.amount))+'</b></span><button type="button" class="soft" id="copyOrderId" style="padding:3px 7px;font-size:11px">'+esc(dn.copyBtn)+'</button></div>'+
@@ -5948,7 +5968,7 @@ window.addEventListener('resize',()=>{if(viewPage==='lightburn')lbDraw();});
 /* ── AI FASHION ENGINEERING 3000 CONTROLLER ── */
 let engCore=null, engAvatarMod=null, engLoading=false, engError=null, engAvatarError=null, engActiveAvatar=null;
 const ENG_KEYS={meas:'estehtian:measurements:1',fit:'estehtian:fitting:1',av:'estehtian:avatars:1',qc:'estehtian:qc:1',mk:'estehtian:marker:1'};
-function engRead(k,fallback){try{const raw=localStorage.getItem(k);return raw?JSON.parse(raw):fallback;}catch{return fallback;}}
+function engRead(k,fallback){try{const raw=localStorage.getItem(k);return raw?JSON.parse(raw,(key,v)=>(key==='__proto__'||key==='constructor'||key==='prototype')?undefined:v):fallback;}catch{return fallback;}}
 function engWrite(k,val){try{localStorage.setItem(k,JSON.stringify(val));}catch{}}
 function makeBlankProfile(name='Default'){return {id:'p_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,updatedAt:new Date().toISOString().slice(0,16).replace('T',' '),values:{}};}
 const engState={
@@ -5962,8 +5982,20 @@ const engState={
  fitHistory:(()=>{const v=engRead(ENG_KEYS.fit,[]);return Array.isArray(v)?v:[];})(),
  avatarLib:(()=>{const v=engRead(ENG_KEYS.av,[]);return Array.isArray(v)?v:[];})(),
  qc:(()=>{const v=engRead(ENG_KEYS.qc,{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{};})(),
- marker:(()=>{const v=engRead(ENG_KEYS.mk,{});return Object.assign({fabricWidthCm:150,markerLengthCm:0,autoLength:true,gapCm:1.0,qty:1,snapCm:1,allow180:true,pair:false,manualPositions:{},selectedIdx:-1},v&&typeof v==='object'&&!Array.isArray(v)?v:{});})()
+ marker:(()=>{const v=engRead(ENG_KEYS.mk,{});return Object.assign({fabricWidthCm:150,markerLengthCm:0,autoLength:true,gapCm:1.0,qty:1,snapCm:1,allow180:true,pair:false,manualPositions:{},selectedIdx:-1},v&&typeof v==='object'&&!Array.isArray(v)?v:{});})(),
+ bridge:{markerPatterns:null,pendingFittingPatterns:null,realAvatarConfig:null}
 };
+function getSharedMarkerPatterns(){
+ if(Array.isArray(engState.bridge.markerPatterns)&&engState.bridge.markerPatterns.length)return engState.bridge.markerPatterns;
+ const saved=engRead('aguscad:marker3000:v1',null);
+ return Array.isArray(saved?.patterns)?saved.patterns:[];
+}
+function getSharedRealAvatarConfig(){
+ if(engState.bridge.realAvatarConfig)return engState.bridge.realAvatarConfig;
+ const saved=engRead('aguscad:realavatar3000:v1',null);
+ if(saved&&typeof saved==='object')return {heightCm:saved.heightCm,skinColor:saved.skinColor,hairStyle:saved.hairStyle,hairColor:saved.hairColor,eyeColor:saved.eyeColor};
+ return null;
+}
 function getActiveProfile(){
  if(!Array.isArray(engState.meas.profiles)||!engState.meas.profiles.length){
   const p=makeBlankProfile('Default');engState.meas.profiles=[p];engState.meas.activeId=p.id;
@@ -6122,7 +6154,28 @@ async function handleMeasImport(file){
   engState.msg=tr().eng.ms.importErr;engState.msgErr=true;renderEngPage();
  }
 }
+let ra3000Mod=null, ra3000Inst=null, ra3000Loading=false, ra3000Error=false, ra3000ShowLegacy=false;
+async function ensureRealAvatar3000(){
+ if(ra3000Mod)return ra3000Mod;
+ if(ra3000Loading)return null;
+ ra3000Loading=true;ra3000Error=false;
+ try{
+  const mod=await importEngModule('real-avatar-ui.js',m=>typeof m?.mountRealAvatar3D==='function');
+  ra3000Mod=mod;
+ }catch{
+  ra3000Error=true;
+ }finally{
+  ra3000Loading=false;
+  if(viewPage==='engineering'&&engState.tab==='avatar')renderEngPage();
+ }
+ return ra3000Mod;
+}
+function unmountRealAvatar3000(){
+ if(ra3000Inst&&typeof ra3000Inst.destroy==='function'){try{ra3000Inst.destroy();}catch{}}
+ ra3000Inst=null;
+}
 function renderEngAvatar(e){
+ if(!ra3000Error&&!ra3000ShowLegacy)return '<div id="ra3000Mount"></div>';
  const av=e.av, cur=engActiveAvatar;
  const libRows=engState.avatarLib.length
   ?engState.avatarLib.map(it=>'<div class="eng-list-item"><div><b>'+esc(it.fileName)+'</b><div class="eng-sub">'+esc(it.format.toUpperCase())+' · '+Math.max(1,Math.round((it.byteSize||0)/1024))+' KB · '+esc(it.at)+(it.metrics?' · '+it.metrics.meshCount+'M / '+it.metrics.triangleCount+'T / '+it.metrics.boneCount+'B':'')+'</div></div><div class="eng-actions"><span class="eng-pill '+(it.supported?'ok':'warn')+'">'+esc(it.supported?av.okBadge:av.modBadge)+'</span><button type="button" data-eng-avdel="'+esc(it.id)+'">'+esc(av.delBtn)+'</button></div></div>').join('')
@@ -6245,7 +6298,28 @@ function renderEngMeasurements(e){
   '</div>'+
  '</div>';
 }
+let vf3000Mod=null, vf3000Inst=null, vf3000Loading=false, vf3000Error=false;
+async function ensureVirtualFitting3000(){
+ if(vf3000Mod)return vf3000Mod;
+ if(vf3000Loading)return null;
+ vf3000Loading=true;vf3000Error=false;
+ try{
+  const mod=await importEngModule('virtual-fitting-ui.js',m=>typeof m?.mountVirtualFitting3000==='function');
+  vf3000Mod=mod;
+ }catch{
+  vf3000Error=true;
+ }finally{
+  vf3000Loading=false;
+  if(viewPage==='engineering'&&engState.tab==='fitting')renderEngPage();
+ }
+ return vf3000Mod;
+}
+function unmountVirtualFitting3000(){
+ if(vf3000Inst&&typeof vf3000Inst.destroy==='function'){try{vf3000Inst.destroy();}catch{}}
+ vf3000Inst=null;
+}
 function renderEngFitting(e){
+ if(!vf3000Error)return '<div id="vf3000Mount"></div>';
  const ft=e.fit, stats=getCadPieceStats(), meas=getActiveMeasurementsObj();
  const res=engCore.evaluateVirtualFit(stats,meas);
  const pillCls=s=>s==='optimal'?'ok':(s==='tight'||s==='short'?'err':(s==='missing'?'info':'warn'));
@@ -6284,7 +6358,28 @@ function getActiveMarkerOpts(){
  };
 }
 let mkDrag=null;
+let ms3000Mod=null, ms3000Inst=null, ms3000Loading=false, ms3000Error=false;
+async function ensureMarkerStudio3000(){
+ if(ms3000Mod)return ms3000Mod;
+ if(ms3000Loading)return null;
+ ms3000Loading=true;ms3000Error=false;
+ try{
+  const mod=await importEngModule('marker-studio-ui.js',m=>typeof m?.mountMarkerStudio3000==='function');
+  ms3000Mod=mod;
+ }catch{
+  ms3000Error=true;
+ }finally{
+  ms3000Loading=false;
+  if(viewPage==='engineering'&&engState.tab==='marker')renderEngPage();
+ }
+ return ms3000Mod;
+}
+function unmountMarkerStudio3000(){
+ if(ms3000Inst&&typeof ms3000Inst.destroy==='function'){try{ms3000Inst.destroy();}catch{}}
+ ms3000Inst=null;
+}
 function renderEngMarker(e){
+ if(!ms3000Error)return '<div id="ms3000Mount"></div>';
  const mk=e.mk, stats=getCadPieceStats();
  const layout=engCore.computeMarkerLayout(stats,getActiveMarkerOpts());
  if(engState.marker.autoLength)engState.marker.markerLengthCm=Math.round(layout.markerLengthCm*10)/10;
@@ -6341,9 +6436,12 @@ function renderEngProduction(e){
  '</div>';
 }
 function renderEngPage(){
- if(viewPage!=='engineering')return;
+ if(viewPage!=='engineering'){unmountMarkerStudio3000();unmountVirtualFitting3000();unmountRealAvatar3000();return;}
  const e=tr().eng, root=$('viewEng');
  const tabs=['avatar','measurements','fitting','marker','production'];
+ if(engState.tab!=='marker')unmountMarkerStudio3000();
+ if(engState.tab!=='fitting')unmountVirtualFitting3000();
+ if(engState.tab!=='avatar')unmountRealAvatar3000();
  let body='';
  if(engLoading||!engCore){
   body=engError
@@ -6360,12 +6458,97 @@ function renderEngPage(){
    body='<div class="eng-card"><div class="eng-note warn">'+esc(e.errLoad)+'</div><button type="button" data-eng-act="retry">'+esc(e.retry)+'</button></div>';
   }
  }
- root.innerHTML='<div class="eng-wrap">'+
+ const wideTab=(engState.tab==='marker'&&!ms3000Error)||(engState.tab==='fitting'&&!vf3000Error)||(engState.tab==='avatar'&&!ra3000Error&&!ra3000ShowLegacy);
+ root.innerHTML='<div class="eng-wrap" '+(wideTab?'style="max-width:none;width:100%"':'')+'>'+
   '<div class="eng-hero"><div><h1>'+icon('cpu')+esc(e.title)+' <span class="eng-accent">'+esc(e.titleSub)+'</span></h1><p>'+esc(e.lede)+'</p></div>'+
   '<div class="eng-tabs" role="tablist">'+tabs.map(t=>'<button type="button" role="tab" aria-selected="'+(engState.tab===t)+'" data-eng-tab="'+t+'" class="'+(engState.tab===t?'on':'')+'">'+esc(e.tabs[t])+'</button>').join('')+'</div></div>'+
   (engState.msg?'<div class="eng-note '+(engState.msgErr?'warn':'')+'">'+esc(engState.msg)+'</div>':'')+
+  (engState.tab==='avatar'&&ra3000ShowLegacy?'<div class="eng-actions" style="margin-bottom:8px"><button type="button" class="eng-btn-cyan" data-eng-act="showRa3000">Open Real Avatar 3D Engine 3000</button></div>':'')+
   body+
  '</div>';
+ if(engState.tab==='avatar'&&!engLoading&&engCore&&!ra3000Error&&!ra3000ShowLegacy){
+  const mountEl=$('ra3000Mount');
+  if(mountEl){
+   if(ra3000Mod){
+    unmountRealAvatar3000();
+    ra3000Inst=ra3000Mod.mountRealAvatar3D(mountEl,{
+     download,
+     guardSaveExport,
+     getMeasurements:getActiveMeasurementsObj,
+     pickAvatarFile:()=>$('avatarFile')?.click(),
+     showLegacyInspector:()=>{ra3000ShowLegacy=true;renderEngPage();},
+     onAvatarUpdate:(cfg)=>{
+      if(cfg&&typeof cfg==='object')engState.bridge.realAvatarConfig=cfg;
+     },
+     openFitting:(vals,avatarCfg)=>{
+      const prof=getActiveProfile();
+      if(prof&&vals){
+       Object.assign(prof.values,vals);
+       engWrite(ENG_KEYS.meas,engState.meas);
+      }
+      if(avatarCfg&&typeof avatarCfg==='object')engState.bridge.realAvatarConfig=avatarCfg;
+      engState.tab='fitting';
+      renderEngPage();
+     }
+    });
+   }else{
+    mountEl.innerHTML='<div class="eng-card"><p class="eng-sub">'+esc(e.loading)+'</p></div>';
+    ensureRealAvatar3000();
+   }
+  }
+ }
+ if(engState.tab==='marker'&&!engLoading&&engCore&&!ms3000Error){
+  const mountEl=$('ms3000Mount');
+  if(mountEl){
+   if(ms3000Mod){
+    unmountMarkerStudio3000();
+    ms3000Inst=ms3000Mod.mountMarkerStudio3000(mountEl,{
+     getCadPieceStats,
+     download,
+     guardSaveExport,
+     lang,
+     onPatternsChange:(pats)=>{
+      if(Array.isArray(pats))engState.bridge.markerPatterns=pats;
+     },
+     sendPatternsToFitting:(pats)=>{
+      if(Array.isArray(pats)&&pats.length){
+       engState.bridge.markerPatterns=pats;
+       engState.bridge.pendingFittingPatterns=pats;
+      }
+      engState.tab='fitting';
+      renderEngPage();
+     }
+    });
+   }else{
+    mountEl.innerHTML='<div class="eng-card"><p class="eng-sub">'+esc(e.loading)+'</p></div>';
+    ensureMarkerStudio3000();
+   }
+  }
+ }
+ if(engState.tab==='fitting'&&!engLoading&&engCore&&!vf3000Error){
+  const mountEl=$('vf3000Mount');
+  if(mountEl){
+   if(vf3000Mod){
+    unmountVirtualFitting3000();
+    const pending=engState.bridge.pendingFittingPatterns;
+    engState.bridge.pendingFittingPatterns=null;
+    vf3000Inst=vf3000Mod.mountVirtualFitting3000(mountEl,{
+     getCadPieceStats,
+     getMeasurements:getActiveMeasurementsObj,
+     getMarkerPatterns:getSharedMarkerPatterns,
+     getRealAvatarConfig:getSharedRealAvatarConfig,
+     pendingPatterns:pending,
+     loadAvatarFile:engAvatarMod?.loadAvatarFile,
+     download,
+     guardSaveExport,
+     lang
+    });
+   }else{
+    mountEl.innerHTML='<div class="eng-card"><p class="eng-sub">'+esc(e.loading)+'</p></div>';
+    ensureVirtualFitting3000();
+   }
+  }
+ }
 }
 $('avatarFile').onchange=()=>{const f=$('avatarFile').files?.[0];if(f)handleAvatarUpload(f);$('avatarFile').value='';};
 $('measFile').onchange=()=>{const f=$('measFile').files?.[0];if(f)handleMeasImport(f);$('measFile').value='';};
@@ -6377,6 +6560,7 @@ $('viewEng').addEventListener('click',e=>{
  const actBtn=e.target.closest('[data-eng-act]');
  if(!actBtn)return;
  const act=actBtn.dataset.engAct, te=tr().eng;
+ if(act==='showRa3000'){ra3000ShowLegacy=false;renderEngPage();return;}
  if(act==='retry'){engCore=null;engAvatarMod=null;engError=null;engAvatarError=null;mountEngModules();return;}
  if(act==='retryAvatar'){engAvatarMod=null;engAvatarError=null;mountEngModules();return;}
  if(act==='pickAvatar'){$('avatarFile').click();return;}
@@ -6473,7 +6657,7 @@ $('viewEng').addEventListener('click',e=>{
   const fitting=engCore.evaluateVirtualFit(stats,meas);
   const checklist=te.pr.qcItems.map((item,i)=>({item,done:!!engState.qc[i]}));
   const pdf=engCore.buildEngineeringPDF({
-   title:'AI FASHION ENGINEERING 3000 - PRODUCTION REPORT',
+   title:'FASHION ENGINEERING 3000 - PRODUCTION REPORT',
    brand:'FASHION STYLE ESTEHTIAN',
    silhouette:resolveActiveSilhouette(),
    fabric:designState.fabric,
@@ -6572,6 +6756,7 @@ $('viewEng').addEventListener('dblclick',e=>{
  renderEngPage();
 });
 window.addEventListener('keydown',e=>{
+ if(ms3000Inst)return;
  if(viewPage!=='engineering'||engState.tab!=='marker'||!engCore)return;
  if(['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;
  const idx=engState.marker.selectedIdx;if(idx<0)return;

@@ -1,8 +1,8 @@
 {
   "id": "/",
   "name": "FASHION STYLE ESTEHTIAN – Studio Pola CAD & 3D Garment",
-  "short_name": "AGUScad",
-  "description": "Buat pola pakaian 2D CAD, grading ukuran XS–XL Tech Pack, ekspor DXF AAMA, preview 3D garment, dan desain AI langsung di browser dengan mudah.",
+  "short_name": "ESTEHTIAN",
+  "description": "Buat pola pakaian 2D CAD, grading ukuran XS–XL Tech Pack, ekspor DXF AAMA, preview 3D garment, dan studio desain langsung di browser dengan mudah.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

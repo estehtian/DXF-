@@ -31,6 +31,36 @@ const CURRENCIES = {
 const ORDER_TTL_MS = 24 * 60 * 60 * 1000;
 const DOWNLOAD_TOKEN_TTL_MS = 2 * 60 * 60 * 1000;
 const MAX_UNPAID_ORDERS = 5000;
+const PAYMENT_TIERS = [
+  { id: 'small', maxBytes: 10 * 1024, labelId: 'Ringan (≤ 10 KB)', labelEn: 'Small (≤ 10 KB)', idr: 5000, usd: 1 },
+  { id: 'medium', maxBytes: 50 * 1024, labelId: 'Sedang (10–50 KB)', labelEn: 'Medium (10–50 KB)', idr: 10000, usd: 2 },
+  { id: 'large', maxBytes: 150 * 1024, labelId: 'Besar (50–150 KB)', labelEn: 'Large (50–150 KB)', idr: 20000, usd: 3.5 },
+  { id: 'xl', maxBytes: 500 * 1024, labelId: 'Kompleks (150–500 KB)', labelEn: 'Complex (150–500 KB)', idr: 35000, usd: 5 },
+  { id: 'pro', maxBytes: 50 * 1024 * 1024, labelId: 'Sangat Besar (> 500 KB)', labelEn: 'Extra Large (> 500 KB)', idr: 50000, usd: 7.5 }
+];
+
+function computeTierServer(bytes, currency = 'IDR') {
+  const cleanBytes = Math.max(0, Math.min(50 * 1024 * 1024, Math.floor(Number(bytes) || 0)));
+  const tier = PAYMENT_TIERS.find(t => cleanBytes <= t.maxBytes) || PAYMENT_TIERS[PAYMENT_TIERS.length - 1];
+  const curr = Object.prototype.hasOwnProperty.call(CURRENCIES, currency) ? currency : 'IDR';
+  const spec = CURRENCIES[curr];
+  let amount = tier.idr;
+  if (curr === 'USD') amount = tier.usd;
+  else if (curr !== 'IDR') {
+    const conv = (tier.usd * 15500) / spec.toIdr;
+    amount = spec.zeroDecimal ? Math.ceil(conv / 100) * 100 : Math.max(1, Math.round(conv * 100) / 100);
+  }
+  return {
+    bytes: cleanBytes,
+    kb: Math.max(0.1, Math.round((cleanBytes / 1024) * 10) / 10),
+    tierId: tier.id,
+    maxBytes: tier.maxBytes,
+    labelId: tier.labelId,
+    labelEn: tier.labelEn,
+    amount,
+    currency: curr
+  };
+}
 
 const DEFAULT_ALLOWED_HOSTS = ['aguscad.online', 'www.aguscad.online'];
 const EXTRA_ALLOWED_HOSTS = String(process.env.ALLOWED_HOSTS || '')
@@ -270,12 +300,12 @@ function pickActiveProvider(requested, currency = 'IDR') {
   if (cfg.defaultProvider !== 'auto' && PROVIDERS.has(cfg.defaultProvider)) {
     return cfg.defaultProvider;
   }
+  if (ps.dana.configured) return 'dana';
   if (ps.midtrans.configured) return 'midtrans';
   if (ps.saweria.configured || ps.saweria.hasDonateUrl) return 'saweria';
-  if (ps.dana.configured) return 'dana';
   if (ps.stripe.configured) return 'stripe';
   if (ps.paypal.configured) return 'paypal';
-  return 'manual';
+  return 'dana';
 }
 
 function baseUrl(req) {
@@ -633,12 +663,22 @@ app.get('/api/payments/config', rateLimit('pay-config', 60, 60_000), (_req, res)
   res.json({
     settings: cfg,
     currencies: Object.keys(CURRENCIES),
+    tiers: PAYMENT_TIERS,
     activeProvider: pickActiveProvider('auto', 'IDR'),
     activeGlobalProvider: pickActiveProvider('auto', 'USD'),
     localVerifiedReady,
     globalVerifiedReady,
     providers: ps
   });
+});
+
+// Authoritative server-side file-size pricing quote
+app.get('/api/payments/quote', rateLimit('pay-quote', 120, 60_000), (req, res) => {
+  const bytes = Math.max(0, Number(req.query.bytes) || 0);
+  const reqCurr = String(req.query.currency || 'IDR').toUpperCase();
+  const currency = Object.prototype.hasOwnProperty.call(CURRENCIES, reqCurr) ? reqCurr : 'IDR';
+  const quote = computeTierServer(bytes, currency);
+  return res.json({ ...quote, tiers: PAYMENT_TIERS });
 });
 
 // Create payment order directly on the server
@@ -655,8 +695,13 @@ app.post('/api/payments/orders', rateLimit('create-order', 10, 60_000), rateLimi
   const spec = CURRENCIES[currency];
   const minAmt = currencyMinAmount(currency);
   const maxAmt = spec.max;
-  const rawAmt = Math.round(Number(body.amount) || minAmt);
-  if (!Number.isFinite(rawAmt) || rawAmt < minAmt || rawAmt > maxAmt) {
+  const fileSizeBytes = Math.max(0, Math.min(50 * 1024 * 1024, Math.floor(Number(body.fileSizeBytes) || 0)));
+  const exportType = String(body.exportType || 'dxf').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 16) || 'dxf';
+  const serverQuote = fileSizeBytes > 0 ? computeTierServer(fileSizeBytes, currency) : computeTierServer(1024, currency);
+  const rawAmt = fileSizeBytes > 0
+    ? serverQuote.amount
+    : Math.round(Number(body.amount) || minAmt);
+  if (!Number.isFinite(rawAmt) || (fileSizeBytes === 0 && rawAmt < minAmt) || rawAmt > maxAmt) {
     return res.status(400).json({ error: `Nominal harus antara ${minAmt} dan ${maxAmt} ${currency}.` });
   }
 
@@ -765,7 +810,7 @@ app.post('/api/payments/orders', rateLimit('create-order', 10, 60_000), rateLimi
         checkoutError = 'Gagal autentikasi dengan PayPal.';
       }
     } else if (provider === 'dana') {
-      paymentUrl = cfg.danaUrl || cfg.donateUrl;
+      paymentUrl = cfg.danaUrl || '';
     } else if (provider === 'paypal') {
       paymentUrl = cfg.paypalMeUrl || cfg.globalDonateUrl || cfg.donateUrl;
     } else if (provider === 'kofi') {
@@ -773,7 +818,7 @@ app.post('/api/payments/orders', rateLimit('create-order', 10, 60_000), rateLimi
     } else if (isGlobal) {
       paymentUrl = cfg.globalDonateUrl || cfg.paypalMeUrl || cfg.donateUrl;
     } else {
-      paymentUrl = cfg.donateUrl || cfg.danaUrl || cfg.globalDonateUrl || cfg.paypalMeUrl;
+      paymentUrl = cfg.danaUrl || cfg.donateUrl || cfg.globalDonateUrl || cfg.paypalMeUrl;
     }
   } catch {
     checkoutError = 'Tidak dapat terhubung ke penyedia pembayaran saat ini.';
@@ -787,6 +832,10 @@ app.post('/api/payments/orders', rateLimit('create-order', 10, 60_000), rateLimi
     provider,
     donorName,
     fileName,
+    exportType,
+    fileSizeBytes,
+    tierId: serverQuote.tierId,
+    maxBytes: serverQuote.maxBytes,
     paymentUrl,
     externalOrderId,
     status: 'pending',
@@ -811,10 +860,47 @@ app.post('/api/payments/orders', rateLimit('create-order', 10, 60_000), rateLimi
     amount: order.amount,
     currency: order.currency,
     provider: order.provider,
+    exportType: order.exportType,
+    fileSizeBytes: order.fileSizeBytes,
+    tierId: order.tierId,
+    maxBytes: order.maxBytes,
     status: order.status,
     paymentUrl: order.paymentUrl,
     info: displayInfo,
     checkoutError
+  });
+});
+
+// Confirm manual DANA / transfer reference (protected by per-order statusToken)
+app.post('/api/payments/orders/:orderId/confirm-manual', rateLimit('confirm-manual', 20, 60_000), (req, res) => {
+  const orderId = String(req.params.orderId || '').toUpperCase();
+  if (!ORDER_ID_RE.test(orderId)) return res.status(400).json({ error: 'Invalid order ID' });
+  const order = orders[orderId];
+  if (!order) return res.status(404).json({ error: 'Order tidak ditemukan.' });
+
+  const token = String(req.headers['x-order-token'] || req.body?.statusToken || '');
+  if (!safeEqualHexOrStr(token, order.statusToken)) {
+    return res.status(403).json({ error: 'Token order tidak valid.' });
+  }
+
+  const confirmed = Boolean(req.body?.confirmed);
+  const paymentRef = String(req.body?.paymentRef || '').trim().replace(/[^A-Za-z0-9._:/ -]/g, '').slice(0, 80);
+  if (!confirmed || paymentRef.length < 4) {
+    return res.status(400).json({ error: 'Masukkan kode referensi pembayaran DANA minimal 4 karakter dan centang konfirmasi.' });
+  }
+
+  const source = order.provider === 'dana' ? 'manual-dana' : `manual-${order.provider}`;
+  markOrderPaid(orderId, order.amount, source, paymentRef);
+  const exp = Date.now() + DOWNLOAD_TOKEN_TTL_MS;
+  const maxBytes = Number(order.maxBytes) || PAYMENT_TIERS[PAYMENT_TIERS.length - 1].maxBytes;
+  return res.json({
+    orderId: order.orderId,
+    status: 'paid',
+    tierId: order.tierId || 'small',
+    maxBytes,
+    expiresAt: exp,
+    verifiedBy: order.verifiedBy || source,
+    downloadToken: signToken({ type: 'download', orderId: order.orderId, tierId: order.tierId || 'small', maxBytes, exp })
   });
 });
 
@@ -830,11 +916,17 @@ app.post('/api/payments/orders/:orderId/capture-paypal', rateLimit('pp-capture',
     return res.status(403).json({ error: 'Token order tidak valid.' });
   }
   if (order.status === 'paid') {
+    const exp = Date.now() + DOWNLOAD_TOKEN_TTL_MS;
+    const maxBytes = Number(order.maxBytes) || PAYMENT_TIERS[PAYMENT_TIERS.length - 1].maxBytes;
+    const tierId = order.tierId || 'small';
     return res.json({
       orderId: order.orderId,
       status: 'paid',
+      tierId,
+      maxBytes,
+      expiresAt: exp,
       verifiedBy: order.verifiedBy,
-      downloadToken: signToken({ type: 'download', orderId: order.orderId, exp: Date.now() + DOWNLOAD_TOKEN_TTL_MS })
+      downloadToken: signToken({ type: 'download', orderId: order.orderId, tierId, maxBytes, exp })
     });
   }
   if (!order.externalOrderId || order.provider !== 'paypal') {
@@ -859,11 +951,17 @@ app.post('/api/payments/orders/:orderId/capture-paypal', rateLimit('pp-capture',
       const expectedAmt = order.currency === 'IDR' ? Math.max(1, Math.round(order.amount / 15500)) : order.amount;
       if (paidCurr === (order.currency === 'IDR' ? 'USD' : order.currency) && paidVal >= expectedAmt) {
         markOrderPaid(orderId, order.amount, 'paypal', capture?.id || order.externalOrderId);
+        const exp = Date.now() + DOWNLOAD_TOKEN_TTL_MS;
+        const maxBytes = Number(order.maxBytes) || PAYMENT_TIERS[PAYMENT_TIERS.length - 1].maxBytes;
+        const tierId = order.tierId || 'small';
         return res.json({
           orderId: order.orderId,
           status: 'paid',
+          tierId,
+          maxBytes,
+          expiresAt: exp,
           verifiedBy: 'paypal',
-          downloadToken: signToken({ type: 'download', orderId: order.orderId, exp: Date.now() + DOWNLOAD_TOKEN_TTL_MS })
+          downloadToken: signToken({ type: 'download', orderId: order.orderId, tierId, maxBytes, exp })
         });
       }
     }
@@ -891,29 +989,52 @@ app.get('/api/payments/orders/:orderId/status', rateLimit('poll-order', 180, 60_
     amount: order.amount,
     currency: order.currency,
     provider: order.provider,
+    tierId: order.tierId || 'small',
+    maxBytes: Number(order.maxBytes) || PAYMENT_TIERS[0].maxBytes,
     paidAt: order.paidAt,
     verifiedBy: order.verifiedBy
   };
   if (order.status === 'paid') {
+    const exp = Date.now() + DOWNLOAD_TOKEN_TTL_MS;
+    const maxBytes = Number(order.maxBytes) || PAYMENT_TIERS[PAYMENT_TIERS.length - 1].maxBytes;
+    response.expiresAt = exp;
     response.downloadToken = signToken({
       type: 'download',
       orderId: order.orderId,
-      exp: Date.now() + DOWNLOAD_TOKEN_TTL_MS
+      tierId: order.tierId || 'small',
+      maxBytes,
+      exp
     });
   }
   return res.json(response);
 });
 
-// Verify signed download token on the server before authorizing DXF download
+// Verify signed download token on the server before authorizing save/export download
 app.post('/api/payments/verify-download', rateLimit('verify-dl', 60, 60_000), (req, res) => {
   const token = String(req.body?.downloadToken || '');
+  const reqBytes = Math.max(0, Math.floor(Number(req.body?.fileSizeBytes) || 0));
   const payload = verifyToken(token, 'download');
   if (!payload) return res.status(403).json({ error: 'Token unduhan tidak valid atau kedaluwarsa.' });
   const order = orders[payload.orderId];
   if (!order || order.status !== 'paid') {
     return res.status(403).json({ error: 'Pembayaran belum terverifikasi di server.' });
   }
-  return res.json({ ok: true, orderId: order.orderId, verifiedBy: order.verifiedBy, paidAt: order.paidAt });
+  const allowedMax = Number(payload.maxBytes || order.maxBytes) || PAYMENT_TIERS[PAYMENT_TIERS.length - 1].maxBytes;
+  if (reqBytes > 0 && reqBytes > allowedMax) {
+    return res.status(402).json({
+      error: 'Ukuran file melebihi kapasitas paket pembayaran aktif.',
+      requiredBytes: reqBytes,
+      maxBytes: allowedMax
+    });
+  }
+  return res.json({
+    ok: true,
+    orderId: order.orderId,
+    tierId: payload.tierId || order.tierId || 'small',
+    maxBytes: allowedMax,
+    verifiedBy: order.verifiedBy,
+    paidAt: order.paidAt
+  });
 });
 
 // AI design assistant (server-side Gemini API key only, never exposed to client)
@@ -987,9 +1108,9 @@ app.post('/api/ai/design-assistant', rateLimit('ai-design', 20, 60_000), async (
     if (!reply) {
       return res.status(502).json({
         error: pick(
-          'Respon kosong dari layanan AI.',
-          'Empty response from AI service.',
-          'התקבלה תשובה ריקה משירות ה-AI.'
+          'Respon kosong dari layanan.',
+          'Empty response from service.',
+          'התקבלה תשובה ריקה מהשירות.'
         )
       });
     }
@@ -1031,9 +1152,9 @@ app.post('/api/ai/design-assistant', rateLimit('ai-design', 20, 60_000), async (
     return res.status(httpStatus >= 400 && httpStatus < 600 ? httpStatus : 502).json({
       code: 'AI_UPSTREAM_ERROR',
       error: pick(
-        'Layanan AI sedang tidak dapat dihubungi saat ini.',
-        'AI service is temporarily unavailable.',
-        'שירות ה-AI אינו זמין כרגע.'
+        'Layanan sedang tidak dapat dihubungi saat ini.',
+        'Service is temporarily unavailable.',
+        'השירות אינו זמין כרגע.'
       )
     });
   }
