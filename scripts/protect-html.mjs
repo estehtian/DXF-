@@ -43,7 +43,10 @@ function bundleEsmAsFactory(filePath, globalKey) {
 
 const engBuiltinJs =
   bundleEsmAsFactory(path.join(root, 'public', 'assets', 'engineering-core.js'), 'core') +
-  bundleEsmAsFactory(path.join(root, 'public', 'assets', 'avatar-engine.js'), 'avatar');
+  bundleEsmAsFactory(path.join(root, 'public', 'assets', 'avatar-engine.js'), 'avatar') +
+  bundleEsmAsFactory(path.join(root, 'public', 'assets', 'marker-engine.js'), 'marker') +
+  bundleEsmAsFactory(path.join(root, 'public', 'assets', 'fitting-engine.js'), 'fitting') +
+  bundleEsmAsFactory(path.join(root, 'public', 'assets', 'real-avatar-engine.js'), 'realAvatar');
 
 const js = `${engBuiltinJs}\n${rawJs}`;
 
@@ -306,7 +309,10 @@ const threeRuntimeFiles = [
   'examples/jsm/loaders/STLLoader.js',
   'examples/jsm/loaders/GLTFLoader.js',
   'examples/jsm/utils/BufferGeometryUtils.js',
-  'examples/jsm/utils/SkeletonUtils.js'
+  'examples/jsm/utils/SkeletonUtils.js',
+  'examples/jsm/exporters/GLTFExporter.js',
+  'examples/jsm/exporters/OBJExporter.js',
+  'examples/jsm/exporters/USDZExporter.js'
 ];
 const threeSrcRoot = path.join(root, 'node_modules', 'three');
 const threeDstRoot = path.join(root, 'vendor', 'three');

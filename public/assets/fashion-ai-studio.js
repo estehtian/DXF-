@@ -27,7 +27,7 @@ document.head.append(style);
 const launch = document.createElement('button');
 launch.id = 'future-ai-launch';
 launch.type = 'button';
-launch.textContent = '✦ AI FASHION DESIGN';
+launch.textContent = '✦ FASHION DESIGN';
 launch.setAttribute('aria-controls', 'future-ai-panel');
 launch.setAttribute('aria-expanded', 'false');
 
@@ -38,10 +38,10 @@ panel.setAttribute('role', 'dialog');
 panel.setAttribute('aria-modal', 'false');
 panel.setAttribute('aria-labelledby', 'future-ai-title');
 panel.innerHTML = `
-  <h2 id="future-ai-title">FUTURE BLAZER 3000 · AI Studio</h2>
+  <h2 id="future-ai-title">FUTURE BLAZER 3000 · Design Studio</h2>
   <p>Susun konsep desain dan catatan teknis. API key tetap berada di server.</p>
   <form id="future-ai-form">
-    <label for="future-ai-module">Modul AI</label>
+    <label for="future-ai-module">Modul Desain</label>
     <select id="future-ai-module" name="module">${MODULES.map(([id,label]) => `<option value="${id}">${label}</option>`).join('')}</select>
     <label for="future-ai-prompt">Brief desain</label>
     <textarea id="future-ai-prompt" name="prompt" maxlength="4000" required>Buat konsep blazer futuristik FUTURE BLAZER 3000: tailoring arsitektural, asymmetric lapel, panel titanium silver, aksen electric blue, bahan teknis yang nyaman, detail modular yang dapat diproduksi, dan spesifikasi konstruksi yang perlu diverifikasi. Berikan tampilan depan, belakang, detail trim, palet warna HEX, serta checklist tech-pack.</textarea>
@@ -53,8 +53,8 @@ panel.innerHTML = `
     </div>
   </form>
   <div id="future-ai-status" role="status" aria-live="polite"></div>
-  <pre id="future-ai-result">Hasil konsep AI akan tampil di sini.</pre>
-  <div id="future-ai-disclaimer">Hasil AI perlu diperiksa manusia. Output ini bukan pola DXF siap produksi atau validasi fitting fisik.</div>
+  <pre id="future-ai-result">Hasil konsep desain akan tampil di sini.</pre>
+  <div id="future-ai-disclaimer">Hasil konsep perlu diperiksa manusia. Output ini bukan pola DXF siap produksi atau validasi fitting fisik.</div>
 `;
 
 document.body.append(launch, panel);
@@ -88,7 +88,7 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   const submit = form.querySelector('button[type=submit]');
   submit.disabled = true;
-  status.textContent = 'Menghubungi layanan AI…';
+  status.textContent = 'Menghubungi layanan desain…';
   result.textContent = '';
   try {
     const image = await encodeImage(panel.querySelector('#future-ai-image').files[0]);
@@ -102,7 +102,7 @@ form.addEventListener('submit', async event => {
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || `Permintaan gagal (HTTP ${response.status}).`);
     result.textContent = payload.result || 'Tidak ada hasil teks.';
-    status.textContent = `Selesai · ${payload.provider || 'AI'} · ${payload.model || ''}`;
+    status.textContent = `Selesai · ${payload.provider || 'Studio'} · ${payload.model || ''}`;
   } catch (error) {
     status.textContent = 'Permintaan belum berhasil.';
     result.textContent = error.message || 'Terjadi kesalahan.';
