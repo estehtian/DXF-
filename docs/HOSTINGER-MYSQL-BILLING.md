@@ -13,8 +13,9 @@ This change is deliberately staged. It does not replace the existing donation/pa
 `src/payments/catalog.js` is server-owned. Browser requests should send a product code, never a price or amount. Prices in this first catalog are proposed defaults and require business-owner approval before checkout is enabled.
 
 ## Hostinger environment
-Set these privately in the hosting control panel (never commit real values):
-- `DB_HOST`
+Set these privately in the hosting control panel (never commit real values). Prefer Hostinger's Database Connect Wizard, which injects `DATABASE_URL`; alternatively use separate variables:
+- `DATABASE_URL` (recommended when using Hostinger Database Connect Wizard; `mysql://...`)
+- `DB_HOST` (manual setup; use `127.0.0.1` on Hostinger Web/Cloud, not `localhost`)
 - `DB_PORT` (usually 3306)
 - `DB_NAME`
 - `DB_USER`
@@ -35,6 +36,11 @@ Never paste credentials into GitHub issues, commits, or chat. Use a least-privil
 6. Enforce export entitlements server-side for DXF, PDF, SVG, and GLB.
 7. Run unit/integration tests and Midtrans Sandbox end-to-end tests.
 8. Keep production keys, deployment, and merge blocked until explicit approval.
+
+## Hosting compatibility
+- Hostinger Web/Cloud Node.js web apps support Express and Node.js 18.x, 20.x, 22.x, and 24.x according to current Hostinger documentation. Confirm that Node.js Web App creation is available in the actual plan dashboard before committing to a hosting route.
+- Hostinger Web/Cloud MySQL is MariaDB-compatible. The migration uses InnoDB, `utf8mb4`, JSON columns, and a CHECK constraint; validate it against the actual MariaDB version before applying it.
+- Web/Cloud Node.js has a 120-second request timeout and does not support inbound WebSockets or always-running background workers. This payment design uses HTTP webhooks and short database transactions, not persistent workers.
 
 ## Important
 The current JSON order store remains active until the MySQL repository is fully integrated and verified. Do not switch production traffic to this schema by itself.
