@@ -28,8 +28,16 @@ export function createBillingPool(env = process.env) {
     if (parsed.protocol !== 'mysql:') {
       throw new Error('DATABASE_URL must use the mysql:// protocol.');
     }
+    const dbName = decodeURIComponent(parsed.pathname.replace(/^\\//, ''));
+    if (!parsed.hostname || !parsed.username || !dbName) {
+      throw new Error('DATABASE_URL must include a host, username, and database name.');
+    }
     return mysql.createPool({
-      uri: connectionUrl,
+      host: parsed.hostname,
+      port: Number(parsed.port || 3306),
+      user: decodeURIComponent(parsed.username),
+      password: decodeURIComponent(parsed.password),
+      database: dbName,
       waitForConnections: true,
       connectionLimit: 5,
       queueLimit: 20,
