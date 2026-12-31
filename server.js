@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { createFashionAiRouter } from './src/fashion-ai/http/router.js';
 import { GoogleGenAI } from '@google/genai';
+import { requireFirebaseAuth } from './src/auth/firebase.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -501,6 +502,19 @@ app.use(express.json({
   limit: '128kb',
   type: req => !req.path.startsWith('/api/fashion-ai/')
 }));
+
+// Firebase identity is optional until the project ID is configured privately.
+const firebaseAuthMiddleware = process.env.FIREBASE_PROJECT_ID?.trim()
+  ? requireFirebaseAuth({ projectId: process.env.FIREBASE_PROJECT_ID.trim() })
+  : null;
+
+app.get('/api/auth/me', rateLimit('auth-me', 60, 60_000), (req, res, next) => {
+  if (!firebaseAuthMiddleware) {
+    return res.status(503).json({ error: 'Firebase Authentication belum dikonfigurasi.' });
+  }
+  return firebaseAuthMiddleware(req, res, next);
+}, (req, res) => res.json({ authenticated: true, userId: req.auth.userId }));
+
 
 // Midtrans webhook (HTTP Notification)
 app.post('/api/webhooks/midtrans', rateLimit('wh-midtrans', 120, 60_000), (req, res) => {
